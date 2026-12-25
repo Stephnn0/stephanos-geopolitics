@@ -1,0 +1,27 @@
+# CLAUDE.md — geo-tracker
+
+PLAN.md is the source of truth. Work one task at a time.
+
+## How to work
+
+- Work **method by method**: do the setup and add one empty method, then fill in one method at a time. Never write several methods in one go.
+- For each method: stub, failing test, implementation, passing test.
+- Stop at the end of each task, show what works, and wait for my OK.
+- Tests never touch the network. Use fixtures and `httpx.MockTransport`.
+
+## Global constraints
+
+- Server binds to `127.0.0.1:8765` only.
+- All times are stored and sent as UTC ISO 8601 (`2026-12-25T12:15:00Z`). The browser converts to local time.
+- Countries are identified by ISO 3166 alpha-3 everywhere after parsing. Kosovo is `XKX`.
+- Retention is 14 days. First-run backfill is 2 days (192 files).
+- At most 4 parallel GDELT file downloads. DOC API calls are serialized, at least 6 seconds apart.
+- External links render only for `http:` and `https:` URLs, with `rel="noopener noreferrer"`.
+- The map loads no external tiles, fonts or scripts.
+
+## Commands
+
+- `make setup` — install backend deps (uv)
+- `make test` — run backend tests
+- `make dev` — run the API with reload on 127.0.0.1:8765
+- `make reference` — regenerate `backend/app/data/countries.csv` and `frontend/public/countries.geojson` (needs network)

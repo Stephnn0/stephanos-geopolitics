@@ -1,0 +1,15 @@
+# local data (SQLite db etc.) — note: backend/app/data/ holds bundled reference files and IS committed
+/data/
+backend/data/
+*.db
+*.db-wal
+*.db-shm
+
+node_modules/
+dist/
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.DS_Store
