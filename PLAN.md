@@ -268,20 +268,21 @@ def test_all_cooperation_is_zero():
 - `SyncStatus`: `last_success: datetime | None, last_error: str | None, files_loaded: int, files_total: int`
 
 URLs:
-- `http://data.gdeltproject.org/gdeltv2/lastupdate.txt` (three lines of `size checksum url`; use the one ending `.export.CSV.zip`)
-- `http://data.gdeltproject.org/gdeltv2/{YYYYMMDDHHMMSS}.export.CSV.zip`
+- `https://data.gdeltproject.org/gdeltv2/lastupdate.txt` (three lines of `size checksum url`; use the one ending `.export.CSV.zip`)
+- `https://data.gdeltproject.org/gdeltv2/{YYYYMMDDHHMMSS}.export.CSV.zip`
+- (Plain `http://` now answers 301 to `https://`; found in the Task 4 manual check.)
 
-- [ ] Failing tests, then implement:
+- [x] Failing tests, then implement:
   - `wanted_stamps("20261225121500", set(), 1)` returns `["20261225121500", "20261225120000", "20261225114500", "20261225113000"]`.
   - Stamps already loaded are skipped.
   - **Sleep gap:** with data up to 6 hours ago, `sync` requests exactly the 24 missing files.
   - **Offline:** on a connection error, `sync` returns with `last_error` set, raises nothing, and leaves existing data untouched.
   - A 404 on one file does not stop the others, and that file is retried on the next sync until it is 24 hours old.
   - A corrupt zip is logged and not marked as processed.
-- [ ] `run_forever`: `sync`, `prune`, sleep 5 minutes, repeat. Every sync looks back 48 hours, which covers both backfill and gaps.
-- [ ] Start it from the app's lifespan as a background task, so the UI opens immediately during backfill. Keep blocking DB and parsing work off the event loop with `asyncio.to_thread`.
-- [ ] Manual check: run for 3 minutes and confirm real rows with `sqlite3`.
-- [ ] Commit.
+- [x] `run_forever`: `sync`, `prune`, sleep 5 minutes, repeat. Every sync looks back 48 hours, which covers both backfill and gaps.
+- [x] Start it from the app's lifespan as a background task, so the UI opens immediately during backfill. Keep blocking DB and parsing work off the event loop with `asyncio.to_thread`.
+- [x] Manual check: run for 3 minutes and confirm real rows with `sqlite3`.
+- [x] Commit.
 
 ### Task 5: Map and country API
 
