@@ -36,3 +36,12 @@ def make_zip(rows: list[list[str]], raw_lines: list[str] = ()) -> bytes:
     with zipfile.ZipFile(buf, "w") as zf:
         zf.writestr("20261225121500.export.CSV", "\n".join(lines) + "\n")
     return buf.getvalue()
+
+
+def make_event(**changes):
+    """A parsed Event with fields replaced, e.g. make_event(id=5, added_at=dt)."""
+    import dataclasses
+
+    from app.gdelt import parse_row
+
+    return dataclasses.replace(parse_row(make_row()), **changes)

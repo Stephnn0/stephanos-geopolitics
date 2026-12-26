@@ -236,7 +236,7 @@ UI labels: Diplomacy, Political tension, Protest, Military posture, Sanctions & 
 
 Schema: `events` (Event fields, `id` primary key, `INSERT OR IGNORE`), `files(stamp primary key, loaded_at)`, `cache(key primary key, value, fetched_at)`. Indexes on `(added_at, iso3)` and `(iso3, added_at)`.
 
-- [ ] Failing tests, then implement:
+- [x] Failing tests, then implement:
 
 ```python
 def test_score():
@@ -249,9 +249,9 @@ def test_all_cooperation_is_zero():
     assert tension_score(m3=0, m4=0, total=400, n=30) == 0.0
 ```
 
-- [ ] `save_file` twice with the same data leaves the event count unchanged.
-- [ ] `prune` removes an event 15 days old, keeps one 13 days old, and also prunes `files`.
-- [ ] Commit.
+- [x] `save_file` twice with the same data leaves the event count unchanged.
+- [x] `prune` removes an event 15 days old, keeps one 13 days old, and also prunes `files`.
+- [x] Commit.
 
 ### Task 4: Download and stay up to date
 
