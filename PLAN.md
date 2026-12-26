@@ -211,15 +211,15 @@ Zero-based columns (61 total; check against the GDELT Event Codebook V2.0):
 Categories by root code: `01-08` cooperation · `09-13` tension · `14` protest · `15` military · `16-17` sanctions · `18-20` violence.
 UI labels: Diplomacy, Political tension, Protest, Military posture, Sanctions & pressure, Violence.
 
-- [ ] Add a `make_row(**overrides)` test helper that returns a valid 61-column row for a cross-border event.
-- [ ] Failing tests, then implement one function at a time:
+- [x] Add a `make_row(**overrides)` test helper that returns a valid 61-column row for a cross-border event.
+- [x] Failing tests, then implement one function at a time:
   - `category_for` maps `"04"`, `"13"`, `"14"`, `"15"`, `"17"`, `"19"` to the six categories in order.
   - `is_geopolitical` is true for `USA`/`CHN` actors with no types; true for a single `GOV` actor; false for one country with types `COP` and `CVL`.
   - `parse_row` returns `None` when the root flag is 0, the FIPS code is unknown, the row has 60 columns, or the event is 8 days old. It keeps one 7 days old.
   - `precise` is false when ActionGeo type is `1` (country level), true otherwise.
   - Blank coordinates give `lat is None`, not an exception.
   - `parse_zip` reads tab-delimited UTF-8 with `errors="replace"` and `csv.QUOTE_NONE`; one malformed row does not lose the others.
-- [ ] Commit.
+- [x] Commit.
 
 ### Task 3: Storage and scoring
 
