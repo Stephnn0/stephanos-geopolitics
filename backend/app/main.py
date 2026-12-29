@@ -11,6 +11,8 @@ from typing import Annotated, Literal
 
 import httpx
 from fastapi import Depends, FastAPI, HTTPException, Query, Request
+from fastapi.staticfiles import StaticFiles
+from starlette.responses import Response
 
 from app.countries import all_countries
 from app.db import (
@@ -30,10 +32,21 @@ from app.gdelt import CATEGORY_LABELS
 from app.headlines import HeadlineClient
 from app.ingest import SyncStatus, run_forever
 
-DEFAULT_DB_PATH = Path(__file__).resolve().parents[2] / "data" / "geo.db"
+ROOT = Path(__file__).resolve().parents[2]
+DEFAULT_DB_PATH = ROOT / "data" / "geo.db"
+DEFAULT_FRONTEND = ROOT / "frontend" / "dist"
 Window = Literal["24h", "3d", "7d"]
 NO_EVENTS = {"score": None, "change": None, "events": 0}
 USER_AGENT = "geo-tracker/0.1 (local app)"
+
+
+class Frontend(StaticFiles):
+    """The built UI. The browser re-checks each file, so a rebuild shows up on reload."""
+
+    def file_response(self, *args, **kwargs) -> Response:
+        response = super().file_response(*args, **kwargs)
+        response.headers["cache-control"] = "no-cache"
+        return response
 
 
 def selected_categories(categories: str | None = None) -> list[str]:
@@ -60,6 +73,7 @@ def create_app(
     db_path: Path | None = None,
     ingest: bool = True,
     transport: httpx.AsyncBaseTransport | None = None,
+    frontend: Path = DEFAULT_FRONTEND,
 ) -> FastAPI:
     """Build the app. Serve it with uvicorn on 127.0.0.1:8765 only.
 
@@ -174,5 +188,8 @@ def create_app(
             return await app.state.facts.get(iso3)
         except FactsUnavailable:
             raise HTTPException(503, "World Bank data is unavailable") from None
+
+    if frontend.is_dir():  # last, so it never shadows an API route
+        app.mount("/", Frontend(directory=frontend, html=True))
 
     return app

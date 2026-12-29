@@ -80,3 +80,21 @@ export function useFacts(iso3: string) {
     staleTime: 24 * 3600_000,
   });
 }
+
+export function useEvents() {
+  const { window, categories } = useTracker();
+  return useQuery({
+    queryKey: ["live", "events", window, categories],
+    queryFn: ({ signal }) => api.fetchEvents(window, categories, signal),
+    placeholderData: (previous) => previous,
+  });
+}
+
+export function useFeed() {
+  const { categories } = useTracker();
+  return useQuery({
+    queryKey: ["live", "feed", categories],
+    queryFn: ({ signal }) => api.fetchFeed(categories, signal),
+    placeholderData: (previous) => previous,
+  });
+}

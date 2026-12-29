@@ -22,5 +22,7 @@ test("amount", () => {
 
 test("titleCase calms GDELT's capitals", () => {
   expect(titleCase("UNITED STATES")).toBe("United States");
+  expect(titleCase("THE US")).toBe("The US");
+  expect(titleCase("UK")).toBe("UK");
   expect(titleCase("")).toBe("Unknown");
 });

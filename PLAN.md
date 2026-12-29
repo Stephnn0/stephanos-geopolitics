@@ -384,12 +384,12 @@ Dark theme. Score bands: 0-15, 15-30, 30-45, 45-60, 60+, in a single-hue ramp fr
 
 **Consumes:** `/api/events`, `/api/feed`, `/api/countries`
 
-- [ ] Clustered event dots, colored by category, sized by mentions. Clicking a cluster zooms in; clicking a dot shows a popup with a source link.
-- [ ] Category toggles apply to dots and feed. With all off, show "No categories selected", not every event.
-- [ ] "Biggest moves": top 10 countries by absolute `change`, needing at least 30 events. While history is too short, show "Needs N more hours of history".
-- [ ] "Latest events" feed. Clicking an item selects its country and flies there.
-- [ ] Country search box (type, Enter, fly there). Small states are hard to click.
-- [ ] Commit.
+- [x] Clustered event dots, colored by category, sized by mentions. Clicking a cluster zooms in; clicking a dot shows a popup with a source link.
+- [x] Category toggles apply to dots and feed. With all off, show "No categories selected", not every event.
+- [x] "Biggest moves": top 10 countries by absolute `change`, needing at least 30 events. While history is too short, show "Needs N more hours of history".
+- [x] "Latest events" feed. Clicking an item selects its country and flies there.
+- [x] Country search box (type, Enter, fly there). Small states are hard to click.
+- [x] Commit.
 
 ### Task 10: One command to run
 

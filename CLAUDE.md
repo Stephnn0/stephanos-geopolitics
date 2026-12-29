@@ -21,7 +21,9 @@ PLAN.md is the source of truth. Work one task at a time.
 
 ## Commands
 
-- `make setup` — install backend deps (uv)
-- `make test` — run backend tests
+- `make setup` — install backend deps (uv) and frontend deps (npm)
+- `make run` — build the UI if needed, serve everything on 127.0.0.1:8765 and open the browser
+- `make test` — run backend and frontend tests
 - `make dev` — run the API with reload on 127.0.0.1:8765
+- `make web` — run the UI with hot reload, proxying `/api` to `make dev`
 - `make reference` — regenerate `backend/app/data/countries.csv` and `frontend/public/countries.geojson` (needs network)

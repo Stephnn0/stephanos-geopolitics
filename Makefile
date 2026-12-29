@@ -1,16 +1,32 @@
-.PHONY: setup dev test run reference
+.PHONY: setup dev web test run reference
+
+URL := http://127.0.0.1:8765
+SOURCES := $(shell find frontend/src frontend/public -type f) \
+	frontend/index.html frontend/package-lock.json frontend/vite.config.ts
 
 setup:
 	cd backend && uv sync
+	cd frontend && npm ci
 
+# API only, with reload. Run `make web` beside it for the UI with hot reload.
 dev:
 	cd backend && uv run uvicorn app.main:create_app --factory --reload --host 127.0.0.1 --port 8765
 
+web:
+	cd frontend && npm run dev
+
 test:
 	cd backend && uv run pytest -q
+	cd frontend && npm test
 
 reference:
 	cd backend && uv run python scripts/build_reference.py
 
-run:
-	@echo "make run arrives in Task 10" && exit 1
+frontend/dist/index.html: $(SOURCES)
+	cd frontend && npm run build
+
+# Build the UI if it changed, open the browser once the server answers, and serve until Ctrl-C.
+run: frontend/dist/index.html
+	@(curl -s -o /dev/null --retry 60 --retry-delay 1 --retry-connrefused $(URL)/api/health \
+		&& { open $(URL) 2>/dev/null || xdg-open $(URL) 2>/dev/null || true; }) &
+	cd backend && uv run uvicorn app.main:create_app --factory --host 127.0.0.1 --port 8765

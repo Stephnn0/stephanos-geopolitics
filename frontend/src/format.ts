@@ -28,6 +28,13 @@ export function amount(value: number, unit: string): string {
   return unit === "US$" ? `$${text}` : text;
 }
 
+const INITIALS = /\b(us|uk|un|eu|uae|nato)\b/g;
+
 /** GDELT writes actors in capitals. An empty name means the coder could not tell. */
 export const titleCase = (s: string) =>
-  s.trim() ? s.toLowerCase().replace(/(^|[\s\-(])\p{L}/gu, (m) => m.toUpperCase()) : "Unknown";
+  s.trim()
+    ? s
+        .toLowerCase()
+        .replace(INITIALS, (m) => m.toUpperCase())
+        .replace(/(^|[\s\-(])\p{L}/gu, (m) => m.toUpperCase())
+    : "Unknown";
