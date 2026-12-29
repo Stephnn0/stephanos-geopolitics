@@ -2,7 +2,7 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from app.db import connect, prune, processed_stamps, save_file
+from app.db import cache_get, cache_put, connect, prune, processed_stamps, save_file
 from tests.gdelt_rows import make_event
 
 NOW = datetime(2026, 12, 25, 12, 0, tzinfo=UTC)
@@ -93,3 +93,12 @@ def test_totals_are_built_for_a_database_from_before_they_existed(tmp_path):
     conn.execute("DROP TABLE totals")
     conn.close()
     assert len(_totals(connect(tmp_path / "geo.db"))) == 1
+
+
+def test_cache_round_trip(tmp_path):
+    path = tmp_path / "geo.db"
+    connect(path).close()
+    assert cache_get(path, "k") is None
+    cache_put(path, "k", {"a": 1}, NOW)
+    cache_put(path, "k", {"a": 2}, NOW + timedelta(minutes=1))
+    assert cache_get(path, "k") == ({"a": 2}, NOW + timedelta(minutes=1))

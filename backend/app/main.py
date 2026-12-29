@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import Annotated, Literal
 
 import httpx
-from fastapi import Depends, FastAPI, HTTPException, Query
+from fastapi import Depends, FastAPI, HTTPException, Query, Request
 
 from app.countries import all_countries
 from app.db import (
@@ -25,7 +25,9 @@ from app.db import (
     reader,
     top_events,
 )
+from app.facts import FactsClient, FactsUnavailable
 from app.gdelt import CATEGORY_LABELS
+from app.headlines import HeadlineClient
 from app.ingest import SyncStatus, run_forever
 
 DEFAULT_DB_PATH = Path(__file__).resolve().parents[2] / "data" / "geo.db"
@@ -74,6 +76,8 @@ def create_app(
         client = httpx.AsyncClient(
             transport=transport, timeout=60, follow_redirects=True, headers={"User-Agent": USER_AGENT}
         )
+        app.state.headlines = HeadlineClient(client, db_path or DEFAULT_DB_PATH)
+        app.state.facts = FactsClient(client, db_path or DEFAULT_DB_PATH)
         task = asyncio.create_task(run_forever(conn, client, app.state.status)) if ingest else None
         try:
             yield
@@ -159,5 +163,16 @@ def create_app(
             "hostile": [p for p in pairs if p["avg_goldstein"] < 0][:5],
             "friendly": [p for p in reversed(pairs) if p["avg_goldstein"] > 0][:5],
         }
+
+    @app.get("/api/country/{iso3}/headlines")
+    async def country_headlines(iso3: KnownCountry, request: Request) -> dict:
+        return await app.state.headlines.get(iso3, abandoned=request.is_disconnected)
+
+    @app.get("/api/country/{iso3}/facts")
+    async def country_facts(iso3: KnownCountry) -> list[dict]:
+        try:
+            return await app.state.facts.get(iso3)
+        except FactsUnavailable:
+            raise HTTPException(503, "World Bank data is unavailable") from None
 
     return app

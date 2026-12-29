@@ -2,6 +2,7 @@
 
 from datetime import UTC, datetime, timedelta
 
+import httpx
 import pytest
 from fastapi.testclient import TestClient
 
@@ -216,3 +217,40 @@ def test_pairs_worst_first_at_most_five(client, seed):
         seed.add(5, actor1_iso3="CHN", actor2_iso3=other, goldstein=-1.0 - i)
     hostile = country(client)["hostile"]
     assert [p["iso3"] for p in hostile] == ["RUS", "GBR", "JPN", "FRA", "DEU"]
+
+
+@pytest.fixture
+def online_client(tmp_path, seed):
+    """Like `client`, but the DOC and World Bank APIs answer according to `replies`."""
+    replies = {}
+
+    def handler(request):
+        return replies[request.url.host]
+
+    app = create_app(
+        db_path=tmp_path / "geo.db", ingest=False, transport=httpx.MockTransport(handler)
+    )
+    with TestClient(app) as c:
+        c.replies = replies
+        yield c
+
+
+def test_headlines_route(online_client):
+    article = {"title": "T", "url": "https://n.example", "domain": "n.example",
+               "seendate": "20261225T113000Z"}
+    online_client.replies["api.gdeltproject.org"] = httpx.Response(
+        200, json={"articles": [article]}
+    )
+    body = online_client.get("/api/country/FRA/headlines").json()
+    assert (body["status"], body["articles"][0]["seen_at"]) == ("ok", "2026-12-25T11:30:00Z")
+    assert online_client.get("/api/country/ZZZ/headlines").status_code == 404
+
+
+def test_facts_route(online_client):
+    online_client.replies["api.worldbank.org"] = httpx.Response(500)
+    assert online_client.get("/api/country/FRA/facts").status_code == 503
+    rows = [{"countryiso3code": "FRA", "date": "2024", "value": 1.5}]
+    online_client.replies["api.worldbank.org"] = httpx.Response(200, json=[{}, rows])
+    assert len(online_client.get("/api/country/FRA/facts").json()) == 4
+    assert online_client.get("/api/country/TWN/facts").json() == []
+    assert online_client.get("/api/country/ZZZ/facts").status_code == 404

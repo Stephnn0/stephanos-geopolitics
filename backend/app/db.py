@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+import json
 import sqlite3
+from contextlib import closing
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from typing import Any
 
 from app.gdelt import CATEGORY_LABELS, Event
 from app.scoring import MENTION_CAP, tension_score
@@ -153,7 +156,7 @@ FILE_STEP = timedelta(minutes=15)
 
 
 def reader(path: Path) -> sqlite3.Connection:
-    """A short-lived connection for one request, so requests never share the ingest one."""
+    """A short-lived connection, so requests never share the one ingest is using."""
     conn = sqlite3.connect(path, check_same_thread=False)
     conn.row_factory = sqlite3.Row
     return conn
@@ -294,3 +297,18 @@ def counterparts(conn: sqlite3.Connection, window: str, iso3: str) -> list[dict]
         {"iso3": iso3, "start": start, "min": MIN_PAIR_EVENTS},
     )
     return [dict(r) for r in rows]
+
+
+def cache_get(path: Path, key: str) -> tuple[Any, datetime] | None:
+    """(value, fetched_at) or None."""
+    with closing(reader(path)) as conn:
+        row = conn.execute("SELECT value, fetched_at FROM cache WHERE key = ?", (key,)).fetchone()
+    return (json.loads(row["value"]), datetime.fromisoformat(row["fetched_at"])) if row else None
+
+
+def cache_put(path: Path, key: str, value: Any, fetched_at: datetime) -> None:
+    with closing(reader(path)) as conn, conn:
+        conn.execute(
+            "INSERT OR REPLACE INTO cache (key, value, fetched_at) VALUES (?, ?, ?)",
+            (key, json.dumps(value), iso_utc(fetched_at)),
+        )

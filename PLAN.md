@@ -322,7 +322,7 @@ URLs:
 
 **Headlines:** `https://api.gdeltproject.org/api/v2/doc/doc` with `mode=artlist&format=json&maxrecords=25&timespan=3d&sort=hybridrel` and query `"{name}" (government OR military OR sanctions OR diplomacy OR conflict) sourcelang:english`.
 
-- [ ] Failing tests, then implement:
+- [x] Failing tests, then implement:
   - Two quick calls for different countries are at least 6 seconds apart (inject a fake clock).
   - A second call for the same country within 30 minutes uses the cache.
   - **HTTP 200 with a text or HTML body** gives `status: "unavailable"`, or the cached copy if there is one.
@@ -338,8 +338,8 @@ URLs:
 | `FP.CPI.TOTL.ZG` | Inflation (%) |
 | `MS.MIL.XPND.GD.ZS` | Military spending (% of GDP) |
 
-- [ ] Failing tests, then implement: the year is always present, and a country missing from the response (Taiwan, for example) gives an empty list, not an error.
-- [ ] Commit.
+- [x] Failing tests, then implement: the year is always present, and a country missing from the response (Taiwan, for example) gives an empty list, not an error.
+- [x] Commit.
 
 ### Task 7: The map
 
