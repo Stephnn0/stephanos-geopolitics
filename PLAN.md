@@ -395,18 +395,18 @@ Dark theme. Score bands: 0-15, 15-30, 30-45, 45-60, 60+, in a single-hue ramp fr
 
 **Files:** Makefile, `app/main.py`, README.md
 
-- [ ] FastAPI serves `frontend/dist` at `/`. `make run` builds if needed, starts the server and opens the browser.
-- [ ] First launch: a banner reading "Loading history: 40 of 192 files", while the map fills in.
-- [ ] Offline: "Offline. Showing data from {time}."
-- [ ] README: how to install and run, how the score works, its limits, and credits for GDELT, World Bank, Natural Earth and GeoNames.
-- [ ] README notes that borders come from Natural Earth, which draws de facto control, and are not a statement on disputed territory.
+- [x] FastAPI serves `frontend/dist` at `/`. `make run` builds if needed, starts the server and opens the browser.
+- [x] First launch: a banner reading "Loading history: 40 of 192 files", while the map fills in.
+- [x] Offline: "Offline. Showing data from {time}."
+- [x] README: how to install and run, how the score works, its limits, and credits for GDELT, World Bank, Natural Earth and GeoNames.
+- [x] README notes that borders come from Natural Earth, which draws de facto control, and are not a statement on disputed territory.
 
 **Done when:**
-- [ ] `make setup && make run` works from a fresh clone.
-- [ ] The map opens within 3 seconds and shows its first scores within 2 minutes.
-- [ ] With Wi-Fi off, a restart still shows the last data.
-- [ ] After 30 minutes running, new events have appeared without a refresh.
-- [ ] `make test` passes.
+- [x] `make setup && make run` works from a fresh clone.
+- [x] The map opens within 3 seconds and shows its first scores within 2 minutes.
+- [x] With Wi-Fi off, a restart still shows the last data.
+- [x] After 30 minutes running, new events have appeared without a refresh.
+- [x] `make test` passes.
 
 ---
 
