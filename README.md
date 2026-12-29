@@ -22,10 +22,11 @@ Without internet, the page still opens and shows the last data it stored.
 ## Using it
 
 - **The main list** groups countries by continent. Continents and countries with the most conflict events come first, and the number beside each is that count.
-- **Time window** (24 hours, 3 days, 7 days) drives the list and the country panel.
+- **Time window** (24 hours, 3 days, 7 days), below the top bar, drives the list and the country panel.
 - **Latest events** shows the newest reports, with the flags of the countries involved. Click a flag to open that country.
-- **Categories** filter the event lists. They never change a count or a score.
+- **Categories**, in the dropdown under Latest events, filter the event lists. They never change a count or a score.
 - **Click a country**, or type its name in the search box, for its score, headlines, top events, relations and key facts. Press Esc to close it.
+- **On a narrow screen**, tabs at the bottom switch between Countries and Latest events, and a country opens over the page. The server only accepts connections from this computer, so another device such as a phone cannot open it.
 
 The change shown in the country panel compares a window with the one before it, so it needs twice the window in unbroken history: 2 days for the 24-hour view, 6 for 3 days, 14 for 7 days. A gap of more than 3 hours starts that count again.
 

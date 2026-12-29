@@ -140,3 +140,19 @@ test("no facts and failed facts read differently", async () => {
   render(panel("FRA", client()));
   expect(await screen.findByText("Key facts are unavailable right now.")).toBeTruthy();
 });
+
+test("takes focus when it opens and gives it back when it closes", async () => {
+  const opener = document.body.appendChild(document.createElement("button"));
+  opener.focus();
+  const { unmount } = render(panel("FRA", client()));
+  expect(document.activeElement).toBe(screen.getByRole("complementary", { name: "France" }));
+  unmount();
+  expect(document.activeElement).toBe(opener);
+  opener.remove();
+});
+
+test("covering the page makes it a modal dialog", () => {
+  vi.stubGlobal("matchMedia", () => ({ matches: true, addEventListener() {}, removeEventListener() {} }));
+  render(panel("FRA", client()));
+  expect(screen.getByRole("dialog", { name: "France" }).getAttribute("aria-modal")).toBe("true");
+});

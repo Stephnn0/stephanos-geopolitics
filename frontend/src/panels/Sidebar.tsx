@@ -1,34 +1,26 @@
-import type { CountryScore, TrackerEvent } from "../api";
+import type { TrackerEvent } from "../api";
 import { Involved } from "../flags";
 import { localTime } from "../format";
 import { useTracker } from "../state";
-import { CountrySearch } from "./CountrySearch";
+import { CategoryFilter } from "./CategoryFilter";
+import { Loading } from "./Loading";
 import { EventSource, eventText, Symbol } from "./EventText";
 
-type Props = {
-  countries: CountryScore[] | undefined;
-  feed: TrackerEvent[] | undefined;
-};
-
-export function Sidebar({ countries, feed }: Props) {
-  return (
-    <nav className="sidebar" aria-label="Countries and events">
-      <CountrySearch countries={countries ?? []} />
-      <Latest feed={feed} />
-    </nav>
-  );
-}
-
-function Latest({ feed }: Pick<Props, "feed">) {
+export function Sidebar({ feed }: { feed: TrackerEvent[] | undefined }) {
   const { categories } = useTracker();
   return (
-    <section aria-label="Latest events" className="latest">
-      <h2>Latest events</h2>
+    <section aria-label="Latest events" className="sidebar">
+      <header>
+        <h2>Latest events</h2>
+        <CategoryFilter />
+      </header>
       {categories.length === 0 ? (
         <p className="muted">No categories selected.</p>
+      ) : !feed ? (
+        <Loading label="Loading events" rows={6} />
       ) : (
         <ul className="items">
-          {feed?.map((e) => (
+          {feed.map((e) => (
             <li key={e.id}>
               <Symbol category={e.category} />
               <span>{eventText(e)}</span>

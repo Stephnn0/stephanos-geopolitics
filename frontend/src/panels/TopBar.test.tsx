@@ -2,6 +2,7 @@ import { act, cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { Status } from "../api";
 import { resetTracker } from "../state";
+import { PeriodBar } from "./PeriodBar";
 import { TopBar } from "./TopBar";
 
 const minutesAgo = (n: number) => new Date(Date.now() - n * 60_000).toISOString();
@@ -14,21 +15,14 @@ beforeEach(() => act(resetTracker));
 afterEach(cleanup);
 
 test("shows how old the data is", () => {
-  render(<TopBar status={status()} />);
+  render(<TopBar status={status()} countries={[]} />);
   expect(screen.getByText("Updated 6 min ago")).toBeTruthy();
+  expect(screen.getByRole("combobox", { name: "Find a country" })).toBeTruthy();
 });
 
 test("the window buttons are one choice", async () => {
-  render(<TopBar status={status()} />);
+  render(<PeriodBar />);
   await userEvent.click(screen.getByRole("button", { name: "7 days" }));
   expect(screen.getByRole("button", { name: "7 days" }).getAttribute("aria-pressed")).toBe("true");
   expect(screen.getByRole("button", { name: "24 hours" }).getAttribute("aria-pressed")).toBe("false");
-});
-
-test("category buttons toggle", async () => {
-  render(<TopBar status={status()} />);
-  const button = screen.getByRole("button", { name: "Protest" });
-  expect(button.getAttribute("aria-pressed")).toBe("true");
-  await userEvent.click(button);
-  expect(button.getAttribute("aria-pressed")).toBe("false");
 });

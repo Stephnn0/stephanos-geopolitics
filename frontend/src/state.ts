@@ -31,6 +31,7 @@ const actions = {
     update({
       categories: ALL.filter((k) => (k === c ? !state.categories.includes(k) : state.categories.includes(k))),
     }),
+  allCategories: () => update({ categories: ALL }),
   select: (selected: string | null) => update({ selected }),
 };
 

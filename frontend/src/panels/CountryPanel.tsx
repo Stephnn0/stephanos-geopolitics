@@ -1,18 +1,42 @@
-import type { ReactNode } from "react";
+import { type ReactNode, useEffect, useRef } from "react";
 import type { Pair } from "../api";
 import { CATEGORIES } from "../categories";
-import { colorFor } from "../colors";
+import { colorFor, needsDarkText } from "../colors";
 import { Flag, Involved } from "../flags";
 import { ago, amount, signed } from "../format";
+import { CloseIcon } from "../icons";
 import { useCountry, useFacts, useHeadlines, useNow } from "../queries";
 import { useTracker } from "../state";
+import { useOverlay } from "../useOverlay";
 import { EventSource, eventText, Symbol } from "./EventText";
 import { WINDOW_LABEL } from "./labels";
 import { SourceLink } from "./SourceLink";
 
 export function CountryPanel({ iso3, name }: { iso3: string; name: string }) {
+  const overlay = useOverlay();
+  const panel = useRef<HTMLElement>(null);
+
+  // On open, move focus in; on close, put it back where the person was.
+  useEffect(() => {
+    const opener = document.activeElement as HTMLElement | null;
+    return () => {
+      if (opener?.isConnected) opener.focus({ preventScroll: true });
+    };
+  }, []);
+  useEffect(() => {
+    panel.current?.focus({ preventScroll: true });
+    panel.current?.scrollTo?.(0, 0);
+  }, [iso3]);
+
   return (
-    <aside className="country" aria-label={name}>
+    <aside
+      ref={panel}
+      tabIndex={-1}
+      className="country"
+      aria-label={name}
+      role={overlay ? "dialog" : undefined}
+      aria-modal={overlay || undefined}
+    >
       <Header iso3={iso3} name={name} />
       <Mix iso3={iso3} />
       <HeadlineList iso3={iso3} />
@@ -29,7 +53,7 @@ function Header({ iso3, name }: { iso3: string; name: string }) {
   return (
     <header>
       <button className="close" aria-label="Close country panel" onClick={() => select(null)}>
-        ×
+        <CloseIcon />
       </button>
       <h2>
         {data && <Flag iso2={data.iso2} />} {name}
@@ -43,8 +67,10 @@ function Header({ iso3, name }: { iso3: string; name: string }) {
         </p>
       )}
       {data && data.score !== null && (
-        <p className="score" style={{ borderColor: colorFor(data.score) }}>
-          <strong>{data.score.toFixed(0)}</strong>
+        <p className="score">
+          <strong className={needsDarkText(data.score) ? "dark-text" : ""} style={{ background: colorFor(data.score) }}>
+            {data.score.toFixed(0)}
+          </strong>
           <span>
             tension, from {data.events.toLocaleString()} events
             <br />

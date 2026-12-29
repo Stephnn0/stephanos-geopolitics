@@ -37,3 +37,8 @@ test("says what the numbers are, and when there is nothing yet", () => {
   rerender(<CountryList countries={[]} />);
   expect(screen.getByText(/No news stored for this period yet/)).toBeTruthy();
 });
+
+test("shows that it is loading before the first answer", () => {
+  render(<CountryList countries={undefined} />);
+  expect(screen.getByRole("status").textContent).toBe("Loading countries");
+});

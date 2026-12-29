@@ -1,6 +1,7 @@
 import { type KeyboardEvent, useState } from "react";
 import type { CountryScore } from "../api";
 import { Flag } from "../flags";
+import { SearchIcon } from "../icons";
 import { useTracker } from "../state";
 
 const plain = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
@@ -40,6 +41,7 @@ export function CountrySearch({ countries }: { countries: CountryScore[] }) {
 
   return (
     <div className="search">
+      <SearchIcon />
       <input
         role="combobox"
         aria-label="Find a country"

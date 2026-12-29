@@ -5,6 +5,7 @@ import { Flag } from "../flags";
 import { useTracker } from "../state";
 import { byContinent, type Continent } from "./continents";
 import { WINDOW_LABEL } from "./labels";
+import { Loading } from "./Loading";
 
 const TOP = 10;
 
@@ -20,6 +21,7 @@ export function CountryList({ countries }: { countries: CountryScore[] | undefin
           share of the country's coverage, from 0 to 100. Not a risk rating.
         </p>
       </header>
+      {!countries && <Loading label="Loading countries" rows={10} />}
       {countries && groups.length === 0 && <p className="muted">No news stored for this period yet.</p>}
       <div className="continents">
         {groups.map((g) => (

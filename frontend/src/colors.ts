@@ -7,6 +7,9 @@ export const BANDS = [
   { from: 60, label: "60 and over", color: "#ffca56" },
 ];
 
+/** From here up a band is light enough to need dark text on it. */
+export const needsDarkText = (score: number) => score >= 30;
+
 /** Cool gray, off the ramp: "not enough data" must never read as "calm". */
 export const NO_DATA = "#34424f";
 
