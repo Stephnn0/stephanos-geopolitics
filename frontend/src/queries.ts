@@ -53,3 +53,30 @@ export function useShapes() {
     staleTime: Infinity,
   });
 }
+
+export function useCountry(iso3: string) {
+  const { window, categories } = useTracker();
+  return useQuery({
+    queryKey: ["live", "country", iso3, window, categories],
+    queryFn: ({ signal }) => api.fetchCountry(iso3, window, categories, signal),
+    // Keep showing this country while its window or filter changes, but never another country.
+    placeholderData: (previous) => (previous?.iso3 === iso3 ? previous : undefined),
+  });
+}
+
+export function useHeadlines(iso3: string) {
+  return useQuery({
+    queryKey: ["headlines", iso3],
+    queryFn: ({ signal }) => api.fetchHeadlines(iso3, signal),
+    staleTime: 30 * 60_000,
+    refetchInterval: ({ state: { data } }) => (data?.status === "unavailable" ? 60_000 : false),
+  });
+}
+
+export function useFacts(iso3: string) {
+  return useQuery({
+    queryKey: ["facts", iso3],
+    queryFn: ({ signal }) => api.fetchFacts(iso3, signal),
+    staleTime: 24 * 3600_000,
+  });
+}

@@ -1,0 +1,202 @@
+import type { ReactNode } from "react";
+import type { Pair } from "../api";
+import { CATEGORIES } from "../categories";
+import { ago, amount, signed } from "../format";
+import { colorFor } from "../map/colors";
+import { useCountry, useFacts, useHeadlines, useNow } from "../queries";
+import { useTracker } from "../state";
+import { EventSource, eventText, Symbol } from "./EventText";
+import { SourceLink } from "./SourceLink";
+
+const WINDOW_LABEL = { "24h": "24 hours", "3d": "3 days", "7d": "7 days" };
+
+export function CountryPanel({ iso3, name }: { iso3: string; name: string }) {
+  return (
+    <aside className="country" aria-label={name}>
+      <Header iso3={iso3} name={name} />
+      <Mix iso3={iso3} />
+      <HeadlineList iso3={iso3} />
+      <TopEvents iso3={iso3} />
+      <Relations iso3={iso3} />
+      <KeyFacts iso3={iso3} />
+    </aside>
+  );
+}
+
+function Header({ iso3, name }: { iso3: string; name: string }) {
+  const { window, select } = useTracker();
+  const { data, isError } = useCountry(iso3);
+  return (
+    <header>
+      <button className="close" aria-label="Close country panel" onClick={() => select(null)}>
+        ×
+      </button>
+      <h2>{name}</h2>
+      {isError && !data && <p className="muted">Could not load this country. Retrying with the next update.</p>}
+      {data && data.score === null && (
+        <p className="muted">
+          <strong>Not enough data</strong>
+          <br />
+          Fewer than 10 events in the last {WINDOW_LABEL[window]}.
+        </p>
+      )}
+      {data && data.score !== null && (
+        <p className="score" style={{ borderColor: colorFor(data.score) }}>
+          <strong>{data.score.toFixed(0)}</strong>
+          <span>
+            tension, from {data.events.toLocaleString()} events
+            <br />
+            {data.change === null
+              ? "Not enough history to show a change"
+              : `${signed(data.change)} against the previous ${WINDOW_LABEL[window]}`}
+          </span>
+        </p>
+      )}
+    </header>
+  );
+}
+
+function Section({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section aria-label={title}>
+      <h3>{title}</h3>
+      {children}
+    </section>
+  );
+}
+
+function Mix({ iso3 }: { iso3: string }) {
+  const { data } = useCountry(iso3);
+  if (!data) return null;
+  const most = Math.max(1, ...Object.values(data.mix));
+  return (
+    <Section title="Event mix">
+      <ul className="mix">
+        {CATEGORIES.map((c) => (
+          <li key={c.key}>
+            <span>{c.label}</span>
+            <span className="bar">
+              <i style={{ width: `${(100 * data.mix[c.key]) / most}%`, background: c.color }} />
+            </span>
+            <span className="number">{data.mix[c.key].toLocaleString()}</span>
+          </li>
+        ))}
+      </ul>
+    </Section>
+  );
+}
+
+function HeadlineList({ iso3 }: { iso3: string }) {
+  const { data, isPending } = useHeadlines(iso3);
+  const now = useNow();
+  return (
+    <Section title="Headlines">
+      {isPending ? (
+        <p className="muted">Loading headlines. This can take a few seconds.</p>
+      ) : data?.status !== "ok" ? (
+        <p className="muted">Headlines are unavailable right now. Source links below still work.</p>
+      ) : data.articles.length === 0 ? (
+        <p className="muted">No English-language headlines in the last 3 days.</p>
+      ) : (
+        <ul className="items">
+          {data.articles.slice(0, 8).map((a) => (
+            <li key={a.url}>
+              <SourceLink url={a.url}>{a.title}</SourceLink>
+              <small>
+                {a.domain}, {ago(a.seen_at, now)}
+              </small>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Section>
+  );
+}
+
+function TopEvents({ iso3 }: { iso3: string }) {
+  const { data } = useCountry(iso3);
+  if (!data) return null;
+  return (
+    <Section title="Top events">
+      {data.top_events.length === 0 && (
+        <p className="muted">
+          {data.events ? "No events match the selected categories." : "No events in this time window."}
+        </p>
+      )}
+      <ul className="items">
+        {data.top_events.map((e) => (
+          <li key={e.id}>
+            <Symbol category={e.category} />
+            <span>{eventText(e)}</span>
+            <small>
+              <EventSource event={e} />, {e.mentions.toLocaleString()} mentions
+            </small>
+          </li>
+        ))}
+      </ul>
+    </Section>
+  );
+}
+
+function Relations({ iso3 }: { iso3: string }) {
+  const { data } = useCountry(iso3);
+  if (!data) return null;
+  const { hostile, friendly } = data;
+  return (
+    <Section title="Relations">
+      {hostile.length + friendly.length === 0 && (
+        <p className="muted">No other country appears in 5 or more events with this one.</p>
+      )}
+      {hostile.length > 0 && <Pairs title="Most hostile" pairs={hostile} />}
+      {friendly.length > 0 && <Pairs title="Most cooperative" pairs={friendly} />}
+      {hostile.length + friendly.length > 0 && (
+        <p className="muted note">Average event tone from −10 (hostile) to +10 (cooperative).</p>
+      )}
+    </Section>
+  );
+}
+
+function Pairs({ title, pairs }: { title: string; pairs: Pair[] }) {
+  const { flyTo } = useTracker();
+  return (
+    <>
+      <h4>{title}</h4>
+      <ul className="pairs">
+        {pairs.map((p) => (
+          <li key={p.iso3}>
+            <button onClick={() => flyTo(p.iso3)}>{p.name}</button>
+            <small>{p.events.toLocaleString()} events</small>
+            <span className="number">{signed(p.avg_goldstein)}</span>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
+function KeyFacts({ iso3 }: { iso3: string }) {
+  const { data, isPending } = useFacts(iso3);
+  return (
+    <Section title="Key facts">
+      {!data?.length && (
+        <p className="muted">
+          {isPending
+            ? "Loading key facts."
+            : data
+              ? "The World Bank has no figures for this country."
+              : "Key facts are unavailable right now."}
+        </p>
+      )}
+      <dl className="facts">
+        {data?.map((f) => (
+          <div key={f.label}>
+            <dt>{f.label}</dt>
+            <dd>
+              {amount(f.value, f.unit)} <small>{f.year}</small>
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </Section>
+  );
+}

@@ -368,15 +368,15 @@ Dark theme. Score bands: 0-15, 15-30, 30-45, 45-60, 60+, in a single-hue ramp fr
 
 **Consumes:** `/api/country/{iso3}` and its `/headlines` and `/facts` routes
 
-- [ ] Build one section at a time, in this order: header with score and change, category mix bars, headlines, top events, relations, key facts.
-- [ ] Each section loads on its own, so slow headlines never block the rest.
-- [ ] Event text is `{actor1} → {actor2}: {category label}, {place}`, with "Unknown" for a missing actor, plus the source domain as a link.
-- [ ] Tests:
+- [x] Build one section at a time, in this order: header with score and change, category mix bars, headlines, top events, relations, key facts.
+- [x] Each section loads on its own, so slow headlines never block the rest.
+- [x] Event text is `{actor1} → {actor2}: {category label}, {place}`, with "Unknown" for a missing actor, plus the source domain as a link.
+- [x] Tests:
   - A null score shows "Not enough data", not `0`.
   - Unavailable headlines show "Headlines are unavailable right now. Source links below still work."
   - A `javascript:` URL renders as plain text.
   - Switching quickly from country A to B never shows A's data under B's name.
-- [ ] Commit.
+- [x] Commit.
 
 ### Task 9: Dots, filters and sidebar
 
