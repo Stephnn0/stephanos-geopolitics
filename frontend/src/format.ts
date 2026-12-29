@@ -1,0 +1,33 @@
+export function ago(iso: string, now: number): string {
+  const minutes = Math.floor((now - Date.parse(iso)) / 60_000);
+  if (minutes < 1) return "just now";
+  if (minutes < 60) return `${minutes} min ago`;
+  if (minutes < 48 * 60) return `${Math.floor(minutes / 60)} h ago`;
+  return `${Math.floor(minutes / 1440)} days ago`;
+}
+
+/** UTC from the API, shown in the browser's own time zone. */
+export const localTime = (iso: string) =>
+  new Date(iso).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+
+export const localDateTime = (iso: string) =>
+  new Date(iso).toLocaleString([], { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+
+/** One decimal with an explicit sign, using a real minus sign. */
+export function signed(n: number): string {
+  const text = Math.abs(n).toFixed(1);
+  return n > 0 ? `+${text}` : n < 0 ? `\u2212${text}` : text;
+}
+
+const large = new Intl.NumberFormat("en", { notation: "compact", compactDisplay: "long", maximumFractionDigits: 1 });
+const small = new Intl.NumberFormat("en", { maximumFractionDigits: 0 });
+
+export function amount(value: number, unit: string): string {
+  if (unit.startsWith("%")) return `${value.toFixed(1)}%`;
+  const text = Math.abs(value) >= 1e6 ? large.format(value) : small.format(value);
+  return unit === "US$" ? `$${text}` : text;
+}
+
+/** GDELT writes actors in capitals. An empty name means the coder could not tell. */
+export const titleCase = (s: string) =>
+  s.trim() ? s.toLowerCase().replace(/(^|[\s\-(])\p{L}/gu, (m) => m.toUpperCase()) : "Unknown";

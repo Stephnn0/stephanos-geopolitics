@@ -353,14 +353,14 @@ URLs:
 
 Dark theme. Score bands: 0-15, 15-30, 30-45, 45-60, 60+, in a single-hue ramp from muted to bright, so it reads for color-blind users. `null` is a hatched or flat gray outside the ramp.
 
-- [ ] Scaffold Vite React TS, and proxy `/api` to port 8765 in dev.
-- [ ] Test `colorFor`: `null` is the no-data color, `0` is not; `15` falls in the second band; `100` is in the last.
-- [ ] Render an empty `WorldMap` with a MapLibre style containing only a background and the bundled GeoJSON.
-- [ ] Color countries with `setFeatureState` keyed by `iso3` (`promoteId: "iso3"`), so updates do not reload the shapes.
-- [ ] Hover outline and a tooltip with name, score and change. Click selects; clicking the ocean or pressing Esc clears.
-- [ ] Legend with the bands, "Not enough data", and "Share of news coverage about conflict. Not a risk rating."
-- [ ] Top bar: window buttons, and "Updated N min ago" refreshed every 60 seconds.
-- [ ] Check in the browser that China, Germany, Australia and Austria each show their own name and score. Commit.
+- [x] Scaffold Vite React TS, and proxy `/api` to port 8765 in dev.
+- [x] Test `colorFor`: `null` is the no-data color, `0` is not; `15` falls in the second band; `100` is in the last.
+- [x] Render an empty `WorldMap` with a MapLibre style containing only a background and the bundled GeoJSON.
+- [x] Color countries with `setFeatureState` keyed by `iso3` (`promoteId: "iso3"`), so updates do not reload the shapes.
+- [x] Hover outline and a tooltip with name, score and change. Click selects; clicking the ocean or pressing Esc clears.
+- [x] Legend with the bands, "Not enough data", and "Share of news coverage about conflict. Not a risk rating."
+- [x] Top bar: window buttons, and "Updated N min ago" refreshed every 60 seconds.
+- [x] Check in the browser that China, Germany, Australia and Austria each show their own name and score. Commit.
 
 ### Task 8: Country panel
 
