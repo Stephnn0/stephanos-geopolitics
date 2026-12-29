@@ -1,19 +1,17 @@
 import { useEffect } from "react";
-import { WorldMap } from "./map/WorldMap";
+import { CountryList } from "./panels/CountryList";
 import { CountryPanel } from "./panels/CountryPanel";
 import { notice } from "./panels/notice";
 import { Sidebar } from "./panels/Sidebar";
 import { TopBar } from "./panels/TopBar";
-import { useCountries, useEvents, useFeed, useLiveUpdates, useShapes, useStatus } from "./queries";
+import { useCountries, useFeed, useLiveUpdates, useStatus } from "./queries";
 import { useTracker } from "./state";
 
 export function App() {
   const { select, selected } = useTracker();
   const status = useStatus();
   const countries = useCountries();
-  const events = useEvents();
   const feed = useFeed();
-  const shapes = useShapes();
   useLiveUpdates();
 
   useEffect(() => {
@@ -36,8 +34,8 @@ export function App() {
           </p>
         )}
       </div>
-      <Sidebar countries={countries.data} feed={feed.data} coverageHours={status.data?.coverage_hours} />
-      <WorldMap shapes={shapes.data} countries={countries.data} events={events.data} />
+      <Sidebar countries={countries.data} feed={feed.data} />
+      <CountryList countries={countries.data} />
       {selected && <CountryPanel iso3={selected} name={name ?? selected} />}
     </div>
   );

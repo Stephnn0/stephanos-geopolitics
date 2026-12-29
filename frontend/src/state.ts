@@ -7,12 +7,10 @@ type State = {
   window: Window;
   categories: Category[];
   selected: string | null;
-  /** The latest request to move the map. A new object each time, so repeats fly again. */
-  flight: { iso3: string } | null;
 };
 
 const ALL = CATEGORIES.map((c) => c.key);
-const INITIAL: State = { window: "24h", categories: ALL, selected: null, flight: null };
+const INITIAL: State = { window: "24h", categories: ALL, selected: null };
 
 let state = INITIAL;
 const listeners = new Set<() => void>();
@@ -34,7 +32,6 @@ const actions = {
       categories: ALL.filter((k) => (k === c ? !state.categories.includes(k) : state.categories.includes(k))),
     }),
   select: (selected: string | null) => update({ selected }),
-  flyTo: (iso3: string) => update({ selected: iso3, flight: { iso3 } }),
 };
 
 export const resetTracker = () => update(INITIAL);

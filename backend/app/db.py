@@ -9,6 +9,7 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
+from app.countries import country_info
 from app.gdelt import CATEGORY_LABELS, Event
 from app.scoring import MENTION_CAP, tension_score
 
@@ -44,7 +45,8 @@ CREATE INDEX IF NOT EXISTS events_actor2 ON events (actor2_iso3, added_at);
 CREATE TABLE IF NOT EXISTS totals (
     added_at TEXT NOT NULL,
     iso3     TEXT NOT NULL,
-    n        INTEGER NOT NULL,
+    n         INTEGER NOT NULL,
+    conflicts INTEGER NOT NULL,    -- events of quad_class 3 or 4
     m3       INTEGER NOT NULL,     -- capped mentions, quad_class 3
     m4       INTEGER NOT NULL,     -- capped mentions, quad_class 4
     total    INTEGER NOT NULL,     -- capped mentions, all events
@@ -80,6 +82,9 @@ def connect(path: Path) -> sqlite3.Connection:
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA journal_mode=WAL")
     conn.execute("PRAGMA synchronous=NORMAL")
+    columns = {r["name"] for r in conn.execute("PRAGMA table_info(totals)")}
+    if columns and "conflicts" not in columns:
+        conn.execute("DROP TABLE totals")  # an older layout; it is rebuilt from events below
     conn.executescript(SCHEMA)
     if not conn.execute("SELECT 1 FROM totals LIMIT 1").fetchone():
         with conn:  # a database from before this table existed
@@ -88,8 +93,8 @@ def connect(path: Path) -> sqlite3.Connection:
 
 
 _FILL_TOTALS = f"""
-INSERT OR REPLACE INTO totals (added_at, iso3, n, m3, m4, total)
-SELECT added_at, iso3, COUNT(*),
+INSERT OR REPLACE INTO totals (added_at, iso3, n, conflicts, m3, m4, total)
+SELECT added_at, iso3, COUNT(*), SUM(quad_class IN (3, 4)),
        SUM(CASE quad_class WHEN 3 THEN MIN(mentions, {MENTION_CAP}) ELSE 0 END),
        SUM(CASE quad_class WHEN 4 THEN MIN(mentions, {MENTION_CAP}) ELSE 0 END),
        SUM(MIN(mentions, {MENTION_CAP}))
@@ -193,34 +198,52 @@ def window_start(conn: sqlite3.Connection, window: str) -> datetime:
 
 
 def country_scores(conn: sqlite3.Connection, window: str, iso3: str | None = None) -> dict:
-    """iso3 -> {score, change, events} for every country with events in either window."""
+    """iso3 -> {score, change, events, conflicts} for every country with events in either window."""
     length = WINDOWS[window]
     _, hours, _ = coverage(conn)
     comparable = timedelta(hours=hours) + COVERAGE_SLACK >= 2 * length
     start = window_start(conn, window)
     rows = conn.execute(
         """SELECT iso3, added_at > :start AS current,
-                  SUM(m3) AS m3, SUM(m4) AS m4, SUM(total) AS total, SUM(n) AS n
+                  SUM(m3) AS m3, SUM(m4) AS m4, SUM(total) AS total, SUM(n) AS n,
+                  SUM(conflicts) AS conflicts
            FROM totals WHERE added_at > :previous AND (:iso3 IS NULL OR iso3 = :iso3)
            GROUP BY iso3, current""",
         {"start": iso_utc(start), "previous": iso_utc(start - length), "iso3": iso3},
     )
-    scores = {(r["iso3"], r["current"]): (tension_score(r["m3"], r["m4"], r["total"], r["n"]), r["n"])
-              for r in rows}
+    periods = {(r["iso3"], r["current"]): r for r in rows}
+
+    def score(row: sqlite3.Row | None) -> float | None:
+        return tension_score(row["m3"], row["m4"], row["total"], row["n"]) if row else None
+
     result = {}
-    for code in {code for code, _ in scores}:
-        score, events = scores.get((code, 1), (None, 0))
-        before, _ = scores.get((code, 0), (None, 0))
-        known = comparable and score is not None and before is not None
+    for code in {code for code, _ in periods}:
+        now = periods.get((code, 1))
+        current, before = score(now), score(periods.get((code, 0)))
+        known = comparable and current is not None and before is not None
         result[code] = {
-            "score": score,
-            "change": round(score - before, 1) if known else None,
-            "events": events,
+            "score": current,
+            "change": round(current - before, 1) if known else None,
+            "events": now["n"] if now else 0,
+            "conflicts": now["conflicts"] if now else 0,
         }
     return result
 
 
-EVENT_COLUMNS = "id, added_at, iso3, category, actor1, actor2, place, lat, lon, mentions, url"
+EVENT_COLUMNS = (
+    "id, added_at, iso3, category, actor1, actor2, place, lat, lon, mentions, url, "
+    "actor1_iso3, actor2_iso3"
+)
+
+
+def _event(row: sqlite3.Row) -> dict:
+    """An event as the API sends it, with the countries involved: who acted, then where."""
+    event = dict(row)
+    codes = [event.pop("actor1_iso3"), event.pop("actor2_iso3"), event["iso3"]]
+    event["involved"] = [
+        {k: country_info(c)[k] for k in ("iso3", "iso2", "name")} for c in dict.fromkeys(codes) if c
+    ]
+    return event
 
 
 def _in(categories: list[str]) -> str:
@@ -238,7 +261,7 @@ def located_events(
             ORDER BY mentions DESC, id DESC LIMIT ?""",
         (iso_utc(window_start(conn, window)), *categories, limit),
     )
-    return [dict(r) for r in rows]
+    return [_event(r) for r in rows]
 
 
 def latest_events(conn: sqlite3.Connection, categories: list[str], limit: int) -> list[dict]:
@@ -250,7 +273,7 @@ def latest_events(conn: sqlite3.Connection, categories: list[str], limit: int) -
     )
     found: dict[str, dict] = {}
     for r in rows:
-        found.setdefault(r["url"], dict(r))
+        found.setdefault(r["url"], _event(r))
         if len(found) == limit:
             break
     return list(found.values())
@@ -276,7 +299,7 @@ def top_events(
             GROUP BY url ORDER BY 10 DESC, id DESC LIMIT ?""",
         (iso3, iso_utc(window_start(conn, window)), *categories, limit),
     )
-    return [dict(r) for r in rows]
+    return [_event(r) for r in rows]
 
 
 MIN_PAIR_EVENTS = 5

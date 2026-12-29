@@ -1,7 +1,7 @@
 """Generate bundled reference data. Needs network; run rarely via `make reference`.
 
 Writes:
-  backend/app/data/countries.csv        iso3,iso2,fips,name   (from GeoNames countryInfo.txt)
+  backend/app/data/countries.csv        iso3,iso2,fips,name,continent   (from GeoNames countryInfo.txt)
   frontend/public/countries.geojson     properties: iso3, name (from Natural Earth 50m)
 """
 
@@ -24,7 +24,7 @@ CSV_OUT = ROOT / "backend" / "app" / "data" / "countries.csv"
 GEOJSON_OUT = ROOT / "frontend" / "public" / "countries.geojson"
 
 # FIPS 10-4 codes GDELT emits that GeoNames does not list (GeoNames gives Palestine only "WE").
-EXTRA_FIPS = [("PSE", "PS", "GZ", "Palestinian Territory")]
+EXTRA_FIPS = [("PSE", "PS", "GZ", "Palestinian Territory", "AS")]
 
 # Dissolved entities GeoNames still lists; they would show up as "countries" in the API.
 DROPPED_ISO3 = {"SCG", "ANT"}  # Serbia and Montenegro, Netherlands Antilles
@@ -32,8 +32,8 @@ DROPPED_ISO3 = {"SCG", "ANT"}  # Serbia and Montenegro, Netherlands Antilles
 COORD_DECIMALS = 3  # ~100 m; keeps the bundled file small
 
 
-def parse_country_info(text: str) -> list[tuple[str, str, str, str]]:
-    """GeoNames countryInfo.txt -> rows of (iso3, iso2, fips, name)."""
+def parse_country_info(text: str) -> list[tuple[str, str, str, str, str]]:
+    """GeoNames countryInfo.txt -> rows of (iso3, iso2, fips, name, continent code)."""
     rows = []
     for line in text.splitlines():
         if not line or line.startswith("#"):
@@ -41,7 +41,7 @@ def parse_country_info(text: str) -> list[tuple[str, str, str, str]]:
         cols = line.split("\t")
         iso2, iso3, fips, name = cols[0], cols[1], cols[3], cols[4].strip()
         if iso3 not in DROPPED_ISO3:
-            rows.append((iso3, iso2, fips, name))
+            rows.append((iso3, iso2, fips, name, cols[8]))
     return rows + EXTRA_FIPS
 
 
@@ -81,7 +81,7 @@ def main() -> None:
     CSV_OUT.parent.mkdir(parents=True, exist_ok=True)
     with CSV_OUT.open("w", newline="", encoding="utf-8") as fh:
         writer = csv.writer(fh)
-        writer.writerow(["iso3", "iso2", "fips", "name"])
+        writer.writerow(["iso3", "iso2", "fips", "name", "continent"])
         writer.writerows(rows)
 
     GEOJSON_OUT.parent.mkdir(parents=True, exist_ok=True)

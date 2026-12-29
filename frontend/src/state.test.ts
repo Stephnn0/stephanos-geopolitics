@@ -19,16 +19,13 @@ test("toggling keeps the fixed category order", () => {
   expect(result.current.categories).toEqual(CATEGORIES.map((c) => c.key));
 });
 
-test("every component sees the same state, and flying also selects", () => {
+test("every component sees the same state", () => {
   const a = renderHook(useTracker);
   const b = renderHook(useTracker);
   act(() => a.result.current.setWindow("7d"));
-  act(() => a.result.current.flyTo("FRA"));
+  act(() => a.result.current.select("FRA"));
   expect(b.result.current.window).toBe("7d");
   expect(b.result.current.selected).toBe("FRA");
-  const first = b.result.current.flight;
-  act(() => a.result.current.flyTo("FRA")); // asking again flies again
-  expect(b.result.current.flight).not.toBe(first);
   act(() => a.result.current.select(null));
   expect(b.result.current.selected).toBeNull();
 });

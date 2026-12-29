@@ -14,12 +14,16 @@ export type Status = {
   data_through: string | null;
 };
 
-export type CountryScore = {
-  iso3: string;
-  name: string;
+/** iso2 is what flags are keyed by; everything else uses iso3. */
+export type CountryRef = { iso3: string; iso2: string; name: string };
+
+export type CountryScore = CountryRef & {
+  continent: string;
   score: number | null;
   change: number | null;
   events: number;
+  /** How many of those events are verbal or material conflict. */
+  conflicts: number;
 };
 
 export type TrackerEvent = {
@@ -34,9 +38,11 @@ export type TrackerEvent = {
   lon: number | null;
   mentions: number;
   url: string;
+  /** Who acted, then where it happened, without repeats. */
+  involved: CountryRef[];
 };
 
-export type Pair = { iso3: string; name: string; events: number; avg_goldstein: number };
+export type Pair = CountryRef & { events: number; avg_goldstein: number };
 
 export type CountryDetail = CountryScore & {
   mix: Record<Category, number>;
@@ -64,9 +70,6 @@ export const fetchStatus = (signal?: AbortSignal) => get<Status>("status", {}, s
 
 export const fetchCountries = (window: Window, signal?: AbortSignal) =>
   get<CountryScore[]>("countries", { window }, signal);
-
-export const fetchEvents = (window: Window, categories: Category[], signal?: AbortSignal) =>
-  get<TrackerEvent[]>("events", { window, categories: categories.join() }, signal);
 
 export const fetchFeed = (categories: Category[], signal?: AbortSignal) =>
   get<TrackerEvent[]>("feed", { categories: categories.join() }, signal);

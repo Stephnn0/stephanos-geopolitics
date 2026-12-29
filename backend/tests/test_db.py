@@ -69,7 +69,7 @@ def test_prune(conn):
 
 
 def _totals(conn):
-    return [tuple(r) for r in conn.execute("SELECT added_at, iso3, n, m3, m4, total FROM totals")]
+    return [tuple(r) for r in conn.execute("SELECT added_at, iso3, n, conflicts, m3, m4, total FROM totals")]
 
 
 def test_totals_follow_events(tmp_path):
@@ -82,7 +82,7 @@ def test_totals_follow_events(tmp_path):
     ]
     save_file(conn, "20261225120000", events)
     save_file(conn, "20261225120000", events)  # loading twice must not double-count
-    assert _totals(conn) == [("2026-12-25T12:00:00Z", "CHN", 3, 20, 100, 125)]
+    assert _totals(conn) == [("2026-12-25T12:00:00Z", "CHN", 3, 2, 20, 100, 125)]
     prune(conn, at + timedelta(days=15))
     assert _totals(conn) == []
 
@@ -102,3 +102,11 @@ def test_cache_round_trip(tmp_path):
     cache_put(path, "k", {"a": 1}, NOW)
     cache_put(path, "k", {"a": 2}, NOW + timedelta(minutes=1))
     assert cache_get(path, "k") == ({"a": 2}, NOW + timedelta(minutes=1))
+
+
+def test_totals_from_an_older_version_are_rebuilt(tmp_path):
+    conn = connect(tmp_path / "geo.db")
+    save_file(conn, "20261225121500", [make_event(id=1, quad_class=4)])
+    conn.execute("ALTER TABLE totals DROP COLUMN conflicts")
+    conn.close()
+    assert _totals(connect(tmp_path / "geo.db"))[0][3] == 1

@@ -12,6 +12,8 @@
 
 # Part 1: Design
 
+> **Changed after v1 was built (2026-12-29):** the map, its dots and "Biggest moves" were replaced by a list of countries grouped by continent, with flags, ordered by number of conflict events. Latest events show the flags of the countries involved. The map sections below describe the earlier version.
+
 ## What you see
 
 ```

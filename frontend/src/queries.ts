@@ -7,7 +7,7 @@ export function useStatus() {
   return useQuery({
     queryKey: ["status"],
     queryFn: ({ signal }) => api.fetchStatus(signal),
-    // Quick while history loads, so the map visibly fills in; otherwise just often enough.
+    // Quick while history loads, so the list visibly fills in; otherwise just often enough.
     refetchInterval: ({ state: { data } }) => (!data || data.syncing || !data.data_through ? 3_000 : 30_000),
     refetchIntervalInBackground: true,
     staleTime: 0,
@@ -42,18 +42,6 @@ export function useNow(everyMs = 60_000): number {
   return now;
 }
 
-export function useShapes() {
-  return useQuery({
-    queryKey: ["shapes"],
-    queryFn: async (): Promise<GeoJSON.FeatureCollection> => {
-      const resp = await fetch("/countries.geojson");
-      if (!resp.ok) throw new Error(`countries.geojson: HTTP ${resp.status}`);
-      return resp.json();
-    },
-    staleTime: Infinity,
-  });
-}
-
 export function useCountry(iso3: string) {
   const { window, categories } = useTracker();
   return useQuery({
@@ -78,15 +66,6 @@ export function useFacts(iso3: string) {
     queryKey: ["facts", iso3],
     queryFn: ({ signal }) => api.fetchFacts(iso3, signal),
     staleTime: 24 * 3600_000,
-  });
-}
-
-export function useEvents() {
-  const { window, categories } = useTracker();
-  return useQuery({
-    queryKey: ["live", "events", window, categories],
-    queryFn: ({ signal }) => api.fetchEvents(window, categories, signal),
-    placeholderData: (previous) => previous,
   });
 }
 

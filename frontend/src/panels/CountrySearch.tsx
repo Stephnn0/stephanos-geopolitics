@@ -1,5 +1,6 @@
 import { type KeyboardEvent, useState } from "react";
 import type { CountryScore } from "../api";
+import { Flag } from "../flags";
 import { useTracker } from "../state";
 
 const plain = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
@@ -15,7 +16,7 @@ function matches(countries: CountryScore[], query: string): CountryScore[] {
 }
 
 export function CountrySearch({ countries }: { countries: CountryScore[] }) {
-  const { flyTo } = useTracker();
+  const { select } = useTracker();
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
   const found = matches(countries, query);
@@ -25,7 +26,7 @@ export function CountrySearch({ countries }: { countries: CountryScore[] }) {
     setActive(0);
   };
   const go = (iso3: string) => {
-    flyTo(iso3);
+    select(iso3);
     type("");
   };
   const onKeyDown = (e: KeyboardEvent) => {
@@ -68,7 +69,7 @@ export function CountrySearch({ countries }: { countries: CountryScore[] }) {
                 go(c.iso3);
               }}
             >
-              {c.name}
+              <Flag iso2={c.iso2} /> {c.name}
             </li>
           ))}
         </ul>

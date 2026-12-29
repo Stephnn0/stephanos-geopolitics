@@ -1,6 +1,6 @@
 import pytest
 
-from app.countries import actor_to_iso3, all_countries, fips_to_iso3
+from app.countries import actor_to_iso3, all_countries, country_info, fips_to_iso3
 
 
 @pytest.mark.parametrize("fips,iso3", [
@@ -32,3 +32,13 @@ def test_all_countries():
     assert "SCG" not in countries  # dissolved entities are dropped
     assert 240 < len(countries) < 260
     assert all(len(k) == 3 and k.isupper() for k in countries)
+
+
+def test_country_info_has_flag_code_and_continent():
+    assert country_info("FRA") == {
+        "iso3": "FRA", "iso2": "FR", "name": "France", "continent": "Europe"
+    }
+    # "NA" is North America and Namibia's flag code, not a missing value
+    assert country_info("NAM")["iso2"] == "NA"
+    assert country_info("USA")["continent"] == "North America"
+    assert all(country_info(c)["continent"] and country_info(c)["iso2"] for c in all_countries())

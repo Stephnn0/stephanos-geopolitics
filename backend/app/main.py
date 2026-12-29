@@ -14,7 +14,7 @@ from fastapi import Depends, FastAPI, HTTPException, Query, Request
 from fastapi.staticfiles import StaticFiles
 from starlette.responses import Response
 
-from app.countries import all_countries
+from app.countries import all_countries, country_info
 from app.db import (
     category_mix,
     connect,
@@ -36,7 +36,7 @@ ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_DB_PATH = ROOT / "data" / "geo.db"
 DEFAULT_FRONTEND = ROOT / "frontend" / "dist"
 Window = Literal["24h", "3d", "7d"]
-NO_EVENTS = {"score": None, "change": None, "events": 0}
+NO_EVENTS = {"score": None, "change": None, "events": 0, "conflicts": 0}
 USER_AGENT = "geo-tracker/0.1 (local app)"
 
 
@@ -137,8 +137,7 @@ def create_app(
     def countries(window: Window, conn: Db) -> list[dict]:
         scores = country_scores(conn, window)
         return [
-            {"iso3": iso3, "name": name, **scores.get(iso3, NO_EVENTS)}
-            for iso3, name in all_countries().items()
+            {**country_info(iso3), **scores.get(iso3, NO_EVENTS)} for iso3 in all_countries()
         ]
 
     @app.get("/api/events")
@@ -158,19 +157,16 @@ def create_app(
 
     @app.get("/api/country/{iso3}")
     def country(iso3: KnownCountry, window: Window, conn: Db, categories: Categories) -> dict:
-        names = all_countries()
         pairs = [
             {
-                "iso3": p["iso3"],
-                "name": names[p["iso3"]],
+                **country_info(p["iso3"]),
                 "events": p["events"],
                 "avg_goldstein": round(p["avg_goldstein"], 1),
             }
             for p in counterparts(conn, window, iso3)
         ]
         return {
-            "iso3": iso3,
-            "name": names[iso3],
+            **country_info(iso3),
             **country_scores(conn, window, iso3).get(iso3, NO_EVENTS),
             "mix": category_mix(conn, window, iso3),
             "top_events": top_events(conn, window, iso3, categories),

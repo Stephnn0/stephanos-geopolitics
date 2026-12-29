@@ -17,7 +17,7 @@ PLAN.md is the source of truth. Work one task at a time.
 - Retention is 14 days. First-run backfill is 2 days (192 files).
 - At most 4 parallel GDELT file downloads. DOC API calls are serialized, at least 6 seconds apart.
 - External links render only for `http:` and `https:` URLs, with `rel="noopener noreferrer"`.
-- The map loads no external tiles, fonts or scripts.
+- The page loads no external fonts, images or scripts.
 
 ## Commands
 

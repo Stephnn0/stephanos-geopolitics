@@ -6,10 +6,11 @@ import { CountryPanel } from "./CountryPanel";
 
 const event = (change: Partial<TrackerEvent> = {}): TrackerEvent => ({
   id: 1, added_at: "2026-12-25T12:00:00Z", iso3: "FRA", category: "protest", actor1: "FRANCE", actor2: "",
-  place: "Paris, France", lat: 48.8, lon: 2.3, mentions: 10, url: "https://www.example.com/a", ...change,
+  place: "Paris, France", lat: 48.8, lon: 2.3, mentions: 10, url: "https://www.example.com/a",
+  involved: [{ iso3: "FRA", iso2: "FR", name: "France" }], ...change,
 });
 const detail = (change: Partial<CountryDetail> = {}): CountryDetail => ({
-  iso3: "FRA", name: "France", score: 58.2, change: 9.1, events: 40,
+  iso3: "FRA", iso2: "FR", name: "France", continent: "Europe", score: 58.2, change: 9.1, events: 40, conflicts: 15,
   mix: { cooperation: 20, tension: 10, protest: 5, military: 0, sanctions: 1, violence: 4 },
   top_events: [event()], hostile: [], friendly: [], ...change,
 });
@@ -93,6 +94,7 @@ test("event text names actors, category and place, with the source as a link", a
   render(panel("FRA", client()));
   const events = await section("Top events");
   expect(events.getByText("France → Unknown: Protest, Paris, France")).toBeTruthy();
+  expect(events.getByRole("button", { name: "France" }).textContent).toBe("🇫🇷 France");
   expect(events.getByRole("link", { name: "example.com" }).getAttribute("href")).toBe("https://www.example.com/a");
 });
 
@@ -112,8 +114,8 @@ test("no categories selected is explained", async () => {
 
 test("relations list both ends and open the other country", async () => {
   replies["country/FRA"] = detail({
-    hostile: [{ iso3: "RUS", name: "Russia", events: 12, avg_goldstein: -4.2 }],
-    friendly: [{ iso3: "DEU", name: "Germany", events: 30, avg_goldstein: 3.1 }],
+    hostile: [{ iso3: "RUS", iso2: "RU", name: "Russia", events: 12, avg_goldstein: -4.2 }],
+    friendly: [{ iso3: "DEU", iso2: "DE", name: "Germany", events: 30, avg_goldstein: 3.1 }],
   });
   render(panel("FRA", client()));
   const relations = await section("Relations");

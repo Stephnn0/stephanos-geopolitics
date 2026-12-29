@@ -6,6 +6,16 @@ from pathlib import Path
 
 CSV_PATH = Path(__file__).parent / "data" / "countries.csv"
 
+CONTINENTS = {
+    "AF": "Africa",
+    "AN": "Antarctica",
+    "AS": "Asia",
+    "EU": "Europe",
+    "NA": "North America",
+    "OC": "Oceania",
+    "SA": "South America",
+}
+
 
 @cache
 def _rows() -> tuple[dict[str, str], ...]:
@@ -40,3 +50,21 @@ def actor_to_iso3(code: str) -> str | None:
 def all_countries() -> dict[str, str]:
     """ISO alpha-3 -> display name for every known country."""
     return {r["iso3"]: r["name"] for r in _rows()}
+
+
+@cache
+def _info() -> dict[str, dict[str, str]]:
+    return {
+        r["iso3"]: {
+            "iso3": r["iso3"],
+            "iso2": r["iso2"],
+            "name": r["name"],
+            "continent": CONTINENTS[r["continent"]],
+        }
+        for r in _rows()
+    }
+
+
+def country_info(iso3: str) -> dict[str, str]:
+    """{iso3, iso2, name, continent} for a known country. iso2 is what flags are keyed by."""
+    return _info()[iso3]

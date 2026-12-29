@@ -2,7 +2,7 @@ import type { Category } from "./api";
 
 /** Colour and shape both identify a category: no six colours stay distinct for every reader. */
 export const CATEGORIES: { key: Category; label: string; color: string; shape: string }[] = [
-  // `shape` is an SVG path in a 20 by 20 box, used for the map symbols and the filter buttons.
+  // `shape` is an SVG path in a 20 by 20 box, used beside events and on the filter buttons.
   { key: "violence", label: "Violence", color: "#eb6263", shape: "M4 1 10 7 16 1 19 4 13 10 19 16 16 19 10 13 4 19 1 16 7 10 1 4Z" },
   { key: "military", label: "Military posture", color: "#9887ef", shape: "M3 3H17V17H3Z" },
   { key: "sanctions", label: "Sanctions & pressure", color: "#00a888", shape: "M1 4H19L10 19Z" },

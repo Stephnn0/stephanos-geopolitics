@@ -1,5 +1,4 @@
 import "@fontsource-variable/archivo/wght.css";
-import "maplibre-gl/dist/maplibre-gl.css";
 import "./styles.css";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { StrictMode } from "react";

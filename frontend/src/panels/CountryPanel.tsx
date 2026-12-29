@@ -1,14 +1,14 @@
 import type { ReactNode } from "react";
 import type { Pair } from "../api";
 import { CATEGORIES } from "../categories";
+import { colorFor } from "../colors";
+import { Flag, Involved } from "../flags";
 import { ago, amount, signed } from "../format";
-import { colorFor } from "../map/colors";
 import { useCountry, useFacts, useHeadlines, useNow } from "../queries";
 import { useTracker } from "../state";
 import { EventSource, eventText, Symbol } from "./EventText";
+import { WINDOW_LABEL } from "./labels";
 import { SourceLink } from "./SourceLink";
-
-const WINDOW_LABEL = { "24h": "24 hours", "3d": "3 days", "7d": "7 days" };
 
 export function CountryPanel({ iso3, name }: { iso3: string; name: string }) {
   return (
@@ -31,7 +31,9 @@ function Header({ iso3, name }: { iso3: string; name: string }) {
       <button className="close" aria-label="Close country panel" onClick={() => select(null)}>
         ×
       </button>
-      <h2>{name}</h2>
+      <h2>
+        {data && <Flag iso2={data.iso2} />} {name}
+      </h2>
       {isError && !data && <p className="muted">Could not load this country. Retrying with the next update.</p>}
       {data && data.score === null && (
         <p className="muted">
@@ -128,6 +130,7 @@ function TopEvents({ iso3 }: { iso3: string }) {
           <li key={e.id}>
             <Symbol category={e.category} />
             <span>{eventText(e)}</span>
+            <Involved countries={e.involved} />
             <small>
               <EventSource event={e} />, {e.mentions.toLocaleString()} mentions
             </small>
@@ -157,14 +160,16 @@ function Relations({ iso3 }: { iso3: string }) {
 }
 
 function Pairs({ title, pairs }: { title: string; pairs: Pair[] }) {
-  const { flyTo } = useTracker();
+  const { select } = useTracker();
   return (
     <>
       <h4>{title}</h4>
       <ul className="pairs">
         {pairs.map((p) => (
           <li key={p.iso3}>
-            <button onClick={() => flyTo(p.iso3)}>{p.name}</button>
+            <button onClick={() => select(p.iso3)}>
+              <Flag iso2={p.iso2} /> {p.name}
+            </button>
             <small>{p.events.toLocaleString()} events</small>
             <span className="number">{signed(p.avg_goldstein)}</span>
           </li>

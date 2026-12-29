@@ -79,7 +79,8 @@ def test_every_country_is_listed_even_without_events(client):
     rows = countries(client)
     assert len(rows) > 200
     assert rows["FRA"] == {
-        "iso3": "FRA", "name": "France", "score": None, "change": None, "events": 0
+        "iso3": "FRA", "iso2": "FR", "name": "France", "continent": "Europe",
+        "score": None, "change": None, "events": 0, "conflicts": 0,
     }
 
 
@@ -131,6 +132,10 @@ def test_events_shape_order_and_limit(client, seed):
         "id": 2, "added_at": "2026-12-25T12:00:00Z", "iso3": "CHN", "category": "protest",
         "actor1": "UNITED STATES", "actor2": "CHINA", "place": "Beijing, Beijing, China",
         "lat": 39.9289, "lon": 116.388, "mentions": 50, "url": "https://example.com/2",
+        "involved": [
+            {"iso3": "USA", "iso2": "US", "name": "United States"},
+            {"iso3": "CHN", "iso2": "CN", "name": "China"},
+        ],
     }
 
 
@@ -204,10 +209,12 @@ def test_pairs_count_both_directions(client, seed):
     seed.add(9, actor1_iso3="CHN", actor2_iso3="CHN", goldstein=-9.0)  # not a pair
     seed.add(9, actor1_iso3="CHN", actor2_iso3=None, goldstein=-9.0)
     body = country(client)
-    usa = {"iso3": "USA", "name": "United States", "events": 5, "avg_goldstein": -6.0}
+    usa = {"iso3": "USA", "iso2": "US", "name": "United States", "continent": "North America",
+           "events": 5, "avg_goldstein": -6.0}
     assert body["hostile"] == [usa]
     assert body["friendly"] == [
-        {"iso3": "DEU", "name": "Germany", "events": 5, "avg_goldstein": 4.0}
+        {"iso3": "DEU", "iso2": "DE", "name": "Germany", "continent": "Europe",
+         "events": 5, "avg_goldstein": 4.0}
     ]
     assert country(client, "USA")["hostile"][0]["iso3"] == "CHN"
 
@@ -254,3 +261,23 @@ def test_facts_route(online_client):
     assert len(online_client.get("/api/country/FRA/facts").json()) == 4
     assert online_client.get("/api/country/TWN/facts").json() == []
     assert online_client.get("/api/country/ZZZ/facts").status_code == 404
+
+
+def test_countries_count_conflict_events(client, seed):
+    seed.add(2, quad_class=4)
+    seed.add(3, quad_class=3)
+    seed.add(4, quad_class=1)
+    seed.add(5, ago=30, quad_class=4)
+    assert countries(client)["CHN"]["conflicts"] == 5
+
+
+def test_events_name_the_countries_involved(client, seed):
+    seed.add(1, actor1_iso3="USA", actor2_iso3="CUB", iso3="CUB")
+    seed.add(1, ago=1, actor1_iso3=None, actor2_iso3="CHN", iso3="FRA")
+    first, second = client.get("/api/feed").json()
+    assert first["involved"] == [
+        {"iso3": "USA", "iso2": "US", "name": "United States"},
+        {"iso3": "CUB", "iso2": "CU", "name": "Cuba"},
+    ]
+    assert [c["iso3"] for c in second["involved"]] == ["CHN", "FRA"]  # who acted, then where
+    assert country(client, "FRA")["top_events"][0]["involved"] == second["involved"]
