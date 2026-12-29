@@ -260,3 +260,24 @@ def test_run_forever_syncs_prunes_and_sleeps(conn, monkeypatch):
 
 def test_uses_https():
     assert ingest.LASTUPDATE_URL.startswith("https://")
+
+
+def test_offline_and_syncing_flags(conn):
+    seen = []
+    status = SyncStatus()
+    fake = FakeGdelt()
+
+    def handler(request):
+        if not request.url.path.endswith("lastupdate.txt"):
+            seen.append((status.syncing, status.offline))
+        return fake(request)
+
+    async def go(h):
+        async with client_for(h) as client:
+            await sync(conn, client, status)
+
+    run(go(FakeGdelt(offline=True)))
+    assert (status.offline, status.syncing) == (True, False)
+    run(go(handler))
+    assert set(seen) == {(True, False)}
+    assert (status.offline, status.syncing) == (False, False)

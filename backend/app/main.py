@@ -1,22 +1,57 @@
 """App factory, routes and the background ingest loop."""
 
-from __future__ import annotations
-
 import asyncio
 import contextlib
 import logging
-from collections.abc import AsyncIterator
+import sqlite3
+from collections.abc import AsyncIterator, Iterator
 from contextlib import asynccontextmanager
 from pathlib import Path
+from typing import Annotated, Literal
 
 import httpx
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI, HTTPException, Query
 
-from app.db import connect
+from app.countries import all_countries
+from app.db import (
+    category_mix,
+    connect,
+    country_scores,
+    counterparts,
+    coverage,
+    iso_utc,
+    latest_events,
+    located_events,
+    reader,
+    top_events,
+)
+from app.gdelt import CATEGORY_LABELS
 from app.ingest import SyncStatus, run_forever
 
 DEFAULT_DB_PATH = Path(__file__).resolve().parents[2] / "data" / "geo.db"
+Window = Literal["24h", "3d", "7d"]
+NO_EVENTS = {"score": None, "change": None, "events": 0}
 USER_AGENT = "geo-tracker/0.1 (local app)"
+
+
+def selected_categories(categories: str | None = None) -> list[str]:
+    """?categories=a,b -> list. Absent means all; present but empty means none."""
+    if categories is None:
+        return list(CATEGORY_LABELS)
+    chosen = [c for c in categories.split(",") if c]
+    if unknown := set(chosen) - set(CATEGORY_LABELS):
+        raise HTTPException(422, f"unknown categories: {', '.join(sorted(unknown))}")
+    return chosen
+
+
+def known_country(iso3: str) -> str:
+    if iso3 not in all_countries():
+        raise HTTPException(404, "unknown country")
+    return iso3
+
+
+KnownCountry = Annotated[str, Depends(known_country)]
+Categories = Annotated[list[str], Depends(selected_categories)]
 
 
 def create_app(
@@ -55,5 +90,74 @@ def create_app(
     @app.get("/api/health")
     def health() -> dict[str, str]:
         return {"status": "ok"}
+
+    def request_db() -> Iterator[sqlite3.Connection]:
+        conn = reader(db_path or DEFAULT_DB_PATH)
+        try:
+            yield conn
+        finally:
+            conn.close()
+
+    Db = Annotated[sqlite3.Connection, Depends(request_db)]
+
+    @app.get("/api/status")
+    def status(conn: Db) -> dict:
+        s: SyncStatus = app.state.status
+        through, hours, loaded_at = coverage(conn)
+        return {
+            "last_success": iso_utc(s.last_success) if s.last_success else loaded_at,
+            "last_error": s.last_error,
+            "offline": s.offline,
+            "syncing": s.syncing,
+            "files_loaded": s.files_loaded,
+            "files_total": s.files_total,
+            "coverage_hours": hours,
+            "data_through": iso_utc(through) if through else None,
+        }
+
+    @app.get("/api/countries")
+    def countries(window: Window, conn: Db) -> list[dict]:
+        scores = country_scores(conn, window)
+        return [
+            {"iso3": iso3, "name": name, **scores.get(iso3, NO_EVENTS)}
+            for iso3, name in all_countries().items()
+        ]
+
+    @app.get("/api/events")
+    def events(
+        window: Window,
+        conn: Db,
+        categories: Categories,
+        limit: Annotated[int, Query(ge=1, le=2000)] = 2000,
+    ) -> list[dict]:
+        return located_events(conn, window, categories, limit)
+
+    @app.get("/api/feed")
+    def feed(
+        conn: Db, categories: Categories, limit: Annotated[int, Query(ge=1, le=200)] = 30
+    ) -> list[dict]:
+        return latest_events(conn, categories, limit)
+
+    @app.get("/api/country/{iso3}")
+    def country(iso3: KnownCountry, window: Window, conn: Db, categories: Categories) -> dict:
+        names = all_countries()
+        pairs = [
+            {
+                "iso3": p["iso3"],
+                "name": names[p["iso3"]],
+                "events": p["events"],
+                "avg_goldstein": round(p["avg_goldstein"], 1),
+            }
+            for p in counterparts(conn, window, iso3)
+        ]
+        return {
+            "iso3": iso3,
+            "name": names[iso3],
+            **country_scores(conn, window, iso3).get(iso3, NO_EVENTS),
+            "mix": category_mix(conn, window, iso3),
+            "top_events": top_events(conn, window, iso3, categories),
+            "hostile": [p for p in pairs if p["avg_goldstein"] < 0][:5],
+            "friendly": [p for p in reversed(pairs) if p["avg_goldstein"] > 0][:5],
+        }
 
     return app

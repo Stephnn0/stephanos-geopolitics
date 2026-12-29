@@ -302,15 +302,15 @@ URLs:
 
 `Pair` = `{iso3, name, events, avg_goldstein}`, from events where this country is one actor and another country is the other. Needs at least 5 events. Negative averages are hostile, positive friendly.
 
-- [ ] Failing tests against a seeded temporary database, then implement one route at a time:
+- [x] Failing tests against a seeded temporary database, then implement one route at a time:
   - A country with no events is returned with `score: null, events: 0`.
   - `change` is `null` when `coverage_hours` is less than twice the window.
   - Pairs count both directions (A to B and B to A).
   - **Center points:** a `precise = false` event is absent from `/api/events` but counted in `/api/countries`.
   - `/api/country/ZZZ` is a 404.
   - The same `url` appears at most once in `top_events`, since one article often yields several events.
-- [ ] `/api/countries` responds in under 300 ms with 700,000 synthetic rows. If not, add an hourly aggregate table.
-- [ ] Commit.
+- [x] `/api/countries` responds in under 300 ms with 700,000 synthetic rows. If not, add an hourly aggregate table.
+- [x] Commit.
 
 ### Task 6: Headlines and key facts
 

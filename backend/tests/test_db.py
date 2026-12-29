@@ -66,3 +66,30 @@ def test_prune(conn):
     assert prune(conn, NOW) == 1
     assert [r[0] for r in conn.execute("SELECT id FROM events")] == [2]
     assert processed_stamps(conn) == {recent.strftime("%Y%m%d%H%M%S")}
+
+
+def _totals(conn):
+    return [tuple(r) for r in conn.execute("SELECT added_at, iso3, n, m3, m4, total FROM totals")]
+
+
+def test_totals_follow_events(tmp_path):
+    conn = connect(tmp_path / "geo.db")
+    at = datetime(2026, 12, 25, 12, tzinfo=UTC)
+    events = [
+        make_event(id=1, added_at=at, quad_class=4, mentions=500),  # capped at 100
+        make_event(id=2, added_at=at, quad_class=3, mentions=20),
+        make_event(id=3, added_at=at, quad_class=1, mentions=5),
+    ]
+    save_file(conn, "20261225120000", events)
+    save_file(conn, "20261225120000", events)  # loading twice must not double-count
+    assert _totals(conn) == [("2026-12-25T12:00:00Z", "CHN", 3, 20, 100, 125)]
+    prune(conn, at + timedelta(days=15))
+    assert _totals(conn) == []
+
+
+def test_totals_are_built_for_a_database_from_before_they_existed(tmp_path):
+    conn = connect(tmp_path / "geo.db")
+    save_file(conn, "20261225121500", [make_event(id=1)])
+    conn.execute("DROP TABLE totals")
+    conn.close()
+    assert len(_totals(connect(tmp_path / "geo.db"))) == 1

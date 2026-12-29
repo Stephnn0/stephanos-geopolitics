@@ -35,6 +35,8 @@ class SyncStatus:
     last_error: str | None = None
     files_loaded: int = 0
     files_total: int = 0
+    offline: bool = False  # the last attempt could not reach GDELT at all
+    syncing: bool = False  # files are being downloaded right now
 
 
 async def latest_stamp(client: httpx.AsyncClient) -> str:
@@ -83,9 +85,11 @@ async def sync(
         latest = await latest_stamp(client)
     except (httpx.HTTPError, ValueError) as exc:
         status.last_error = f"Could not reach GDELT: {exc}"
+        status.offline = True
         log.warning(status.last_error)
         return status
 
+    status.offline = False
     have = await asyncio.to_thread(processed_stamps, conn)
     wanted = wanted_stamps(latest, have, LOOKBACK_HOURS)
     status.files_total, status.files_loaded = len(wanted), 0
@@ -110,7 +114,11 @@ async def sync(
             await asyncio.to_thread(save_file, conn, stamp, events)
         status.files_loaded += 1
 
-    await asyncio.gather(*(load(stamp) for stamp in wanted))
+    status.syncing = True
+    try:
+        await asyncio.gather(*(load(stamp) for stamp in wanted))
+    finally:
+        status.syncing = False
 
     if errors:
         status.last_error = f"{len(errors)} of {len(wanted)} files failed; first: {errors[0]}"

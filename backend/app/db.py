@@ -6,7 +6,8 @@ import sqlite3
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
-from app.gdelt import Event
+from app.gdelt import CATEGORY_LABELS, Event
+from app.scoring import MENTION_CAP, tension_score
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS events (
@@ -32,6 +33,20 @@ CREATE TABLE IF NOT EXISTS events (
 );
 CREATE INDEX IF NOT EXISTS events_added_iso3 ON events (added_at, iso3);
 CREATE INDEX IF NOT EXISTS events_iso3_added ON events (iso3, added_at);
+CREATE INDEX IF NOT EXISTS events_actor1 ON events (actor1_iso3, added_at);
+CREATE INDEX IF NOT EXISTS events_actor2 ON events (actor2_iso3, added_at);
+
+-- Score inputs per country per file, derived from events. Summing events directly took over
+-- a second at 700,000 rows; per file rather than per hour keeps window edges exact.
+CREATE TABLE IF NOT EXISTS totals (
+    added_at TEXT NOT NULL,
+    iso3     TEXT NOT NULL,
+    n        INTEGER NOT NULL,
+    m3       INTEGER NOT NULL,     -- capped mentions, quad_class 3
+    m4       INTEGER NOT NULL,     -- capped mentions, quad_class 4
+    total    INTEGER NOT NULL,     -- capped mentions, all events
+    PRIMARY KEY (added_at, iso3)
+) WITHOUT ROWID;
 
 CREATE TABLE IF NOT EXISTS files (
     stamp     TEXT PRIMARY KEY,    -- GDELT file stamp, YYYYMMDDHHMMSS (UTC)
@@ -63,7 +78,20 @@ def connect(path: Path) -> sqlite3.Connection:
     conn.execute("PRAGMA journal_mode=WAL")
     conn.execute("PRAGMA synchronous=NORMAL")
     conn.executescript(SCHEMA)
+    if not conn.execute("SELECT 1 FROM totals LIMIT 1").fetchone():
+        with conn:  # a database from before this table existed
+            conn.execute(_FILL_TOTALS.format(where=""))
     return conn
+
+
+_FILL_TOTALS = f"""
+INSERT OR REPLACE INTO totals (added_at, iso3, n, m3, m4, total)
+SELECT added_at, iso3, COUNT(*),
+       SUM(CASE quad_class WHEN 3 THEN MIN(mentions, {MENTION_CAP}) ELSE 0 END),
+       SUM(CASE quad_class WHEN 4 THEN MIN(mentions, {MENTION_CAP}) ELSE 0 END),
+       SUM(MIN(mentions, {MENTION_CAP}))
+FROM events {{where}} GROUP BY added_at, iso3
+"""
 
 
 _INSERT = """
@@ -91,6 +119,8 @@ def save_file(conn: sqlite3.Connection, stamp: str, events: list[Event]) -> int:
         before = conn.total_changes
         conn.executemany(_INSERT, [_event_row(e) for e in events])
         inserted = conn.total_changes - before
+        for added_at in {iso_utc(e.added_at) for e in events}:
+            conn.execute(_FILL_TOTALS.format(where="WHERE added_at = ?"), (added_at,))
         conn.execute(
             "INSERT OR REPLACE INTO files (stamp, loaded_at) VALUES (?, ?)",
             (stamp, iso_utc(datetime.now(UTC))),
@@ -111,7 +141,156 @@ def prune(conn: sqlite3.Connection, now: datetime, days: int = 14) -> int:
     cutoff = now - timedelta(days=days)
     with conn:
         deleted = conn.execute("DELETE FROM events WHERE added_at < ?", (iso_utc(cutoff),))
+        conn.execute("DELETE FROM totals WHERE added_at < ?", (iso_utc(cutoff),))
         conn.execute(
             "DELETE FROM files WHERE stamp < ?", (cutoff.astimezone(UTC).strftime("%Y%m%d%H%M%S"),)
         )
     return deleted.rowcount
+
+
+MAX_GAP = timedelta(hours=3)  # a hole longer than this ends the stretch of usable history
+FILE_STEP = timedelta(minutes=15)
+
+
+def reader(path: Path) -> sqlite3.Connection:
+    """A short-lived connection for one request, so requests never share the ingest one."""
+    conn = sqlite3.connect(path, check_same_thread=False)
+    conn.row_factory = sqlite3.Row
+    return conn
+
+
+def coverage(conn: sqlite3.Connection) -> tuple[datetime | None, float, str | None]:
+    """(time of the newest file, hours of unbroken history before it, when it was loaded).
+
+    History ends at the first hole longer than MAX_GAP, so a week-old leftover from before
+    the app was switched off does not count as something to compare against.
+    """
+    rows = conn.execute("SELECT stamp, loaded_at FROM files ORDER BY stamp DESC").fetchall()
+    if not rows:
+        return None, 0.0, None
+    times = [datetime.strptime(r["stamp"], "%Y%m%d%H%M%S").replace(tzinfo=UTC) for r in rows]
+    oldest = times[0]
+    for t in times[1:]:
+        if oldest - t > MAX_GAP:
+            break
+        oldest = t
+    hours = (times[0] - oldest + FILE_STEP).total_seconds() / 3600
+    return times[0], round(hours, 1), max(r["loaded_at"] for r in rows)
+
+
+WINDOWS = {"24h": timedelta(hours=24), "3d": timedelta(days=3), "7d": timedelta(days=7)}
+# 14 days of retention holds two 7-day windows with nothing to spare, and the newest file is
+# always some minutes old. Without this, the 7-day change would never appear.
+COVERAGE_SLACK = timedelta(hours=1)
+
+
+def window_start(conn: sqlite3.Connection, window: str) -> datetime:
+    """Windows end at the newest file, not at the clock, so stored data still shows offline."""
+    return (coverage(conn)[0] or datetime.now(UTC)) - WINDOWS[window]
+
+
+def country_scores(conn: sqlite3.Connection, window: str, iso3: str | None = None) -> dict:
+    """iso3 -> {score, change, events} for every country with events in either window."""
+    length = WINDOWS[window]
+    _, hours, _ = coverage(conn)
+    comparable = timedelta(hours=hours) + COVERAGE_SLACK >= 2 * length
+    start = window_start(conn, window)
+    rows = conn.execute(
+        """SELECT iso3, added_at > :start AS current,
+                  SUM(m3) AS m3, SUM(m4) AS m4, SUM(total) AS total, SUM(n) AS n
+           FROM totals WHERE added_at > :previous AND (:iso3 IS NULL OR iso3 = :iso3)
+           GROUP BY iso3, current""",
+        {"start": iso_utc(start), "previous": iso_utc(start - length), "iso3": iso3},
+    )
+    scores = {(r["iso3"], r["current"]): (tension_score(r["m3"], r["m4"], r["total"], r["n"]), r["n"])
+              for r in rows}
+    result = {}
+    for code in {code for code, _ in scores}:
+        score, events = scores.get((code, 1), (None, 0))
+        before, _ = scores.get((code, 0), (None, 0))
+        known = comparable and score is not None and before is not None
+        result[code] = {
+            "score": score,
+            "change": round(score - before, 1) if known else None,
+            "events": events,
+        }
+    return result
+
+
+EVENT_COLUMNS = "id, added_at, iso3, category, actor1, actor2, place, lat, lon, mentions, url"
+
+
+def _in(categories: list[str]) -> str:
+    return f"category IN ({', '.join('?' * len(categories))})"
+
+
+def located_events(
+    conn: sqlite3.Connection, window: str, categories: list[str], limit: int
+) -> list[dict]:
+    """The most mentioned events that have a real location, not a country's center point."""
+    rows = conn.execute(
+        f"""SELECT {EVENT_COLUMNS} FROM events
+            WHERE added_at > ? AND precise = 1 AND lat IS NOT NULL AND lon IS NOT NULL
+              AND {_in(categories)}
+            ORDER BY mentions DESC, id DESC LIMIT ?""",
+        (iso_utc(window_start(conn, window)), *categories, limit),
+    )
+    return [dict(r) for r in rows]
+
+
+def latest_events(conn: sqlite3.Connection, categories: list[str], limit: int) -> list[dict]:
+    """Newest events first, one per article."""
+    rows = conn.execute(
+        f"""SELECT {EVENT_COLUMNS} FROM events WHERE {_in(categories)}
+            ORDER BY added_at DESC, mentions DESC, id DESC""",
+        categories,
+    )
+    found: dict[str, dict] = {}
+    for r in rows:
+        found.setdefault(r["url"], dict(r))
+        if len(found) == limit:
+            break
+    return list(found.values())
+
+
+def category_mix(conn: sqlite3.Connection, window: str, iso3: str) -> dict[str, int]:
+    """Category -> number of events in the window; every category is present."""
+    rows = conn.execute(
+        "SELECT category, COUNT(*) FROM events WHERE iso3 = ? AND added_at > ? GROUP BY category",
+        (iso3, iso_utc(window_start(conn, window))),
+    )
+    return {**dict.fromkeys(CATEGORY_LABELS, 0), **{r[0]: r[1] for r in rows}}
+
+
+def top_events(
+    conn: sqlite3.Connection, window: str, iso3: str, categories: list[str], limit: int = 15
+) -> list[dict]:
+    """The country's most mentioned events, one per article since one often yields several."""
+    rows = conn.execute(
+        # SQLite fills the bare columns from the row that holds MAX(mentions).
+        f"""SELECT {EVENT_COLUMNS.replace("mentions", "MAX(mentions) AS mentions")} FROM events
+            WHERE iso3 = ? AND added_at > ? AND {_in(categories)}
+            GROUP BY url ORDER BY 10 DESC, id DESC LIMIT ?""",
+        (iso3, iso_utc(window_start(conn, window)), *categories, limit),
+    )
+    return [dict(r) for r in rows]
+
+
+MIN_PAIR_EVENTS = 5
+
+
+def counterparts(conn: sqlite3.Connection, window: str, iso3: str) -> list[dict]:
+    """Countries this one acted with, in either direction, most hostile first."""
+    start = iso_utc(window_start(conn, window))
+    rows = conn.execute(
+        """SELECT other AS iso3, COUNT(*) AS events, AVG(goldstein) AS avg_goldstein FROM (
+               SELECT actor2_iso3 AS other, goldstein FROM events
+               WHERE actor1_iso3 = :iso3 AND added_at > :start
+               UNION ALL
+               SELECT actor1_iso3, goldstein FROM events
+               WHERE actor2_iso3 = :iso3 AND added_at > :start
+           ) WHERE other <> :iso3
+           GROUP BY other HAVING COUNT(*) >= :min ORDER BY avg_goldstein, iso3""",
+        {"iso3": iso3, "start": start, "min": MIN_PAIR_EVENTS},
+    )
+    return [dict(r) for r in rows]
