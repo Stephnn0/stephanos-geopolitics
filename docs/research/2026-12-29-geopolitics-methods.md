@@ -51,7 +51,7 @@ The Good Judgment Project scored forecasts with the Brier score (0 is perfect). 
 ### The biggest weakness in this app today
 GDELT is machine-read news. [One study](https://news.northeastern.edu/2016/09/29/study-using-big-data-to-monitor-societal-events-shows-promise-but-the-coding-tech-needs-work) (*summary*) found only 21% of its reported protest events were real protests. That was 2016 and protests only, but it is why "Evidence check" comes first.
 
-## 3. The 12 features
+## 3. The 13 features
 
 Usefulness is my judgement, for someone learning and following world events.
 
@@ -69,6 +69,7 @@ Usefulness is my judgement, for someone learning and following world events.
 | 10 | Chokepoint watch | 28 straits and canals, normal traffic, conflict news nearby | Sea power, interdependence | 4/5 | No live ship counts |
 | 11 | Forecast journal | Write predictions with a %, get scored later | Brier score | 4/5 | Only pays off if used regularly |
 | 12 | Analysis notebook | Test rival explanations against evidence, list assumptions | ACH, assumptions check | 3/5 | Takes effort; evidence it works is mixed |
+| 13 | History maps | 20 world maps, 3000 BC to 2019: empires, colonies, and one power followed through time | Historical geography | 5/5 | Ancient borders are approximate |
 
 ## 4. Data sources, tested 2026-12-29
 

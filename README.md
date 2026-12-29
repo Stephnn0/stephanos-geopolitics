@@ -28,6 +28,8 @@ Without internet, the page still opens and shows the last data it stored.
 - **Click a country**, or type its name in the search box, for its score, headlines, top events, relations and key facts. Press Esc to close it.
 - **On a narrow screen**, tabs at the bottom switch between Countries and Latest events, and a country opens over the page. The server only accepts connections from this computer, so another device such as a phone cannot open it.
 
+- **History maps** shows 20 world maps from 3000 BC to 2019. Move the slider or press play, click a territory to see who held it, and click a leading power to follow its size through time.
+
 The change shown in the country panel compares a window with the one before it, so it needs twice the window in unbroken history: 2 days for the 24-hour view, 6 for 3 days, 14 for 7 days. A gap of more than 3 hours starts that count again.
 
 ## How the score works
@@ -52,12 +54,15 @@ Only some events count: root events that involve two countries or a political or
 - Headlines come from a free service with a strict rate limit, so they are sometimes unavailable. The source links on events still work.
 - World Bank figures are yearly and lag by a year or two. The year is always shown.
 
+- History maps are simplified. Ancient borders are estimates, and some labels from the source are corrected in `backend/scripts/atlas_data.py`. The last map is from 2019.
+
 ## Development
 
 ```sh
 make test   # backend and frontend tests; no network needed
 make dev    # API with reload on 127.0.0.1:8765
 make web    # page with hot reload, beside `make dev`
+make atlas  # rebuild the history maps; needs network
 ```
 
 The design and build plan are in `PLAN.md`.
@@ -67,6 +72,10 @@ The design and build plan are in `PLAN.md`.
 - Events and headlines: [The GDELT Project](https://www.gdeltproject.org/)
 - Key facts: [World Bank Open Data](https://data.worldbank.org/), CC BY 4.0
 - Country codes and continents: [GeoNames](https://www.geonames.org/), CC BY 4.0
+- History maps before 1900: [historical-basemaps](https://github.com/aourednik/historical-basemaps), GPL-3.0
+- History maps from 1914: [CShapes 2.0](https://icr.ethz.ch/data/cshapes/) (Schvitz et al.), CC BY-NC-SA 4.0 on its website, GPL in the R package used here
 - Typeface: [Archivo](https://github.com/Omnibus-Type/Archivo), SIL Open Font License
+
+Check the two map licences before publishing or selling this app: one forbids commercial use.
 
 The list of countries and territories comes from GeoNames. It is not a statement on disputed territory.

@@ -1,4 +1,4 @@
-.PHONY: setup dev web test run reference
+.PHONY: setup dev web test run reference atlas
 
 URL := http://127.0.0.1:8765
 SOURCES := $(shell find frontend/src frontend/public -type f) \
@@ -21,6 +21,10 @@ test:
 
 reference:
 	cd backend && uv run python scripts/build_reference.py
+
+# The 20 history maps. Needs network; the result is committed.
+atlas:
+	cd backend && uv run python -m scripts.build_history
 
 frontend/dist/index.html: $(SOURCES)
 	cd frontend && npm run build

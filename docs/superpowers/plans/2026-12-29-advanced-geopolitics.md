@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Turn the tracker into a geopolitics workbench: 12 features that check evidence, spot change, add outside data, and support the user's own analysis.
+**Goal:** Turn the tracker into a geopolitics workbench: 13 features that check evidence, spot change, add outside data, and support the user's own analysis.
 
 **Architecture:** GDELT ingest stays as it is; a daily summary is kept after raw events are pruned. One `DatasetClient` downloads, parses and caches every new outside source. User-written data lives in its own tables behind write routes that refuse other websites. The UI gains four sections: Monitor (today's screen), World, Notebook, Learn.
 
@@ -61,13 +61,13 @@ frontend/src/
 - `Loaded(value: Any, fetched_at: datetime, stale: bool)`
 - `DatasetClient(http, db_path, now).get(ds: Dataset) -> Loaded | None`, stored through the existing `cache_get`/`cache_put`; available as `app.state.datasets`
 - Every dataset route returns `{data, source, fetched_at, stale}`, or 503 when nothing was ever saved
-- `useTracker()` gains `section: "monitor" | "world" | "notebook" | "learn"` and `setSection`
+- `useTracker()` gains `section: "monitor" | "world" | "notebook" | "learn" | "history"` and `setSection`
 
-- [ ] Failing tests, `test_datasets.py`: fresh copy makes no request; expired copy refetches; `test_html_error_page_keeps_saved_copy` (200 with `<html>`, parser raises `ValueError` -> `stale is True`, old value); nothing saved -> `None`; two simultaneous calls make one download.
-- [ ] Implement `DatasetClient.get`, one `asyncio.Lock` per key.
-- [ ] Failing tests, `test_security.py`: a POST with `Origin: https://evil.example` -> 403; with `Origin: http://127.0.0.1:8765` or `http://localhost:5173` -> passes; any request with `Host: evil.example` -> 400.
-- [ ] Implement: Starlette `TrustedHostMiddleware` with `127.0.0.1`, `localhost`, `testserver`; and middleware refusing non-GET requests with a foreign `Origin`.
-- [ ] Move today's screen into `Monitor.tsx` unchanged; add the section switcher (top bar on wide screens, bottom tabs on phones). Only sections that exist are shown. Existing frontend tests pass unmodified apart from imports.
+- [x] Failing tests, `test_datasets.py`: fresh copy makes no request; expired copy refetches; `test_html_error_page_keeps_saved_copy` (200 with `<html>`, parser raises `ValueError` -> `stale is True`, old value); nothing saved -> `None`; two simultaneous calls make one download.
+- [x] Implement `DatasetClient.get`, one `asyncio.Lock` per key.
+- [x] Failing tests, `test_security.py`: a POST with `Origin: https://evil.example` -> 403; with `Origin: http://127.0.0.1:8765` or `http://localhost:5173` -> passes; any request with `Host: evil.example` -> 400.
+- [x] Implement: Starlette `TrustedHostMiddleware` with `127.0.0.1`, `localhost`, `testserver`; and middleware refusing non-GET requests with a foreign `Origin`.
+- [x] Move today's screen into `Monitor.tsx` unchanged; add the section switcher (top bar on wide screens, bottom tabs on phones). Only sections that exist are shown. Existing frontend tests pass unmodified apart from imports.
 
 ### Task 2: Evidence check (feature 1)
 
@@ -223,6 +223,19 @@ Source: layer `PortWatch_chokepoints_database/FeatureServer/0`; `vessel_count_to
 
 - [ ] Failing tests: score arithmetic; removing a hypothesis removes its marks; a `javascript:` link renders as plain text; two tabs saving the same analysis -> the older save gets 409.
 - [ ] UI: hypotheses as **rows** and evidence as columns (the layout a 2024 study tied to less confirmation bias), cards on phones, "Add to analysis" on any event. Result wording: "Least contradicted by your evidence", never "most likely".
+
+### Task 15: History maps (feature 13, added 2026-12-29; built right after Task 1)
+
+Twenty world maps from 3000 BC to 2019, showing who ruled what.
+
+**Files:** Create `backend/scripts/atlas_data.py` (years, texts, label fixes, lineages), `backend/scripts/build_history.py`, `backend/tests/test_history.py`, `frontend/public/history/*.json`, `frontend/src/history/atlas.ts`, `frontend/src/history/WorldMap.tsx`, `frontend/src/sections/History.tsx`, `frontend/src/history.css`. Modify `Makefile` (`make atlas`).
+
+**Years:** 3000, 2000, 1000, 500, 323, 200 BC; 100, 400, 600, 800, 1000, 1279, 1492, 1600, 1715, 1815 AD from `aourednik/historical-basemaps` (GPL-3.0, pinned commit). 1914, 1938, 1960, 2019 from CShapes 2.0 (ETH Zurich), which records the owner of each colony. Skipped because their labels do not match their date: 1500 BC, 700 AD.
+
+**Interfaces:** Produces `index.json` = `{maps: [{id, year, label, title, text, note, source, powers: [{name, line, color, area}]}]}` and `<id>.json` = `{viewBox, shapes: [{name, power: number | null, ruler: string | null, d}]}`. `line` is one lineage across maps ("China": Han, Tang, Ming, Qing). `area` is in million km2.
+
+- [x] Failing tests: Equal Earth projection of known points; a ring thinner than the grid is dropped; shared borders stay shared after rounding; Antarctica dropped; label fixes applied; every one of the 20 maps has 5 to 8 powers, each with a shape, and no two sharing a color; a lineage keeps its color; Kenya is British in 1914 and nobody's colony in 2019.
+- [x] UI: map, slider with previous, next and play, list of leading powers, click a territory to see who held it, follow one power through all 20 maps with its area. Phones scroll the map sideways natively. Ancient maps say borders are approximate. No map tiles, nothing loaded from outside.
 
 ### Task 14: Finish
 

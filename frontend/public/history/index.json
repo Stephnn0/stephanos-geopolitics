@@ -1,0 +1,1730 @@
+{
+ "viewBox": [
+  0,
+  8,
+  4000,
+  1739
+ ],
+ "maps": [
+  {
+   "id": "-3000",
+   "year": -3000,
+   "label": "3000 BC",
+   "title": "The first states",
+   "text": "Sumer's cities and early Egypt are among the first states with writing. Elam and the early Indus settlements are growing nearby. Almost everyone else lives without a state.",
+   "note": "Borders this old are estimates. Many places had no fixed borders, and people lived in the unlabelled areas too.",
+   "source": "historical-basemaps",
+   "powers": [
+    {
+     "name": "Indus Valley (early)",
+     "line": "Indus Valley",
+     "color": 1,
+     "area": 0.77,
+     "at": [
+      68.6,
+      30.0
+     ]
+    },
+    {
+     "name": "Sumer",
+     "line": "Sumer",
+     "color": 0,
+     "area": 0.34,
+     "at": [
+      61.1,
+      27.4
+     ]
+    },
+    {
+     "name": "Egypt",
+     "line": "Egypt",
+     "color": 4,
+     "area": 0.32,
+     "at": [
+      58.6,
+      34.9
+     ]
+    },
+    {
+     "name": "Norte Chico",
+     "line": "Norte Chico",
+     "color": 3,
+     "area": 0.29,
+     "at": [
+      29.7,
+      67.3
+     ]
+    },
+    {
+     "name": "Elam",
+     "line": "Elam",
+     "color": 2,
+     "area": 0.28,
+     "at": [
+      64.2,
+      31.5
+     ]
+    }
+   ]
+  },
+  {
+   "id": "-2000",
+   "year": -2000,
+   "label": "2000 BC",
+   "title": "River civilizations",
+   "text": "Egypt, Mesopotamia and the Indus Valley are linked by trade. Chinese tradition places its first dynasty, the Xia, around now, though its history is debated.",
+   "note": "Borders this old are estimates. Many places had no fixed borders, and people lived in the unlabelled areas too.",
+   "source": "historical-basemaps",
+   "powers": [
+    {
+     "name": "Indus Valley civilization",
+     "line": "Indus Valley",
+     "color": 1,
+     "area": 0.77,
+     "at": [
+      68.6,
+      30.0
+     ]
+    },
+    {
+     "name": "Sumer and Ur",
+     "line": "Sumer",
+     "color": 0,
+     "area": 0.34,
+     "at": [
+      61.1,
+      27.4
+     ]
+    },
+    {
+     "name": "Egypt",
+     "line": "Egypt",
+     "color": 4,
+     "area": 0.32,
+     "at": [
+      58.6,
+      34.9
+     ]
+    },
+    {
+     "name": "Norte Chico",
+     "line": "Norte Chico",
+     "color": 3,
+     "area": 0.29,
+     "at": [
+      29.7,
+      67.3
+     ]
+    },
+    {
+     "name": "Elam",
+     "line": "Elam",
+     "color": 2,
+     "area": 0.28,
+     "at": [
+      64.2,
+      31.5
+     ]
+    },
+    {
+     "name": "Xia (traditional)",
+     "line": "Xia (traditional)",
+     "color": 5,
+     "area": 0.25,
+     "at": [
+      77.9,
+      26.9
+     ]
+    }
+   ]
+  },
+  {
+   "id": "-1000",
+   "year": -1000,
+   "label": "1000 BC",
+   "title": "After the Bronze Age collapse",
+   "text": "Around 1200 BC several great kingdoms fell, including the Hittites. Assyria, Babylonia and a weaker Egypt survive. In China the Zhou have replaced the Shang.",
+   "note": "Borders this old are estimates. Many places had no fixed borders, and people lived in the unlabelled areas too.",
+   "source": "historical-basemaps",
+   "powers": [
+    {
+     "name": "Zhou China",
+     "line": "China",
+     "color": 0,
+     "area": 1.17,
+     "at": [
+      78.7,
+      26.9
+     ]
+    },
+    {
+     "name": "Elam",
+     "line": "Elam",
+     "color": 2,
+     "area": 0.41,
+     "at": [
+      64.3,
+      31.4
+     ]
+    },
+    {
+     "name": "Kush",
+     "line": "Kush",
+     "color": 3,
+     "area": 0.33,
+     "at": [
+      58.9,
+      40.0
+     ]
+    },
+    {
+     "name": "Egypt",
+     "line": "Egypt",
+     "color": 4,
+     "area": 0.26,
+     "at": [
+      58.5,
+      34.7
+     ]
+    },
+    {
+     "name": "Assyria",
+     "line": "Assyria",
+     "color": 1,
+     "area": 0.17,
+     "at": [
+      60.9,
+      25.8
+     ]
+    },
+    {
+     "name": "Israel (David and Solomon)",
+     "line": "Israel (David and Solomon)",
+     "color": 6,
+     "area": 0.15,
+     "at": [
+      59.6,
+      26.2
+     ]
+    },
+    {
+     "name": "Babylonia",
+     "line": "Babylonia",
+     "color": 5,
+     "area": 0.13,
+     "at": [
+      61.8,
+      28.0
+     ]
+    }
+   ]
+  },
+  {
+   "id": "-500",
+   "year": -500,
+   "label": "500 BC",
+   "title": "Persia, the first giant",
+   "text": "The Achaemenid Persians rule from the Aegean to the Indus. Greek city-states sit on their western edge, and the two are about to go to war. Rome has just become a republic.",
+   "note": "Borders this old are estimates. Many places had no fixed borders, and people lived in the unlabelled areas too.",
+   "source": "historical-basemaps",
+   "powers": [
+    {
+     "name": "Achaemenid Persia",
+     "line": "Persia",
+     "color": 2,
+     "area": 5.95,
+     "at": [
+      65.4,
+      27.7
+     ]
+    },
+    {
+     "name": "Zhou states (China)",
+     "line": "China",
+     "color": 0,
+     "area": 1.56,
+     "at": [
+      78.8,
+      27.3
+     ]
+    },
+    {
+     "name": "Carthage",
+     "line": "Carthage",
+     "color": 5,
+     "area": 0.63,
+     "at": [
+      50.4,
+      26.2
+     ]
+    },
+    {
+     "name": "Kush (Meroë)",
+     "line": "Kush",
+     "color": 3,
+     "area": 0.31,
+     "at": [
+      58.8,
+      39.1
+     ]
+    },
+    {
+     "name": "Greek city-states",
+     "line": "Greek city-states",
+     "color": 1,
+     "area": 0.25,
+     "at": [
+      55.2,
+      22.6
+     ]
+    },
+    {
+     "name": "Magadha",
+     "line": "Magadha",
+     "color": 4,
+     "area": 0.19,
+     "at": [
+      72.5,
+      37.0
+     ]
+    },
+    {
+     "name": "Saba",
+     "line": "Saba",
+     "color": 7,
+     "area": 0.1,
+     "at": [
+      62.0,
+      40.8
+     ]
+    }
+   ]
+  },
+  {
+   "id": "-323",
+   "year": -323,
+   "label": "323 BC",
+   "title": "Alexander's empire",
+   "text": "Alexander of Macedon has conquered Persia and reached India in about a decade. He dies this year, and his generals split the empire between them.",
+   "note": "Borders this old are estimates. Many places had no fixed borders, and people lived in the unlabelled areas too.",
+   "source": "historical-basemaps",
+   "powers": [
+    {
+     "name": "Empire of Alexander",
+     "line": "Empire of Alexander",
+     "color": 2,
+     "area": 4.97,
+     "at": [
+      66.0,
+      28.2
+     ]
+    },
+    {
+     "name": "Zhou states (China)",
+     "line": "China",
+     "color": 0,
+     "area": 1.88,
+     "at": [
+      79.7,
+      29.5
+     ]
+    },
+    {
+     "name": "Magadha (Nanda)",
+     "line": "Magadha (Nanda)",
+     "color": 1,
+     "area": 1.28,
+     "at": [
+      71.1,
+      34.2
+     ]
+    },
+    {
+     "name": "Carthage",
+     "line": "Carthage",
+     "color": 5,
+     "area": 0.69,
+     "at": [
+      50.4,
+      26.2
+     ]
+    },
+    {
+     "name": "Qin",
+     "line": "Qin",
+     "color": 4,
+     "area": 0.59,
+     "at": [
+      77.4,
+      30.0
+     ]
+    },
+    {
+     "name": "Kush (Meroë)",
+     "line": "Kush",
+     "color": 3,
+     "area": 0.58,
+     "at": [
+      59.0,
+      41.6
+     ]
+    }
+   ]
+  },
+  {
+   "id": "-200",
+   "year": -200,
+   "label": "200 BC",
+   "title": "Heirs and newcomers",
+   "text": "Alexander's empire is now rival kingdoms, including the Seleucids and Ptolemaic Egypt. Rome has just beaten Carthage. The Han rule China, the Mauryas are fading in India, and the Xiongnu dominate the steppe.",
+   "note": "Borders this old are estimates. Many places had no fixed borders, and people lived in the unlabelled areas too.",
+   "source": "historical-basemaps",
+   "powers": [
+    {
+     "name": "Xiongnu",
+     "line": "Xiongnu",
+     "color": 6,
+     "area": 3.24,
+     "at": [
+      74.2,
+      18.6
+     ]
+    },
+    {
+     "name": "Mauryan Empire",
+     "line": "Mauryan Empire",
+     "color": 7,
+     "area": 2.8,
+     "at": [
+      71.3,
+      36.2
+     ]
+    },
+    {
+     "name": "Han China",
+     "line": "China",
+     "color": 0,
+     "area": 2.57,
+     "at": [
+      78.3,
+      27.6
+     ]
+    },
+    {
+     "name": "Seleucid Empire",
+     "line": "Seleucid Empire",
+     "color": 3,
+     "area": 1.75,
+     "at": [
+      62.2,
+      27.9
+     ]
+    },
+    {
+     "name": "Ptolemaic Egypt",
+     "line": "Egypt",
+     "color": 4,
+     "area": 0.6,
+     "at": [
+      57.9,
+      31.0
+     ]
+    },
+    {
+     "name": "Roman Republic",
+     "line": "Rome",
+     "color": 1,
+     "area": 0.52,
+     "at": [
+      52.5,
+      18.6
+     ]
+    },
+    {
+     "name": "Parthia",
+     "line": "Persia",
+     "color": 2,
+     "area": 0.47,
+     "at": [
+      64.8,
+      27.6
+     ]
+    },
+    {
+     "name": "Carthage",
+     "line": "Carthage",
+     "color": 5,
+     "area": 0.09,
+     "at": [
+      52.4,
+      26.1
+     ]
+    }
+   ]
+  },
+  {
+   "id": "100",
+   "year": 100,
+   "label": "100 AD",
+   "title": "Rome and Han",
+   "text": "Rome and Han China, at opposite ends of Eurasia, each rule tens of millions of people. Parthia and the Kushans lie between them and profit from the Silk Road.",
+   "note": "Borders this old are estimates. Many places had no fixed borders, and people lived in the unlabelled areas too.",
+   "source": "historical-basemaps",
+   "powers": [
+    {
+     "name": "Roman Empire",
+     "line": "Rome",
+     "color": 1,
+     "area": 4.64,
+     "at": [
+      51.0,
+      17.7
+     ]
+    },
+    {
+     "name": "Han China",
+     "line": "China",
+     "color": 0,
+     "area": 4.07,
+     "at": [
+      79.1,
+      31.8
+     ]
+    },
+    {
+     "name": "Parthian Empire",
+     "line": "Persia",
+     "color": 2,
+     "area": 1.75,
+     "at": [
+      64.2,
+      28.1
+     ]
+    },
+    {
+     "name": "Kushan Empire",
+     "line": "Kushan Empire",
+     "color": 6,
+     "area": 1.73,
+     "at": [
+      66.9,
+      29.6
+     ]
+    },
+    {
+     "name": "Kush (Meroë)",
+     "line": "Kush",
+     "color": 3,
+     "area": 0.6,
+     "at": [
+      59.0,
+      42.0
+     ]
+    },
+    {
+     "name": "Koguryo",
+     "line": "Koguryo",
+     "color": 5,
+     "area": 0.13,
+     "at": [
+      81.2,
+      22.0
+     ]
+    },
+    {
+     "name": "Axum",
+     "line": "Axum",
+     "color": 4,
+     "area": 0.09,
+     "at": [
+      60.8,
+      43.4
+     ]
+    }
+   ]
+  },
+  {
+   "id": "400",
+   "year": 400,
+   "label": "400 AD",
+   "title": "Rome divided",
+   "text": "The Roman Empire has been split into west and east since 395. The Huns press into Europe. The Guptas rule northern India, and China is divided.",
+   "note": "Borders this old are estimates. Many places had no fixed borders, and people lived in the unlabelled areas too.",
+   "source": "historical-basemaps",
+   "powers": [
+    {
+     "name": "Jin China",
+     "line": "China",
+     "color": 0,
+     "area": 2.83,
+     "at": [
+      78.9,
+      31.4
+     ]
+    },
+    {
+     "name": "Rouran",
+     "line": "Rouran",
+     "color": 3,
+     "area": 2.81,
+     "at": [
+      72.3,
+      17.2
+     ]
+    },
+    {
+     "name": "Gupta Empire",
+     "line": "Gupta Empire",
+     "color": 7,
+     "area": 2.48,
+     "at": [
+      70.4,
+      34.2
+     ]
+    },
+    {
+     "name": "Western Roman Empire",
+     "line": "Western Roman Empire",
+     "color": 5,
+     "area": 2.36,
+     "at": [
+      50.8,
+      17.7
+     ]
+    },
+    {
+     "name": "Sasanian Empire",
+     "line": "Persia",
+     "color": 2,
+     "area": 2.29,
+     "at": [
+      64.5,
+      27.9
+     ]
+    },
+    {
+     "name": "Eastern Roman (Byzantine) Empire",
+     "line": "Rome",
+     "color": 1,
+     "area": 1.83,
+     "at": [
+      58.3,
+      23.3
+     ]
+    },
+    {
+     "name": "Hunnic Empire",
+     "line": "Hunnic Empire",
+     "color": 6,
+     "area": 1.23,
+     "at": [
+      59.6,
+      15.7
+     ]
+    },
+    {
+     "name": "Axum",
+     "line": "Axum",
+     "color": 4,
+     "area": 0.09,
+     "at": [
+      60.8,
+      43.4
+     ]
+    }
+   ]
+  },
+  {
+   "id": "600",
+   "year": 600,
+   "label": "600 AD",
+   "title": "Before Islam",
+   "text": "The western Roman Empire is gone. Byzantium and Sasanian Persia are wearing each other out, just before the Arab conquests. The Sui have reunited China, and the Göktürks rule the steppe.",
+   "note": "Borders this old are estimates. Many places had no fixed borders, and people lived in the unlabelled areas too.",
+   "source": "historical-basemaps",
+   "powers": [
+    {
+     "name": "Sui China",
+     "line": "China",
+     "color": 0,
+     "area": 3.91,
+     "at": [
+      78.3,
+      28.8
+     ]
+    },
+    {
+     "name": "Göktürks",
+     "line": "Göktürks",
+     "color": 7,
+     "area": 3.38,
+     "at": [
+      75.0,
+      18.5
+     ]
+    },
+    {
+     "name": "Sasanian Empire",
+     "line": "Persia",
+     "color": 2,
+     "area": 3.2,
+     "at": [
+      65.2,
+      27.9
+     ]
+    },
+    {
+     "name": "Eastern Roman (Byzantine) Empire",
+     "line": "Rome",
+     "color": 1,
+     "area": 2.66,
+     "at": [
+      58.3,
+      23.2
+     ]
+    },
+    {
+     "name": "Frankish Kingdom",
+     "line": "Frankish Kingdom",
+     "color": 3,
+     "area": 0.73,
+     "at": [
+      51.0,
+      17.8
+     ]
+    },
+    {
+     "name": "Visigothic Kingdom",
+     "line": "Visigothic Kingdom",
+     "color": 6,
+     "area": 0.48,
+     "at": [
+      48.8,
+      22.2
+     ]
+    },
+    {
+     "name": "Koguryo",
+     "line": "Koguryo",
+     "color": 5,
+     "area": 0.29,
+     "at": [
+      81.0,
+      21.4
+     ]
+    },
+    {
+     "name": "Axum",
+     "line": "Axum",
+     "color": 4,
+     "area": 0.09,
+     "at": [
+      60.8,
+      43.4
+     ]
+    }
+   ]
+  },
+  {
+   "id": "800",
+   "year": 800,
+   "label": "800 AD",
+   "title": "Caliphs and emperors",
+   "text": "The Abbasid Caliphate rules from North Africa to Central Asia, with Baghdad as its capital. Charlemagne is crowned emperor in Rome. Tang China and the Tibetan Empire compete in Inner Asia.",
+   "note": "Borders this old are estimates. Many places had no fixed borders, and people lived in the unlabelled areas too.",
+   "source": "historical-basemaps",
+   "powers": [
+    {
+     "name": "Abbasid Caliphate",
+     "line": "Abbasid Caliphate",
+     "color": 2,
+     "area": 8.4,
+     "at": [
+      66.1,
+      28.0
+     ]
+    },
+    {
+     "name": "Tibetan Empire",
+     "line": "Tibetan Empire",
+     "color": 4,
+     "area": 4.47,
+     "at": [
+      72.7,
+      27.3
+     ]
+    },
+    {
+     "name": "Uyghurs",
+     "line": "Uyghurs",
+     "color": 5,
+     "area": 3.73,
+     "at": [
+      74.7,
+      18.4
+     ]
+    },
+    {
+     "name": "Tang China",
+     "line": "China",
+     "color": 0,
+     "area": 3.22,
+     "at": [
+      78.5,
+      28.0
+     ]
+    },
+    {
+     "name": "Khazars",
+     "line": "Khazars",
+     "color": 6,
+     "area": 1.77,
+     "at": [
+      60.4,
+      16.2
+     ]
+    },
+    {
+     "name": "Carolingian Empire",
+     "line": "Carolingian Empire",
+     "color": 7,
+     "area": 1.19,
+     "at": [
+      51.5,
+      17.0
+     ]
+    },
+    {
+     "name": "Eastern Roman (Byzantine) Empire",
+     "line": "Rome",
+     "color": 1,
+     "area": 0.83,
+     "at": [
+      58.2,
+      23.3
+     ]
+    },
+    {
+     "name": "Srivijaya Empire",
+     "line": "Srivijaya Empire",
+     "color": 3,
+     "area": 0.53,
+     "at": [
+      78.5,
+      57.5
+     ]
+    }
+   ]
+  },
+  {
+   "id": "1000",
+   "year": 1000,
+   "label": "1000",
+   "title": "Many centers",
+   "text": "No single power dominates. Song China is rich but shares the north with the Liao. The Fatimids hold Egypt, the Buyids hold Iraq and western Iran, and Kyivan Rus controls the river routes of eastern Europe.",
+   "note": "Borders this old are estimates. Many places had no fixed borders, and people lived in the unlabelled areas too.",
+   "source": "historical-basemaps",
+   "powers": [
+    {
+     "name": "Song China",
+     "line": "China",
+     "color": 0,
+     "area": 3.0,
+     "at": [
+      78.5,
+      28.9
+     ]
+    },
+    {
+     "name": "Buyid Emirates",
+     "line": "Buyid Emirates",
+     "color": 5,
+     "area": 2.45,
+     "at": [
+      62.1,
+      27.4
+     ]
+    },
+    {
+     "name": "Fatimid Caliphate",
+     "line": "Fatimid Caliphate",
+     "color": 3,
+     "area": 1.82,
+     "at": [
+      57.8,
+      31.4
+     ]
+    },
+    {
+     "name": "Kyivan Rus",
+     "line": "Kyivan Rus",
+     "color": 7,
+     "area": 1.2,
+     "at": [
+      57.5,
+      12.2
+     ]
+    },
+    {
+     "name": "Ghaznavid Emirate",
+     "line": "Ghaznavid Emirate",
+     "color": 6,
+     "area": 1.16,
+     "at": [
+      66.5,
+      27.5
+     ]
+    },
+    {
+     "name": "Eastern Roman (Byzantine) Empire",
+     "line": "Rome",
+     "color": 1,
+     "area": 0.84,
+     "at": [
+      58.4,
+      23.4
+     ]
+    },
+    {
+     "name": "Liao",
+     "line": "Liao",
+     "color": 2,
+     "area": 0.79,
+     "at": [
+      78.8,
+      21.5
+     ]
+    },
+    {
+     "name": "Holy Roman Empire",
+     "line": "Holy Roman Empire",
+     "color": 4,
+     "area": 0.74,
+     "at": [
+      53.2,
+      16.6
+     ]
+    }
+   ]
+  },
+  {
+   "id": "1279",
+   "year": 1279,
+   "label": "1279",
+   "title": "The Mongol peak",
+   "text": "Kublai Khan finishes conquering Song China. Mongol rulers now hold the largest connected land empire in history, though it is already dividing into separate khanates.",
+   "note": "Borders this old are estimates. Many places had no fixed borders, and people lived in the unlabelled areas too.",
+   "source": "historical-basemaps",
+   "powers": [
+    {
+     "name": "Mongol Empire",
+     "line": "Mongol Empire",
+     "color": 0,
+     "area": 27.19,
+     "at": [
+      75.7,
+      18.3
+     ]
+    },
+    {
+     "name": "Sultanate of Delhi",
+     "line": "Sultanate of Delhi",
+     "color": 5,
+     "area": 1.95,
+     "at": [
+      69.1,
+      31.7
+     ]
+    },
+    {
+     "name": "Mali",
+     "line": "Mali",
+     "color": 6,
+     "area": 1.75,
+     "at": [
+      48.7,
+      43.3
+     ]
+    },
+    {
+     "name": "Mamluk Sultanate",
+     "line": "Mamluk Sultanate",
+     "color": 2,
+     "area": 1.24,
+     "at": [
+      58.1,
+      32.9
+     ]
+    },
+    {
+     "name": "Holy Roman Empire",
+     "line": "Holy Roman Empire",
+     "color": 4,
+     "area": 0.88,
+     "at": [
+      52.4,
+      15.9
+     ]
+    },
+    {
+     "name": "Srivijaya Empire",
+     "line": "Srivijaya Empire",
+     "color": 3,
+     "area": 0.64,
+     "at": [
+      78.5,
+      57.4
+     ]
+    },
+    {
+     "name": "Eastern Roman (Byzantine) Empire",
+     "line": "Rome",
+     "color": 1,
+     "area": 0.41,
+     "at": [
+      55.2,
+      21.7
+     ]
+    },
+    {
+     "name": "Khmer Empire",
+     "line": "Khmer Empire",
+     "color": 7,
+     "area": 0.29,
+     "at": [
+      78.9,
+      44.6
+     ]
+    }
+   ]
+  },
+  {
+   "id": "1492",
+   "year": 1492,
+   "label": "1492",
+   "title": "Two worlds meet",
+   "text": "Columbus reaches the Caribbean. The Ottomans have held Constantinople since 1453, and Ming China is one of the richest states on Earth. The Aztec and Inca empires are near their height.",
+   "note": "The source draws the Americas by peoples, using present-day names, so the Inca Empire is not marked. Its lands appear under peoples such as the Quechua. Borders this old are estimates. Many places had no fixed borders, and people lived in the unlabelled areas too.",
+   "source": "historical-basemaps",
+   "powers": [
+    {
+     "name": "Ming China",
+     "line": "China",
+     "color": 0,
+     "area": 4.16,
+     "at": [
+      78.6,
+      30.6
+     ]
+    },
+    {
+     "name": "Muscovy",
+     "line": "Russia",
+     "color": 1,
+     "area": 1.97,
+     "at": [
+      59.9,
+      7.9
+     ]
+    },
+    {
+     "name": "Mamluk Sultanate",
+     "line": "Mamluk Sultanate",
+     "color": 2,
+     "area": 1.47,
+     "at": [
+      58.0,
+      32.8
+     ]
+    },
+    {
+     "name": "Ottoman Empire",
+     "line": "Ottoman Empire",
+     "color": 3,
+     "area": 1.41,
+     "at": [
+      58.4,
+      23.3
+     ]
+    },
+    {
+     "name": "Poland-Lithuania",
+     "line": "Poland-Lithuania",
+     "color": 7,
+     "area": 1.18,
+     "at": [
+      56.9,
+      14.7
+     ]
+    },
+    {
+     "name": "Songhai",
+     "line": "Songhai",
+     "color": 5,
+     "area": 0.61,
+     "at": [
+      49.4,
+      40.8
+     ]
+    },
+    {
+     "name": "Spain (Castile and Aragon)",
+     "line": "Spain",
+     "color": 4,
+     "area": 0.59,
+     "at": [
+      48.9,
+      23.6
+     ]
+    },
+    {
+     "name": "Aztec Empire",
+     "line": "Aztec Empire",
+     "color": 6,
+     "area": 0.2,
+     "at": [
+      23.5,
+      39.5
+     ]
+    }
+   ]
+  },
+  {
+   "id": "1600",
+   "year": 1600,
+   "label": "1600",
+   "title": "Silver and gunpowder",
+   "text": "Spain rules much of the Americas, and its silver flows as far as China. The Ottoman, Safavid and Mughal empires dominate the Muslim world. Russia has begun crossing Siberia.",
+   "note": "Spain and Portugal shared one king from 1580 to 1640. They are drawn separately because each kept its own empire. Early modern borders are approximate outside Europe. Empires often claimed far more land than they controlled.",
+   "source": "historical-basemaps",
+   "powers": [
+    {
+     "name": "Russia",
+     "line": "Russia",
+     "color": 1,
+     "area": 6.87,
+     "at": [
+      60.1,
+      10.9
+     ]
+    },
+    {
+     "name": "Spain",
+     "line": "Spain",
+     "color": 4,
+     "area": 6.13,
+     "at": [
+      32.5,
+      80.7
+     ]
+    },
+    {
+     "name": "Ming China",
+     "line": "China",
+     "color": 0,
+     "area": 5.97,
+     "at": [
+      78.7,
+      30.9
+     ]
+    },
+    {
+     "name": "Ottoman Empire",
+     "line": "Ottoman Empire",
+     "color": 3,
+     "area": 5.45,
+     "at": [
+      60.9,
+      24.6
+     ]
+    },
+    {
+     "name": "Safavid Empire",
+     "line": "Persia",
+     "color": 2,
+     "area": 1.61,
+     "at": [
+      64.7,
+      28.0
+     ]
+    },
+    {
+     "name": "Mughal Empire",
+     "line": "Mughal Empire",
+     "color": 6,
+     "area": 1.5,
+     "at": [
+      69.3,
+      28.4
+     ]
+    },
+    {
+     "name": "Poland-Lithuania",
+     "line": "Poland-Lithuania",
+     "color": 7,
+     "area": 0.89,
+     "at": [
+      56.1,
+      13.8
+     ]
+    },
+    {
+     "name": "Portugal",
+     "line": "Portugal",
+     "color": 5,
+     "area": 0.84,
+     "at": [
+      37.1,
+      76.3
+     ]
+    }
+   ]
+  },
+  {
+   "id": "1715",
+   "year": 1715,
+   "label": "1715",
+   "title": "Global rivals",
+   "text": "Russia now reaches the Pacific and Qing China is expanding inland. The Mughal Empire is starting to break up after Aurangzeb's death in 1707. Britain, France and the Dutch compete for trade.",
+   "note": "Early modern borders are approximate outside Europe. Empires often claimed far more land than they controlled.",
+   "source": "historical-basemaps",
+   "powers": [
+    {
+     "name": "Russia",
+     "line": "Russia",
+     "color": 1,
+     "area": 15.38,
+     "at": [
+      69.3,
+      9.3
+     ]
+    },
+    {
+     "name": "Spain",
+     "line": "Spain",
+     "color": 4,
+     "area": 8.19,
+     "at": [
+      34.0,
+      80.7
+     ]
+    },
+    {
+     "name": "Qing China",
+     "line": "China",
+     "color": 0,
+     "area": 7.26,
+     "at": [
+      78.8,
+      30.9
+     ]
+    },
+    {
+     "name": "Mughal Empire",
+     "line": "Mughal Empire",
+     "color": 6,
+     "area": 3.86,
+     "at": [
+      71.6,
+      36.3
+     ]
+    },
+    {
+     "name": "Portugal",
+     "line": "Portugal",
+     "color": 5,
+     "area": 2.55,
+     "at": [
+      39.3,
+      61.9
+     ]
+    },
+    {
+     "name": "Ottoman Empire",
+     "line": "Ottoman Empire",
+     "color": 3,
+     "area": 2.47,
+     "at": [
+      60.1,
+      24.4
+     ]
+    },
+    {
+     "name": "Netherlands",
+     "line": "Netherlands",
+     "color": 7,
+     "area": 2.08,
+     "at": [
+      81.4,
+      56.3
+     ]
+    },
+    {
+     "name": "Great Britain",
+     "line": "Britain",
+     "color": 2,
+     "area": 1.51,
+     "at": [
+      30.9,
+      14.8
+     ]
+    }
+   ]
+  },
+  {
+   "id": "1815",
+   "year": 1815,
+   "label": "1815",
+   "title": "After Napoleon",
+   "text": "Napoleon is beaten and the Congress of Vienna redraws Europe. Spanish America is fighting for independence. Britain is the leading sea power and is taking over India.",
+   "note": "All of Canada and the claimed half of Australia are drawn as British, though Indigenous peoples still held most of that land. Early modern borders are approximate outside Europe. Empires often claimed far more land than they controlled.",
+   "source": "historical-basemaps",
+   "powers": [
+    {
+     "name": "Russia",
+     "line": "Russia",
+     "color": 1,
+     "area": 19.98,
+     "at": [
+      61.4,
+      11.2
+     ]
+    },
+    {
+     "name": "United Kingdom",
+     "line": "Britain",
+     "color": 2,
+     "area": 14.7,
+     "at": [
+      25.9,
+      10.4
+     ]
+    },
+    {
+     "name": "Spain",
+     "line": "Spain",
+     "color": 4,
+     "area": 13.26,
+     "at": [
+      22.8,
+      28.6
+     ]
+    },
+    {
+     "name": "Qing China",
+     "line": "China",
+     "color": 0,
+     "area": 11.01,
+     "at": [
+      73.0,
+      23.1
+     ]
+    },
+    {
+     "name": "Portugal",
+     "line": "Portugal",
+     "color": 5,
+     "area": 8.11,
+     "at": [
+      36.5,
+      65.1
+     ]
+    },
+    {
+     "name": "United States",
+     "line": "United States",
+     "color": 6,
+     "area": 5.34,
+     "at": [
+      27.3,
+      23.2
+     ]
+    },
+    {
+     "name": "Ottoman Empire",
+     "line": "Ottoman Empire",
+     "color": 3,
+     "area": 2.26,
+     "at": [
+      60.1,
+      24.4
+     ]
+    },
+    {
+     "name": "France",
+     "line": "France",
+     "color": 7,
+     "area": 0.54,
+     "at": [
+      50.6,
+      17.5
+     ]
+    }
+   ]
+  },
+  {
+   "id": "1914",
+   "year": 1914,
+   "label": "1914",
+   "title": "The age of empires",
+   "text": "European empires rule most of Africa and much of Asia. Within weeks they are at war with each other. The Ottoman, Russian, German and Austro-Hungarian empires will not survive it.",
+   "note": "",
+   "source": "CShapes 2.0",
+   "powers": [
+    {
+     "name": "Russia",
+     "line": "Russia",
+     "color": 1,
+     "area": 22.34,
+     "at": [
+      66.9,
+      12.3
+     ]
+    },
+    {
+     "name": "United Kingdom",
+     "line": "Britain",
+     "color": 2,
+     "area": 15.49,
+     "at": [
+      71.4,
+      37.1
+     ]
+    },
+    {
+     "name": "France",
+     "line": "France",
+     "color": 7,
+     "area": 11.82,
+     "at": [
+      50.9,
+      33.0
+     ]
+    },
+    {
+     "name": "United States",
+     "line": "United States",
+     "color": 6,
+     "area": 9.75,
+     "at": [
+      24.6,
+      23.2
+     ]
+    },
+    {
+     "name": "China",
+     "line": "China",
+     "color": 0,
+     "area": 9.05,
+     "at": [
+      77.0,
+      21.0
+     ]
+    },
+    {
+     "name": "Germany",
+     "line": "Germany",
+     "color": 4,
+     "area": 3.48,
+     "at": [
+      59.5,
+      60.4
+     ]
+    },
+    {
+     "name": "Ottoman Empire",
+     "line": "Ottoman Empire",
+     "color": 3,
+     "area": 1.79,
+     "at": [
+      60.1,
+      24.5
+     ]
+    },
+    {
+     "name": "Japan",
+     "line": "Japan",
+     "color": 5,
+     "area": 0.66,
+     "at": [
+      84.9,
+      25.4
+     ]
+    }
+   ]
+  },
+  {
+   "id": "1938",
+   "year": 1938,
+   "label": "1938",
+   "title": "On the edge of war",
+   "text": "Japan has invaded China, and Italy has taken Ethiopia. Germany will annex Austria in March. The British and French empires are still close to their largest size.",
+   "note": "Manchuria is drawn as part of China, although Japan had controlled it since 1931 through a puppet state.",
+   "source": "CShapes 2.0",
+   "powers": [
+    {
+     "name": "Soviet Union",
+     "line": "Russia",
+     "color": 1,
+     "area": 21.45,
+     "at": [
+      65.3,
+      13.3
+     ]
+    },
+    {
+     "name": "United Kingdom",
+     "line": "Britain",
+     "color": 2,
+     "area": 14.4,
+     "at": [
+      71.3,
+      36.0
+     ]
+    },
+    {
+     "name": "France",
+     "line": "France",
+     "color": 7,
+     "area": 12.68,
+     "at": [
+      50.6,
+      32.4
+     ]
+    },
+    {
+     "name": "United States",
+     "line": "United States",
+     "color": 6,
+     "area": 9.75,
+     "at": [
+      24.6,
+      23.2
+     ]
+    },
+    {
+     "name": "China",
+     "line": "China",
+     "color": 0,
+     "area": 7.49,
+     "at": [
+      78.1,
+      30.5
+     ]
+    },
+    {
+     "name": "Italy",
+     "line": "Italy",
+     "color": 3,
+     "area": 3.64,
+     "at": [
+      55.2,
+      33.1
+     ]
+    },
+    {
+     "name": "Japan",
+     "line": "Japan",
+     "color": 5,
+     "area": 0.66,
+     "at": [
+      84.9,
+      25.4
+     ]
+    },
+    {
+     "name": "Germany",
+     "line": "Germany",
+     "color": 4,
+     "area": 0.47,
+     "at": [
+      52.1,
+      14.7
+     ]
+    }
+   ]
+  },
+  {
+   "id": "1960",
+   "year": 1960,
+   "label": "1960",
+   "title": "The year of Africa",
+   "text": "Seventeen African countries become independent in this one year. The Cold War divides Germany, Korea and Vietnam, while Portugal refuses to give up its colonies.",
+   "note": "",
+   "source": "CShapes 2.0",
+   "powers": [
+    {
+     "name": "Soviet Union",
+     "line": "Russia",
+     "color": 1,
+     "area": 21.96,
+     "at": [
+      65.8,
+      14.4
+     ]
+    },
+    {
+     "name": "United States",
+     "line": "United States",
+     "color": 6,
+     "area": 9.46,
+     "at": [
+      24.6,
+      23.2
+     ]
+    },
+    {
+     "name": "China",
+     "line": "China",
+     "color": 0,
+     "area": 9.37,
+     "at": [
+      78.1,
+      29.4
+     ]
+    },
+    {
+     "name": "United Kingdom",
+     "line": "Britain",
+     "color": 2,
+     "area": 4.96,
+     "at": [
+      57.2,
+      68.3
+     ]
+    },
+    {
+     "name": "India",
+     "line": "India",
+     "color": 3,
+     "area": 3.16,
+     "at": [
+      71.4,
+      36.8
+     ]
+    },
+    {
+     "name": "France",
+     "line": "France",
+     "color": 7,
+     "area": 3.02,
+     "at": [
+      50.6,
+      32.4
+     ]
+    },
+    {
+     "name": "Portugal",
+     "line": "Portugal",
+     "color": 5,
+     "area": 2.19,
+     "at": [
+      54.8,
+      67.2
+     ]
+    },
+    {
+     "name": "Spain",
+     "line": "Spain",
+     "color": 4,
+     "area": 0.8,
+     "at": [
+      49.1,
+      23.1
+     ]
+    }
+   ]
+  },
+  {
+   "id": "2019",
+   "year": 2019,
+   "label": "2019",
+   "title": "The modern map",
+   "text": "The Soviet Union broke into 15 states in 1991, and Yugoslavia has split as well. Almost every former colony is now a country.",
+   "note": "The data ends in 2019, so later changes are not shown. Disputed areas follow the source, not a view of who is right. For example, it draws Crimea with Russia, which seized it in 2014, though most countries consider it part of Ukraine.",
+   "source": "CShapes 2.0",
+   "powers": [
+    {
+     "name": "Russia",
+     "line": "Russia",
+     "color": 1,
+     "area": 16.82,
+     "at": [
+      70.4,
+      9.4
+     ]
+    },
+    {
+     "name": "Canada",
+     "line": "Canada",
+     "color": 2,
+     "area": 9.9,
+     "at": [
+      24.5,
+      10.5
+     ]
+    },
+    {
+     "name": "United States",
+     "line": "United States",
+     "color": 6,
+     "area": 9.46,
+     "at": [
+      24.6,
+      23.2
+     ]
+    },
+    {
+     "name": "China",
+     "line": "China",
+     "color": 0,
+     "area": 9.37,
+     "at": [
+      78.1,
+      29.4
+     ]
+    },
+    {
+     "name": "Brazil",
+     "line": "Brazil",
+     "color": 4,
+     "area": 8.5,
+     "at": [
+      36.5,
+      65.3
+     ]
+    },
+    {
+     "name": "Australia",
+     "line": "Australia",
+     "color": 5,
+     "area": 7.7,
+     "at": [
+      85.6,
+      75.8
+     ]
+    },
+    {
+     "name": "India",
+     "line": "India",
+     "color": 3,
+     "area": 3.16,
+     "at": [
+      71.4,
+      36.8
+     ]
+    },
+    {
+     "name": "Argentina",
+     "line": "Argentina",
+     "color": 7,
+     "area": 2.78,
+     "at": [
+      33.4,
+      81.2
+     ]
+    }
+   ]
+  }
+ ]
+}

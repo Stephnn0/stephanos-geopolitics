@@ -3,14 +3,17 @@ import { useSyncExternalStore } from "react";
 import type { Category, Window } from "./api";
 import { CATEGORIES } from "./categories";
 
+export type Section = "monitor" | "history";
+
 type State = {
+  section: Section;
   window: Window;
   categories: Category[];
   selected: string | null;
 };
 
 const ALL = CATEGORIES.map((c) => c.key);
-const INITIAL: State = { window: "24h", categories: ALL, selected: null };
+const INITIAL: State = { section: "monitor", window: "24h", categories: ALL, selected: null };
 
 let state = INITIAL;
 const listeners = new Set<() => void>();
@@ -32,6 +35,7 @@ const actions = {
       categories: ALL.filter((k) => (k === c ? !state.categories.includes(k) : state.categories.includes(k))),
     }),
   allCategories: () => update({ categories: ALL }),
+  setSection: (section: Section) => update({ section }),
   select: (selected: string | null) => update({ selected }),
 };
 

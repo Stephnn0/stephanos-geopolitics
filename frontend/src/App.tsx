@@ -1,28 +1,29 @@
 import { useEffect, useState } from "react";
-import { ClockIcon, ListIcon } from "./icons";
-import { CountryList } from "./panels/CountryList";
-import { CountryPanel } from "./panels/CountryPanel";
+import { ClockIcon, ListIcon, MapIcon } from "./icons";
 import { notice } from "./panels/notice";
 import { PeriodBar } from "./panels/PeriodBar";
-import { Sidebar } from "./panels/Sidebar";
 import { TopBar } from "./panels/TopBar";
-import { useCountries, useFeed, useLiveUpdates, useStatus } from "./queries";
+import { useCountries, useLiveUpdates, useStatus } from "./queries";
+import { History } from "./sections/History";
+import { Monitor } from "./sections/Monitor";
 import { useTracker } from "./state";
 import { useOverlay } from "./useOverlay";
 
-/** On a phone only one of these fits at a time; wider screens show both. */
-const VIEWS = [
+/** On a phone only one of these fits at a time; wider screens show the first two together. */
+const TABS = [
   { key: "countries", label: "Countries", Icon: ListIcon },
   { key: "latest", label: "Latest events", Icon: ClockIcon },
+  { key: "history", label: "History maps", Icon: MapIcon },
 ] as const;
 
 export function App() {
-  const { select, selected } = useTracker();
-  const [view, setView] = useState<(typeof VIEWS)[number]["key"]>("countries");
-  const covered = useOverlay() && selected !== null;
+  const { section, setSection, select, selected } = useTracker();
+  const [view, setView] = useState<"countries" | "latest">("countries");
+  const today = section === "monitor";
+  const open = today && selected !== null;
+  const covered = useOverlay() && open;
   const status = useStatus();
   const countries = useCountries();
-  const feed = useFeed();
   useLiveUpdates();
 
   useEffect(() => {
@@ -33,27 +34,29 @@ export function App() {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  const message = notice(status.data, status.isError);
-  const name = countries.data?.find((c) => c.iso3 === selected)?.name;
+  const message = today && notice(status.data, status.isError);
   return (
-    <div className={selected ? "app with-country" : "app"} data-view={view}>
+    <div className={open ? "app with-country" : "app"} data-view={view} data-section={section}>
       <div className="top" inert={covered}>
         <TopBar status={status.data} countries={countries.data} />
-        <PeriodBar />
+        {today && <PeriodBar />}
         {message && (
           <p className="notice" role="status">
             {message}
           </p>
         )}
       </div>
-      <div className="content" inert={covered}>
-        <Sidebar feed={feed.data} />
-        <CountryList countries={countries.data} />
-      </div>
-      {selected && <CountryPanel iso3={selected} name={name ?? selected} />}
+      {today ? <Monitor countries={countries.data} covered={covered} /> : <History />}
       <nav className="tabs" aria-label="View" inert={covered}>
-        {VIEWS.map(({ key, label, Icon }) => (
-          <button key={key} aria-current={view === key ? "page" : undefined} onClick={() => setView(key)}>
+        {TABS.map(({ key, label, Icon }) => (
+          <button
+            key={key}
+            aria-current={(today ? view : "history") === key ? "page" : undefined}
+            onClick={() => {
+              setSection(key === "history" ? "history" : "monitor");
+              if (key !== "history") setView(key);
+            }}
+          >
             <Icon />
             {label}
           </button>

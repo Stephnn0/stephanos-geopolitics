@@ -8,7 +8,7 @@
 
 **Tech stack:** Python 3.12, uv, FastAPI, httpx, SQLite (stdlib), pytest · Vite, React, TypeScript, MapLibre GL JS, TanStack Query, Vitest
 
-> **Next stage (proposed 2026-12-29, not approved yet):** 12 analysis features, in `docs/superpowers/plans/2026-12-29-advanced-geopolitics.md`.
+> **Next stage (proposed 2026-12-29, not approved yet):** 13 features, in `docs/superpowers/plans/2026-12-29-advanced-geopolitics.md`.
 
 ---
 

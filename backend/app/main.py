@@ -12,7 +12,8 @@ from typing import Annotated, Literal
 import httpx
 from fastapi import Depends, FastAPI, HTTPException, Query, Request
 from fastapi.staticfiles import StaticFiles
-from starlette.responses import Response
+from starlette.middleware.trustedhost import TrustedHostMiddleware
+from starlette.responses import JSONResponse, Response
 
 from app.countries import all_countries, country_info
 from app.db import (
@@ -27,6 +28,7 @@ from app.db import (
     reader,
     top_events,
 )
+from app.datasets import DatasetClient
 from app.facts import FactsClient, FactsUnavailable
 from app.gdelt import CATEGORY_LABELS
 from app.headlines import HeadlineClient
@@ -38,6 +40,8 @@ DEFAULT_FRONTEND = ROOT / "frontend" / "dist"
 Window = Literal["24h", "3d", "7d"]
 NO_EVENTS = {"score": None, "change": None, "events": 0, "conflicts": 0}
 USER_AGENT = "geo-tracker/0.1 (local app)"
+HOSTS = ["127.0.0.1", "localhost", "testserver"]  # the last is what TestClient calls itself
+ORIGINS = {f"http://{h}:{port}" for h in ("127.0.0.1", "localhost") for port in (8765, 5173)}
 
 
 class Frontend(StaticFiles):
@@ -92,6 +96,7 @@ def create_app(
         )
         app.state.headlines = HeadlineClient(client, db_path or DEFAULT_DB_PATH)
         app.state.facts = FactsClient(client, db_path or DEFAULT_DB_PATH)
+        app.state.datasets = DatasetClient(client, db_path or DEFAULT_DB_PATH)
         task = asyncio.create_task(run_forever(conn, client, app.state.status)) if ingest else None
         try:
             yield
@@ -104,6 +109,15 @@ def create_app(
             conn.close()
 
     app = FastAPI(title="Geo Tracker", lifespan=lifespan)
+    app.add_middleware(TrustedHostMiddleware, allowed_hosts=HOSTS)
+
+    @app.middleware("http")
+    async def refuse_other_sites(request: Request, call_next) -> Response:
+        """Any page in the browser can send requests here; only the app's own may write."""
+        origin = request.headers.get("origin")
+        if request.method not in ("GET", "HEAD") and origin and origin not in ORIGINS:
+            return JSONResponse({"detail": "other sites may not write"}, 403)
+        return await call_next(request)
 
     @app.get("/api/health")
     def health() -> dict[str, str]:
