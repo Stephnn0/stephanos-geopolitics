@@ -9,7 +9,7 @@ from app.countries import country_info
 from app.daily import pair_history
 from app.db import conflicts_near, events_between
 from app.evidence import with_outlets
-from app.factbook import AS_OF, about
+from app.factbook import AS_OF, about, traits
 from app.routes.deps import Db, KnownCountry, Window, age, known_country, load
 from app.sources.gpr import RISK
 from app.sources.leaders import HEADS, MINISTERS, cabinet_of, pick
@@ -65,6 +65,12 @@ async def forecasts(request: Request) -> dict:
 async def country_sanctions(iso3: KnownCountry, request: Request) -> dict:
     loaded = await load(request, SANCTIONS)
     return {**age(loaded), **loaded.value.get(iso3, {"names": 0, "programs": []})}
+
+
+@router.get("/traits")
+def country_traits() -> dict:
+    """What the globe's filters sort countries by."""
+    return {"as_of": AS_OF, "countries": traits()}
 
 
 @router.get("/country/{iso3}/about")

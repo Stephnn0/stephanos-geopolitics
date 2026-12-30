@@ -22,3 +22,8 @@ def test_pair_needs_two_different_known_countries(client):
 
 def test_pair_without_a_un_seat_has_no_votes(client):
     assert client.get("/api/pair/USA/XKX").json()["votes"] is None
+
+
+def test_traits_give_the_globe_its_filters(client):
+    body = client.get("/api/traits").json()
+    assert body["countries"]["USA"] == {"system": "presidential", "structure": "federal"} and body["as_of"]

@@ -30,14 +30,6 @@ test("every component sees the same state", () => {
   expect(b.result.current.selected).toBeNull();
 });
 
-test("opening a lesson shows the Learn section, and leaving it clears the lesson", () => {
-  const { result } = renderHook(useTracker);
-  act(() => result.current.openLesson("sanctions"));
-  expect([result.current.section, result.current.lesson]).toEqual(["learn", "sanctions"]);
-  act(() => result.current.setSection("learn")); // the tab goes back to the list
-  expect(result.current.lesson).toBeNull();
-});
-
 test("opening a pair shows it in the World section", () => {
   const { result } = renderHook(useTracker);
   expect([result.current.worldView, result.current.pair]).toEqual(["overview", ["USA", "CHN"]]);
@@ -51,15 +43,6 @@ test("comparing opens the World section with those countries", () => {
   act(() => result.current.openCompare(["FRA", "DEU"]));
   expect([result.current.section, result.current.worldView, result.current.compared]).toEqual(
     ["world", "compare", ["FRA", "DEU"]]);
-});
-
-test("an event can be taken to the notebook as evidence", () => {
-  const { result } = renderHook(useTracker);
-  act(() => result.current.draftEvidence({ text: "Troops moved", url: "https://x.com/a" }));
-  const { section, notebookView, draft } = result.current;
-  expect([section, notebookView, draft?.text]).toEqual(["notebook", "analyses", "Troops moved"]);
-  act(() => result.current.clearDraft());
-  expect(result.current.draft).toBeNull();
 });
 
 test("a country opens from anywhere, and the Globe button goes back to the globe", () => {

@@ -11,7 +11,7 @@ test("signposts that came true show in every section", async () => {
   const { setSection } = renderHook(useTracker).result.current;
   act(() => setSection("history"));
   await userEvent.click(screen.getByRole("button", { name: "2 signposts met" }));
-  expect(renderHook(useTracker).result.current).toMatchObject({ section: "notebook", notebookView: "watchlist" });
+  expect(renderHook(useTracker).result.current).toMatchObject({ section: "globe", panel: "signposts" });
   rerender(<TopBar met={1} />);
   expect(screen.getByRole("button", { name: "1 signpost met" })).toBeTruthy();
   rerender(<TopBar />);

@@ -2,7 +2,6 @@ import type { CountryScore, PairDetail } from "../api";
 import { BLUE, RED } from "../categories";
 import { LineChart } from "../charts/LineChart";
 import { dayLabel, ordinal } from "../format";
-import { LearnLink } from "../learn/LearnLink";
 import { usePair } from "../queries";
 import { useTracker } from "../state";
 import { CountrySelect } from "./CountrySelect";
@@ -18,8 +17,7 @@ export function Relationship({ countries }: { countries: CountryScore[] }) {
     <section aria-label="Two countries">
       <h2>How two countries get along</h2>
       <p className="muted">
-        Based on news coverage and UN votes. It cannot see private diplomacy.{" "}
-        <LearnLink id="talk-and-action">Talk against action</LearnLink>
+        Based on news coverage and UN votes. It cannot see private diplomacy.
       </p>
       <div className="fields">
         <CountrySelect label="First country" value={a} countries={countries} without={[b]} onChange={(v) => openPair(v, b)} />

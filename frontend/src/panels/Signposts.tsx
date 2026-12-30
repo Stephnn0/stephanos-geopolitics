@@ -1,23 +1,7 @@
 import { type FormEvent, useState } from "react";
 import type { Metric24h, Signpost } from "../api";
-import { CloseIcon, StarIcon } from "../icons";
-import { LearnLink } from "../learn/LearnLink";
-import { useAddSignpost, useRemoveSignpost, useSetWatched, useSignposts, useWatched } from "../queries";
-
-export function WatchButton({ iso3 }: { iso3: string }) {
-  const { data } = useWatched();
-  const save = useSetWatched();
-  if (!data) return null;
-  const on = data.includes(iso3);
-  return (
-    <>
-      <button className="watch" aria-pressed={on} disabled={save.isPending} onClick={() => save.mutate({ iso3, on: !on })}>
-        <StarIcon /> Watch
-      </button>
-      {save.isError && <NotSaved />}
-    </>
-  );
-}
+import { CloseIcon } from "../icons";
+import { useAddSignpost, useRemoveSignpost, useSignposts } from "../queries";
 
 export const NotSaved = () => (
   <p className="problem" role="alert">
@@ -54,8 +38,7 @@ export function CountrySignposts({ iso3 }: { iso3: string }) {
     <section aria-label="Signposts">
       <h3>Signposts</h3>
       <p className="muted">
-        Decide now what would worry you, and the app tells you when it happens.{" "}
-        <LearnLink id="indicators">Why this helps</LearnLink>
+        Decide now what would worry you, and the app tells you when it happens.
       </p>
       <ul className="rules">
         {data

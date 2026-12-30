@@ -40,15 +40,21 @@ export const COLORS = ["#2f6dae", "#b0592c", "#1b8573", "#94701c", "#ad4672", "#
 const INK = "#ffffff";
 const BORDER = "#0d1826";
 const NO_PAGE = "#3a4b5e";
+/** Countries outside the filter: just lighter than the sea is dark, so the others stand out. */
+const OUTSIDE = "#263a50";
 const GRID = geoGraticule10();
 
 export type Scene = {
   lands: Land[];
   colors: Map<string, number>;
+  /** While a filter is on: the color of each matching country. The rest are gray, and unnamed. */
+  fills: Map<string, string> | null;
   view: View;
   projection: GeoProjection;
   /** The country the card is about. */
   shown: string | null;
+  /** The country in the news card. */
+  lit: string | null;
   countryOf: (iso3: string) => { name: string; iso2: string } | undefined;
   /** Called when a flag that was missing has loaded. */
   redraw: () => void;
@@ -56,7 +62,7 @@ export type Scene = {
   moving: boolean;
 };
 
-export function draw(ctx: CanvasRenderingContext2D, { lands, colors, view, projection, shown, countryOf, redraw, moving }: Scene) {
+export function draw(ctx: CanvasRenderingContext2D, { lands, colors, fills, view, projection, shown, lit, countryOf, redraw, moving }: Scene) {
   const coarse = moving && view.zoom < 2.5;
   const radius = projection.scale();
   const [cx, cy] = projection.translate();
@@ -76,12 +82,18 @@ export function draw(ctx: CanvasRenderingContext2D, { lands, colors, view, proje
   // Only what can be on screen: within sight, and within the canvas once zoomed in.
   const sight = Math.asin(Math.min(1, Math.hypot(cx, cy) / radius));
   const near = lands.filter((l) => geoDistance([view.lon, view.lat], l.cap.at) < sight + l.cap.radius);
-  for (const [color, members] of Map.groupBy(near, (l) => (countryOf(l.iso3) ? colors.get(l.iso3)! : -1))) {
+  const fillOf = ({ iso3 }: Land) => (fills ? (fills.get(iso3) ?? OUTSIDE) : countryOf(iso3) ? COLORS[colors.get(iso3)!] : NO_PAGE);
+  for (const [color, members] of Map.groupBy(near, fillOf)) {
     ctx.beginPath();
     for (const l of members) path(coarse ? l.coarse : l.shape);
-    ctx.fillStyle = COLORS[color] ?? NO_PAGE;
+    ctx.fillStyle = color;
     ctx.fill();
     ctx.strokeStyle = BORDER; ctx.lineWidth = 0.8; ctx.stroke();
+  }
+  const told = lit !== shown && near.find((l) => l.iso3 === lit);
+  if (told) {
+    ctx.beginPath(); path(told.shape);
+    ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.lineJoin = "round"; ctx.stroke();
   }
   const chosen = near.find((l) => l.iso3 === shown);
   if (chosen) {
@@ -99,18 +111,19 @@ export function draw(ctx: CanvasRenderingContext2D, { lands, colors, view, proje
   light.addColorStop(1, `rgb(4 12 24 / ${0.62 * strength})`);
   disc(); ctx.fillStyle = light; ctx.fill();
 
-  for (const l of near) {
+  const named = fills ? near.filter((l) => fills.has(l.iso3) || l.iso3 === shown || l.iso3 === lit) : near;
+  for (const l of named) {
     if (l.size * radius >= TINY || geoDistance([view.lon, view.lat], l.middle) > EDGE) continue;
     const [x, y] = projection(l.middle)!;
-    ctx.beginPath(); ctx.arc(x, y, l.iso3 === shown ? 5 : view.zoom < 3 ? 1.75 : 3, 0, 2 * Math.PI);
-    ctx.fillStyle = INK; ctx.fill();
+    ctx.beginPath(); ctx.arc(x, y, l.iso3 === shown || l.iso3 === lit ? 5 : view.zoom < 3 && !fills ? 1.75 : 3, 0, 2 * Math.PI);
+    ctx.fillStyle = fills?.get(l.iso3) ?? INK; ctx.fill();
     ctx.strokeStyle = BORDER; ctx.lineWidth = 1; ctx.stroke();
   }
 
   ctx.font = '700 13px "Nunito Variable", system-ui, sans-serif';
   ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.lineJoin = "round";
   const nameOf = (l: Land) => countryOf(l.iso3)?.name ?? l.name;
-  for (const n of placeNames(near, view, projection, (t) => ctx.measureText(t).width, nameOf)) {
+  for (const n of placeNames(named, view, projection, (t) => ctx.measureText(t).width, nameOf)) {
     const iso2 = countryOf(n.iso3)?.iso2;
     const flag = iso2 && flagImage(iso2, redraw);
     if (flag) ctx.drawImage(flag, n.x - 10, n.y - 16, 20, 15);

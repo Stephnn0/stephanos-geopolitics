@@ -466,6 +466,22 @@ GDELT published nothing for some days in June 2025, so those weeks are empty.
 - [x] A country's page and its news open in a modal over the globe, like the lists.
 - [x] Both became one modal with 13 tabs (`frontend/src/country/tabs.ts`): five about the news, eight for the building blocks. A tab asks for its data only when it is opened.
 
+## Tenth stage: political power, drawn
+
+- [x] `backend/scripts/government.py` turns the Factbook's text on each government into parts (offices, chambers, parties, courts, who chooses whom), stored as `system` in `factbook.json` without names. Corrections by hand are listed at its top.
+- [x] `frontend/src/country/power/` draws them for 12 kinds of system: `model.ts` decides the parts and links, `route.ts` the lines. Narrow screens stack the parts and say the links in words.
+
+## Eleventh stage: filters on the globe
+
+- [x] The Learning and Notebook sections were removed. Signposts stay, and those that came true open over the globe. The tables and routes for the person's own notes stay too, unused by the page.
+- [x] `GET /api/traits` gives each country's groups (`TRAITS` in `backend/app/factbook.py`). `frontend/src/globe/filters.ts` lists the filters; the panel, counts, colors and combining work from that list, so a new filter is one entry there, and one in `TRAITS` if it needs new data.
+- [x] First two filters: political system, and federal or unitary.
+
+## Twelfth stage: news around the world
+
+- [x] `GET /api/around` (`backend/app/around.py`) gives each country one headlined story of the last 24 hours, none twice.
+- [x] `frontend/src/globe/Tour.tsx` shows them one by one in the lower left corner, and the globe turns along. It stops when paused, read, covered or out of view.
+
 ## Next: predictions
 
 Designed in [docs/predictions.md](docs/predictions.md), not started.

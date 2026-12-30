@@ -3,7 +3,7 @@
 import re
 
 from app.countries import all_countries
-from app.factbook import BLOCKS, about
+from app.factbook import BLOCKS, about, traits
 from scripts.build_factbook import build_country, clean, slug
 
 
@@ -56,3 +56,11 @@ def test_bundled_file_has_no_markup_and_no_officials():
             for label, text in rows:
                 assert not re.search(r"</?[a-z]|&\w+;", text) and text.strip(), (iso3, label)
                 assert "chief of state" not in label.lower() and "head of government" not in label.lower()
+
+
+def test_traits_sort_every_country_with_a_government():
+    found = traits()
+    assert found["USA"] == {"system": "presidential", "structure": "federal"}
+    assert found["FRA"] == {"system": "semi", "structure": "unitary"}
+    assert found["GRL"] == {"system": "territory"}  # neither: it belongs to another country
+    assert "ATA" not in found and len(found) > 230

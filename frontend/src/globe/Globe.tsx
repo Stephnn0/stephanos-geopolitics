@@ -2,13 +2,16 @@ import { useQuery } from "@tanstack/react-query";
 import { type KeyboardEvent, type PointerEvent, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import type { CountryScore } from "../api";
 import { Flag } from "../flags";
-import { MinusIcon, PlusIcon } from "../icons";
+import { FilterIcon, MinusIcon, PlusIcon } from "../icons";
 import { CountrySearch } from "../panels/CountrySearch";
-import { useAbout, useLeaders } from "../queries";
+import { useAbout, useLeaders, useTraits } from "../queries";
 import { useTracker } from "../state";
 import { COLORS, draw } from "./draw";
+import { FilterPanel } from "./FilterPanel";
+import { anyPicked, fillsBy, FILTERS, groupOf } from "./filters";
 import { glance } from "./glance";
 import { type Land, paint, readLands, type Source } from "./shapes";
+import { Tour } from "./Tour";
 import { flight, landAt, projectionOf, turn, type View, viewOf, zoomBy, ZOOM } from "./view";
 
 const START: View = { lon: 15, lat: 22, zoom: 1 };
@@ -18,6 +21,7 @@ let lastShown: string | null = null;
 export const forgetView = () => { view = START; lastShown = null; };
 
 const REST = 200; // ms on one country before its leaders are asked for
+const ALONE = 20_000; // ms after the person last moved the globe before the news turns it again
 const CLICK = 5; // px a press may move and still be a click
 const still = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
@@ -30,14 +34,25 @@ async function loadLands(signal: AbortSignal): Promise<{ lands: Land[]; colors: 
 
 /** A globe to turn, zoom and point at. `children` stands down its right side. */
 export function Globe({ countries, children }: { countries: CountryScore[]; children?: ReactNode }) {
-  const { openPage } = useTracker();
+  const { openPage, selected, panel, filtering, setFiltering, picked, colorBy } = useTracker();
   const { data, isError, refetch } = useQuery({ queryKey: ["globe"], queryFn: ({ signal }) => loadLands(signal), staleTime: Infinity });
   const [shown, setShown] = useState(lastShown);
+  const [lit, setLit] = useState<string | null>(null);
+  const touched = useRef(-Infinity);
+  const touch = () => { touched.current = performance.now(); };
   const canvas = useRef<HTMLCanvasElement>(null);
   const frame = useRef(0); // the drawing waiting for the next frame
   const settled = useRef<ReturnType<typeof setTimeout>>(undefined); // set while the globe is turning
   const motion = useRef(0); // the flight or glide under way
   const byCode = useMemo(() => new Map(countries.map((c) => [c.iso3, c])), [countries]);
+
+  const filtered = filtering || anyPicked(picked);
+  const traits = useTraits(filtered);
+  const filter = FILTERS.find((f) => f.key === colorBy)!;
+  const world = useMemo(() => traits.data && { countries, traits: traits.data.countries }, [countries, traits.data]);
+  const fills = useMemo(() => (filtered && world ? fillsBy(world, picked, filter) : null), [filtered, world, picked, filter]);
+  const chosen = Object.values(picked).flat().length;
+  const filterButton = useRef<HTMLButtonElement>(null);
 
   const box = () => {
     const { clientWidth: width, clientHeight: height } = canvas.current!;
@@ -58,7 +73,7 @@ export function Globe({ countries, children }: { countries: CountryScore[]; chil
       c.height = Math.round(height * sharp);
     }
     ctx.setTransform(sharp, 0, 0, sharp, 0, 0);
-    draw(ctx, { ...data, view, projection: project(), shown, countryOf: (iso3) => byCode.get(iso3), redraw, moving: settled.current !== undefined });
+    draw(ctx, { ...data, fills, view, projection: project(), shown, lit, countryOf: (iso3) => byCode.get(iso3), redraw, moving: settled.current !== undefined });
   };
   const redraw = () => {
     cancelAnimationFrame(frame.current);
@@ -77,24 +92,32 @@ export function Globe({ countries, children }: { countries: CountryScore[]; chil
     const tick = (now: number) => { if (step(Math.max(0, now - began))) motion.current = requestAnimationFrame(tick); };
     motion.current = requestAnimationFrame(tick);
   };
-  const flyTo = (to: View) => {
+  const flyTo = (to: View, lasting = 1100) => {
     if (still()) { stop(); return move(to); }
     const from = view;
     animate((ms) => {
-      const t = Math.min(1, ms / 1100);
+      const t = Math.min(1, ms / lasting);
       move(flight(from, to, t < 0.5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2));
       return t < 1;
     });
   };
   const choose = (iso3: string | null) => { lastShown = iso3; setShown(iso3); };
   const open = (iso3: string) => { if (byCode.has(iso3)) openPage(iso3); };
+  /** The news has reached this country. The globe turns to it, unless the person is using the globe. */
+  const visit = (iso3: string) => {
+    setLit(iso3);
+    const land = data?.lands.find((l) => l.iso3 === iso3);
+    if (!land || still() || shown || performance.now() - touched.current < ALONE) return;
+    flyTo({ ...viewOf(land), zoom: view.zoom }, 2200);
+  };
   const pick = (iso3: string) => {
+    touch();
     choose(iso3);
     const land = data?.lands.find((l) => l.iso3 === iso3);
     if (land) flyTo(viewOf(land));
   };
 
-  useEffect(redraw, [data, shown, byCode]);
+  useEffect(redraw, [data, shown, lit, byCode, fills]);
   useEffect(() => {
     const c = canvas.current!;
     const resized = globalThis.ResizeObserver && new ResizeObserver(redraw);
@@ -103,6 +126,7 @@ export function Globe({ countries, children }: { countries: CountryScore[]; chil
     // React listens to the wheel passively, which could not stop the page from zooming.
     const onWheel = (e: WheelEvent) => {
       e.preventDefault();
+      touch();
       stop();
       const { x, y } = fromMiddle(e);
       const lines = e.deltaMode === 1 ? 16 : 1;
@@ -138,6 +162,7 @@ export function Globe({ countries, children }: { countries: CountryScore[]; chil
 
   const onPointerDown = (e: PointerEvent<HTMLCanvasElement>) => {
     if (e.button !== 0) return;
+    touch();
     stop();
     canvas.current!.setPointerCapture?.(e.pointerId);
     fingers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -145,6 +170,7 @@ export function Globe({ countries, children }: { countries: CountryScore[]; chil
     press.current = { x: e.clientX, y: e.clientY, moved: fingers.current.size > 1, vx: 0, vy: 0, at: e.timeStamp };
   };
   const onPointerMove = (e: PointerEvent<HTMLCanvasElement>) => {
+    touch();
     const last = fingers.current.get(e.pointerId);
     if (!last) {
       if (e.pointerType !== "mouse") return;
@@ -200,8 +226,9 @@ export function Globe({ countries, children }: { countries: CountryScore[]; chil
   };
   const onPointerCancel = (e: PointerEvent) => { fingers.current.delete(e.pointerId); };
 
-  const zoom = (factor: number) => flyTo({ ...view, zoom: Math.min(ZOOM.most, Math.max(ZOOM.least, view.zoom * factor)) });
+  const zoom = (factor: number) => { touch(); flyTo({ ...view, zoom: Math.min(ZOOM.most, Math.max(ZOOM.least, view.zoom * factor)) }); };
   const onKeyDown = (e: KeyboardEvent) => {
+    touch();
     const step = { ArrowLeft: [60, 0], ArrowRight: [-60, 0], ArrowUp: [0, 60], ArrowDown: [0, -60] }[e.key];
     if (step) {
       stop();
@@ -219,8 +246,9 @@ export function Globe({ countries, children }: { countries: CountryScore[]; chil
 
   const country = shown ? byCode.get(shown) : undefined;
   const name = country?.name ?? data?.lands.find((l) => l.iso3 === shown)?.name;
+  const group = shown && filtered && world ? groupOf(world, filter, shown) : undefined;
   return (
-    <main className="globe">
+    <main className="globe" data-filtering={filtering} data-card={!!shown}>
       <h2 className="visually-hidden">Globe</h2>
       <canvas
         ref={canvas} tabIndex={0} role="application"
@@ -229,8 +257,18 @@ export function Globe({ countries, children }: { countries: CountryScore[]; chil
       />
       <div className="globe-bar">
         <CountrySearch countries={countries} onPick={pick} />
+        <button
+          ref={filterButton} className="filter-button" aria-expanded={filtering} data-on={chosen > 0}
+          aria-label={chosen ? `Filters, ${chosen} chosen` : "Filters"} onClick={() => setFiltering(!filtering)}
+        >
+          <FilterIcon /> Filters {chosen > 0 && <strong>{chosen}</strong>}
+        </button>
       </div>
+      {filtering && (
+        <FilterPanel countries={countries} traits={traits} onPick={pick} onClose={() => { setFiltering(false); filterButton.current?.focus(); }} />
+      )}
       {children}
+      {data && !filtering && <Tour on={!selected && !panel} among={anyPicked(picked) ? fills : null} onShow={visit} />}
       {!data && !isError && <p className="globe-message" role="status">Loading the globe</p>}
       {isError && (
         <p className="globe-message" role="alert">
@@ -240,6 +278,7 @@ export function Globe({ countries, children }: { countries: CountryScore[]; chil
       {shown && name && (
         <section className="globe-card" aria-label={name} aria-live="polite">
           <h3>{country && <Flag iso2={country.iso2} />} {name}</h3>
+          {group && <p className="card-group"><i style={{ background: group.color }} /> {group.label}</p>}
           {country ? (
             <>
               <Details key={shown} iso3={shown} />

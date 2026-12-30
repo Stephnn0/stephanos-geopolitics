@@ -1,21 +1,17 @@
 import { type ReactNode, useEffect } from "react";
-import { BookIcon, GlobeIcon, MapIcon, NoteIcon, RankIcon } from "./icons";
+import { GlobeIcon, MapIcon, RankIcon } from "./icons";
 import { notice } from "./panels/notice";
 import { TopBar } from "./panels/TopBar";
 import { useCountries, useLiveUpdates, useSignposts, useStatus } from "./queries";
 import { History } from "./sections/History";
-import { Learn } from "./sections/Learn";
 import { Home } from "./sections/Home";
-import { Notebook } from "./sections/Notebook";
 import { World } from "./sections/World";
 import { SECTIONS, type Section, useTracker } from "./state";
 
 const ICONS: Record<Section, () => ReactNode> = {
   globe: GlobeIcon,
   world: RankIcon,
-  notebook: NoteIcon,
   history: MapIcon,
-  learn: BookIcon,
 };
 
 export function App() {
@@ -51,9 +47,7 @@ export function App() {
       </div>
       {section === "globe" && <Home countries={countries.data} status={status.data} />}
       {section === "world" && <World countries={countries.data ?? []} />}
-      {section === "notebook" && <Notebook countries={countries.data ?? []} />}
       {section === "history" && <History />}
-      {section === "learn" && <Learn />}
       <nav className="tabs" aria-label="Sections" inert={open}>
         {SECTIONS.map(({ key, label }) => {
           const SectionIcon = ICONS[key];

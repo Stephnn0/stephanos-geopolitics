@@ -6,7 +6,7 @@ export function TopBar({ met = 0 }: { met?: number }) {
     <header className="topbar">
       <h1>Geo Tracker</h1>
       {met > 0 && (
-        <button className="met-link" onClick={() => goTo({ section: "notebook", notebookView: "watchlist" })}>
+        <button className="met-link" onClick={() => goTo({ section: "globe", panel: "signposts" })}>
           {met} {met === 1 ? "signpost" : "signposts"} met
         </button>
       )}

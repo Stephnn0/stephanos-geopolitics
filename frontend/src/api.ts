@@ -1,6 +1,5 @@
 import type { BlockKey } from "./blocks";
 /** Typed fetch functions for the local API. All times are UTC ISO 8601. */
-import type { AnalysisBody } from "./ach";
 
 export type Window = "24h" | "3d" | "7d";
 export type Category = "cooperation" | "tension" | "protest" | "military" | "sanctions" | "violence";
@@ -45,6 +44,9 @@ export type TrackerEvent = {
   /** Different websites carrying the same story. */
   outlets: number;
 };
+
+/** The main story of one country in the last 24 hours. `id` is its event. */
+export type CountryStory = CountryRef & { id: number; url: string; title: string };
 
 /** What the page behind an event says of itself. Null where it says nothing. */
 export type Summary = { title: string | null; text: string | null };
@@ -110,6 +112,45 @@ export type About = CountryRef & {
   founded: string;
   background: string;
   blocks: Record<BlockKey, [string, string][]>;
+  system: Government | null;
+};
+/** The groups each country belongs to, by filter: what the globe can be colored by. */
+export type Traits = { as_of: string; countries: Record<string, Record<string, string>> };
+export type Chooser = "voters" | "college" | "parliament";
+export type Chamber = {
+  name: string;
+  seats: number;
+  direct: number;
+  indirect: number;
+  appointed: number;
+  parties: [name: string, seats: number, short: string | null][];
+  term: string;
+  elected: string | null;
+  next: string;
+  women: string;
+};
+/** How a country is governed, as parts. No names: they go stale. See backend/scripts/government.py. */
+export type Government = {
+  kind: "presidential" | "semi" | "assembly" | "parliamentary" | "crown" | "realm" | "ruler" | "party" | "clergy" | "council" | "interim" | "territory";
+  federal: boolean;
+  state: string;
+  government: string | null; // null when one person holds both offices
+  chosen_by: Chooser | null;
+  deputy: boolean;
+  governor_elected: boolean;
+  how: string;
+  cabinet: string;
+  above: { name: string; text: string } | null;
+  note: string | null;
+  parliament: string | null;
+  chambers: Chamber[];
+  courts: { name: string; judges: number | null }[];
+  judges: string;
+  judges_by: ("state" | "voters" | "government" | "parliament")[];
+  review: boolean;
+  regions: string | null;
+  departments: string[];
+  agencies: string[];
 };
 /** `as_of` is the date of the directory that lists this person; Wikidata gives `since` instead. */
 export type Leader = {
@@ -198,35 +239,6 @@ export type Signpost = CountryRef & {
   new: boolean;
 };
 
-export type JournalForecast = {
-  id: number;
-  question: string;
-  country: CountryRef | null;
-  due: string;
-  created_at: string;
-  /** 1 happened, 0 did not, null still open. */
-  outcome: 0 | 1 | null;
-  resolved_at: string | null;
-  updates: { chance: number; reason: string; made_at: string }[];
-  /** Brier score: 0 is perfect, always saying 50% scores 0.25. */
-  score: number | null;
-  /** The last estimate that counted, once answered. */
-  final: number | null;
-};
-export type Calibration = {
-  resolved: number;
-  needed: number;
-  score: number | null;
-  bands: { from: number; to: number; count: number; average_chance: number; happened: number }[] | null;
-};
-export type Journal = { forecasts: JournalForecast[]; calibration: Calibration };
-export type NewForecast = { question: string; iso3: string | null; due: string; chance: number; reason: string };
-
-export type Analysis = AnalysisBody & { id: number; title: string; version: number; updated_at: string };
-
-/** It was changed or deleted elsewhere, such as in another tab. */
-export class Outdated extends Error {}
-
 async function get<T>(path: string, params: Record<string, string>, signal?: AbortSignal): Promise<T> {
   const query = new URLSearchParams(params).toString();
   const resp = await fetch(`/api/${path}${query && `?${query}`}`, { signal });
@@ -239,7 +251,6 @@ async function send<T>(method: "POST" | "PUT" | "DELETE", path: string, body?: u
     method,
     ...(body !== undefined && { headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }),
   });
-  if (resp.status === 409 || resp.status === 404) throw new Outdated(path);
   if (!resp.ok) throw new Error(`${path}: HTTP ${resp.status}`);
   return resp.json();
 }
@@ -251,6 +262,8 @@ export const fetchCountries = (window: Window, signal?: AbortSignal) =>
 
 
 export const fetchTop = (signal?: AbortSignal) => get<TrackerEvent[]>("top", {}, signal);
+
+export const fetchAround = (signal?: AbortSignal) => get<CountryStory[]>("around", {}, signal);
 
 export const fetchSummaries = (ids: number[], signal?: AbortSignal) =>
   get<Record<number, Summary>>("summaries", { ids: ids.join() }, signal);
@@ -276,6 +289,8 @@ export async function fetchAbout(iso3: string, signal?: AbortSignal): Promise<Ab
   if (!resp.ok) throw new Error(`about: HTTP ${resp.status}`);
   return resp.json();
 }
+
+export const fetchTraits = (signal?: AbortSignal) => get<Traits>("traits", {}, signal);
 
 export const fetchLeaders = (iso3: string, signal?: AbortSignal) =>
   get<Leaders>(`country/${iso3}/leaders`, {}, signal);
@@ -312,25 +327,8 @@ export const fetchRisk = (iso3: string, signal?: AbortSignal) => get<Risk>("risk
 export const fetchChokepoints = (window: Window, signal?: AbortSignal) =>
   get<Chokepoints>("chokepoints", { window }, signal);
 
-export const fetchWatched = (signal?: AbortSignal) => get<string[]>("watch", {}, signal);
-export const setWatched = (iso3: string, on: boolean) => send<string[]>(on ? "PUT" : "DELETE", `watch/${iso3}`);
-
 export const fetchSignposts = (signal?: AbortSignal) => get<Signpost[]>("signposts", {}, signal);
 export const addSignpost = (rule: Pick<Signpost, "iso3" | "metric" | "threshold">) =>
   send<Signpost[]>("POST", "signposts", rule);
 export const removeSignpost = (id: number) => send<Signpost[]>("DELETE", `signposts/${id}`);
 export const seeSignposts = () => send<Signpost[]>("POST", "signposts/seen");
-
-export const fetchJournal = (signal?: AbortSignal) => get<Journal>("journal", {}, signal);
-export const addForecast = (f: NewForecast) => send<Journal>("POST", "journal", f);
-export const updateForecast = ({ id, ...estimate }: { id: number; chance: number; reason: string }) =>
-  send<Journal>("POST", `journal/${id}/updates`, estimate);
-export const resolveForecast = ({ id, ...answer }: { id: number; happened: boolean; known_at: string }) =>
-  send<Journal>("POST", `journal/${id}/resolve`, answer);
-export const deleteForecast = (id: number) => send<Journal>("DELETE", `journal/${id}`);
-
-export const fetchAnalyses = (signal?: AbortSignal) => get<Analysis[]>("analyses", {}, signal);
-export const addAnalysis = (a: AnalysisBody & { title: string }) => send<Analysis>("POST", "analyses", a);
-export const saveAnalysis = ({ id, title, hypotheses, evidence, assumptions, version }: Analysis) =>
-  send<Analysis>("PUT", `analyses/${id}`, { title, hypotheses, evidence, assumptions, version });
-export const deleteAnalysis = (id: number) => send<Analysis[]>("DELETE", `analyses/${id}`);

@@ -7,13 +7,14 @@ import { CountryList } from "../panels/CountryList";
 import { Guide } from "../panels/Guide";
 import { WINDOW_LABEL } from "../panels/labels";
 import { Modal } from "../panels/Modal";
+import { SignpostsMet } from "../panels/SignpostsMet";
 import { Sidebar } from "../panels/Sidebar";
 import { Pulse } from "../panels/Pulse";
 import { TopList } from "../panels/TopList";
 import { useFeed } from "../queries";
 import { type Panel, useTracker } from "../state";
 
-type PanelInfo = { key: Panel; label: string; title: string; icon: () => ReactNode; mood?: "good" | "bad"; wide?: boolean };
+type PanelInfo = { key: Exclude<Panel, "signposts">; label: string; title: string; icon: () => ReactNode; mood?: "good" | "bad"; wide?: boolean };
 
 /** The buttons beside the globe, in order, and the title of what each opens. */
 const PANELS: PanelInfo[] = [
@@ -32,10 +33,11 @@ type Props = { countries: CountryScore[] | undefined; status?: Status };
 export function Home({ countries, status }: Props) {
   const { panel, setPanel, selected } = useTracker();
   const open = PANELS.find((p) => p.key === panel);
+  const alerts = panel === "signposts";
   const timed = open && open.key !== "latest" && open.key !== "guide";
   return (
     <>
-      <div className="content" inert={!!open || !!selected}>
+      <div className="content" inert={!!open || alerts || !!selected}>
         <Globe countries={countries ?? []}>
           <Pulse countries={countries} status={status} />
           <div className="globe-buttons" role="group" aria-label="News">
@@ -59,6 +61,7 @@ export function Home({ countries, status }: Props) {
             : <TopList by={open.key} countries={countries} />}
         </Modal>
       )}
+      {alerts && <Modal title="Signposts met" covered={!!selected} onClose={() => setPanel(null)}><SignpostsMet /></Modal>}
       {selected && <CountryPage iso3={selected} countries={countries ?? []} />}
     </>
   );

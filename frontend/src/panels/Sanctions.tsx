@@ -1,5 +1,4 @@
 import { useSanctions } from "../queries";
-import { LearnLink } from "../learn/LearnLink";
 import { SourceLink } from "./SourceLink";
 import { Stale } from "./Stale";
 
@@ -36,7 +35,7 @@ export function Sanctions({ iso3 }: { iso3: string }) {
           <Stale age={data} source="The US Treasury" />
           <p className="muted note">
             Source: <SourceLink url="https://sanctionssearch.ofac.treas.gov/">US Treasury, OFAC</SourceLink>. Other
-            countries keep their own lists. <LearnLink id="sanctions">Do sanctions work?</LearnLink>
+            countries keep their own lists.
           </p>
         </>
       )}

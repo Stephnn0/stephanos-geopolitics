@@ -1,6 +1,5 @@
 import { useState } from "react";
 import type { Chokepoint, Chokepoints as Reply } from "../api";
-import { LearnLink } from "../learn/LearnLink";
 import { useTracker } from "../state";
 import { EventList } from "./EventList";
 import { WINDOW_LABEL } from "./labels";
@@ -19,8 +18,7 @@ export function Chokepoints({ data, failed }: { data: Reply | undefined; failed:
     <section aria-label="Straits and canals">
       <h2>Straits and canals</h2>
       <p className="muted">
-        Bad news events within 300 km in the last {WINDOW_LABEL[window]}. Typical traffic, not live.{" "}
-        <LearnLink id="energy-chokepoints">Why these matter</LearnLink>
+        Bad news events within 300 km in the last {WINDOW_LABEL[window]}. Typical traffic, not live.
       </p>
       {!data ? (
         failed ? <p className="muted">Straits and canals are unavailable right now.</p> : <Loading label="Loading straits" rows={6} />

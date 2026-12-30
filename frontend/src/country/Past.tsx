@@ -5,7 +5,7 @@ import { LineChart } from "../charts/LineChart";
 import { LEVELS, levelOf } from "../colors";
 import { Involved } from "../flags";
 import { fullDay, monthLabel } from "../format";
-import { AddToAnalysis, EventSource, eventText, MoodLabel, Symbol } from "../panels/EventText";
+import { EventSource, eventText, MoodLabel, Symbol } from "../panels/EventText";
 import { Loading } from "../panels/Loading";
 import { Logo } from "../panels/Logo";
 import { MoodBar } from "../panels/MoodBar";
@@ -162,7 +162,7 @@ function MainEvents({ year, events }: { year: number; events: PastEvent[] }) {
             <Involved countries={e.involved} />
             {e.people.length > 0 && <small>Named: {e.people.join(", ")}</small>}
             <small>
-              <time dateTime={e.day}>{fullDay(e.day)}</time>, <EventSource event={e} /> <AddToAnalysis event={e} />
+              <time dateTime={e.day}>{fullDay(e.day)}</time>, <EventSource event={e} />
             </small>
           </li>
         ))}

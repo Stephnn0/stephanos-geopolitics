@@ -9,13 +9,14 @@ import { Loading } from "../panels/Loading";
 import { Modal } from "../panels/Modal";
 import { PeopleNow } from "../panels/PeopleNow";
 import { Sanctions } from "../panels/Sanctions";
-import { CountrySignposts, WatchButton } from "../panels/Signposts";
+import { CountrySignposts } from "../panels/Signposts";
 import { useAbout } from "../queries";
 import { useTracker } from "../state";
 import { CountryTabs } from "./CountryTabs";
 import { neighbours, short } from "./facts";
 import { Leaders } from "./Leaders";
 import { Past } from "./Past";
+import { Power } from "./power/Power";
 
 type Props = { iso3: string; countries: CountryRef[] };
 
@@ -50,7 +51,6 @@ function Overview({ iso3 }: { iso3: string }) {
     <>
       {about?.long_name && about.long_name !== about.name && <p className="muted">{about.long_name}</p>}
       <Score iso3={iso3} />
-      <div className="actions"><WatchButton iso3={iso3} /></div>
       <FactsState iso3={iso3} />
       {about && <Glance about={about} />}
       <Mix iso3={iso3} />
@@ -119,6 +119,7 @@ function BlockSection({ block: { key, about: meaning }, iso3, countries }: Block
           <LongText text={about.background} most={700} />
         </div>
       )}
+      {key === "power" && about?.system && <Power about={about} />}
       {about && rows.length === 0 && <p className="muted">No facts are stored for this block.</p>}
       {rows.length > 0 && (
         <dl className="fact-list">
@@ -199,7 +200,7 @@ function LongText({ text, most = 260 }: { text: string; most?: number }) {
         <p key={i}>{line}</p>
       ))}
       {start && (
-        <button className="learn-link" aria-expanded={all} onClick={() => setAll(!all)}>
+        <button className="text-link" aria-expanded={all} onClick={() => setAll(!all)}>
           {all ? "Show less" : "Show all"}
         </button>
       )}

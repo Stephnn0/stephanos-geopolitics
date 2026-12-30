@@ -1,3 +1,5 @@
+import asyncio
+import threading
 import time
 
 import httpx
@@ -45,3 +47,24 @@ def test_runs_without_a_built_frontend(tmp_path):
     app = create_app(db_path=tmp_path / "geo.db", ingest=False, frontend=tmp_path / "missing")
     with TestClient(app) as client:
         assert client.get("/api/health").status_code == 200
+
+
+def test_stopping_waits_for_work_on_the_database(tmp_path, monkeypatch):
+    """Closing the connection under a running thread crashes Python."""
+    started, results = threading.Event(), []
+
+    def work(conn):
+        started.set()
+        time.sleep(0.2)
+        try:
+            results.append(conn.execute("SELECT 1").fetchone()[0])
+        except Exception as exc:
+            results.append(exc)
+
+    async def loop(conn, *_):
+        await asyncio.to_thread(work, conn)
+
+    monkeypatch.setattr("app.main.run_forever", loop)
+    with TestClient(create_app(tmp_path / "geo.db", ingest=True)):
+        assert started.wait(5)
+    assert results == [1]

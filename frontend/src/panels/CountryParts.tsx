@@ -6,7 +6,7 @@ import { Flag, Involved } from "../flags";
 import { ago, amount, signed } from "../format";
 import { useCountry, useFacts, useHeadlines, useNow, useSummaries } from "../queries";
 import { useTracker } from "../state";
-import { AddToAnalysis, EventSource, eventText, MoodLabel, Outlets, Story, Symbol } from "./EventText";
+import { EventSource, eventText, MoodLabel, Outlets, Story, Symbol } from "./EventText";
 import { MoodBar } from "./MoodBar";
 import { WINDOW_LABEL } from "./labels";
 import { SourceLink } from "./SourceLink";
@@ -124,8 +124,7 @@ export function TopEvents({ iso3 }: { iso3: string }) {
             <Story summary={summaries?.[e.id]} />
             <Involved countries={e.involved} />
             <small>
-              <EventSource event={e} />, <Outlets count={e.outlets} />, {e.mentions.toLocaleString()} mentions{" "}
-              <AddToAnalysis event={e} />
+              <EventSource event={e} />, <Outlets count={e.outlets} />, {e.mentions.toLocaleString()} mentions
             </small>
           </li>
         ))}
@@ -170,7 +169,7 @@ function Pairs({ title, iso3, pairs }: PairsProps) {
             <button onClick={() => visit(p.iso3)}>
               <Flag iso2={p.iso2} /> {p.name}
             </button>
-            <button className="learn-link" aria-label={`History with ${p.name}`} onClick={() => openPair(iso3, p.iso3)}>
+            <button className="text-link" aria-label={`History with ${p.name}`} onClick={() => openPair(iso3, p.iso3)}>
               {p.events.toLocaleString()} events
             </button>
             <span className="number">{signed(p.avg_goldstein)}</span>
@@ -205,7 +204,7 @@ export function KeyFacts({ iso3 }: { iso3: string }) {
           </div>
         ))}
       </dl>
-      <button className="learn-link" onClick={() => openCompare([iso3])}>
+      <button className="text-link" onClick={() => openCompare([iso3])}>
         Compare with other countries
       </button>
     </Section>

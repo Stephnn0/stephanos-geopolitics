@@ -3,7 +3,7 @@ import { act, cleanup, render, renderHook, screen, within } from "@testing-libra
 import type { CountryDetail, Fact, Headlines, TrackerEvent } from "../api";
 import { resetTracker, useTracker } from "../state";
 import { HeadlineList, KeyFacts, Mix, Relations, Score, TopEvents } from "./CountryParts";
-import { CountrySignposts, WatchButton } from "./Signposts";
+import { CountrySignposts } from "./Signposts";
 
 const event = (change: Partial<TrackerEvent> = {}): TrackerEvent => ({
   id: 1, added_at: "2026-12-25T12:00:00Z", iso3: "FRA", category: "protest", actor1: "FRANCE", actor2: "",
@@ -32,7 +32,7 @@ afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
 const client = () => new QueryClient({ defaultOptions: { queries: { retry: false } } });
 const panel = (iso3: string, c: QueryClient) => (
-  <QueryClientProvider client={c}>{[Score, Mix, HeadlineList, TopEvents, Relations, KeyFacts, WatchButton, CountrySignposts].map((Part) => <Part key={Part.name} iso3={iso3} />)}</QueryClientProvider>
+  <QueryClientProvider client={c}>{[Score, Mix, HeadlineList, TopEvents, Relations, KeyFacts, CountrySignposts].map((Part) => <Part key={Part.name} iso3={iso3} />)}</QueryClientProvider>
 );
 const section = async (name: string) => within(await screen.findByRole("region", { name }));
 
@@ -160,10 +160,9 @@ test("a top event carried by one outlet says so", async () => {
   expect((await section("Top events")).getByText("1 outlet so far")).toBeTruthy();
 });
 
-test("a country can be watched and given signposts", async () => {
-  Object.assign(replies, { watch: ["FRA"], signposts: [] });
+test("a country can be given signposts", async () => {
+  Object.assign(replies, { signposts: [] });
   render(panel("FRA", client()));
-  expect((await screen.findByRole("button", { name: "Watch" })).getAttribute("aria-pressed")).toBe("true");
   expect((await section("Signposts")).getByRole("button", { name: "Add signpost" })).toBeTruthy();
 });
 

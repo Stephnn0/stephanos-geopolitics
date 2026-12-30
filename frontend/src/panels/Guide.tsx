@@ -1,7 +1,6 @@
 import type { CountryScore } from "../api";
 import { CATEGORIES, type Mood, moodOf } from "../categories";
 import { LEVELS, levelOf } from "../colors";
-import { LearnLink } from "../learn/LearnLink";
 import { MoodBar } from "./MoodBar";
 import { Symbol } from "./EventText";
 
@@ -84,7 +83,7 @@ export function Guide({ countries }: { countries: CountryScore[] }) {
         <h3>What it is not</h3>
         <p>
           Tension measures news, not danger. Do not use it to decide if a place is safe: a war that websites ignore hardly
-          shows. <LearnLink id="tension-score">Read the full lesson</LearnLink>
+          shows.
         </p>
       </section>
     </div>

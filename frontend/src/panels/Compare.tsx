@@ -3,7 +3,6 @@ import type { CountryScore, Metric } from "../api";
 import { Flag } from "../flags";
 import { amount, ordinal } from "../format";
 import { CloseIcon } from "../icons";
-import { LearnLink } from "../learn/LearnLink";
 import { useProfiles } from "../queries";
 import { useTracker } from "../state";
 import { CountrySelect } from "./CountrySelect";
@@ -22,7 +21,7 @@ export function Compare({ countries }: { countries: CountryScore[] }) {
       <h2>Compare countries</h2>
       <p className="muted">
         Yearly figures, often a year or two old. There is no overall score, because different kinds of power do not add
-        up. <LearnLink id="measuring-power">Why not?</LearnLink>
+        up.
       </p>
       <ul className="chosen">
         {compared.map((iso3) => {

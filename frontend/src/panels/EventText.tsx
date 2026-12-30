@@ -2,7 +2,6 @@ import type { EventCore, Summary, TrackerEvent } from "../api";
 import { CATEGORY, moodOf } from "../categories";
 import { titleCase } from "../format";
 import { domainOf } from "../links";
-import { useTracker } from "../state";
 import { Logo } from "./Logo";
 import { SourceLink } from "./SourceLink";
 
@@ -39,14 +38,3 @@ export const MoodLabel = ({ category }: { category: TrackerEvent["category"] }) 
 export const Outlets = ({ count }: { count: number }) => (
   <span className="outlets">{count === 1 ? "1 outlet so far" : `${count} outlets`}</span>
 );
-
-/** Takes the event to the notebook as evidence. */
-export function AddToAnalysis({ event }: { event: EventCore }) {
-  const { draftEvidence } = useTracker();
-  const text = eventText(event);
-  return (
-    <button className="learn-link" aria-label={`Add to analysis: ${text}`} onClick={() => draftEvidence({ text, url: event.url })}>
-      Add to analysis
-    </button>
-  );
-}

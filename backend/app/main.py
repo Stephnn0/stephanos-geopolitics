@@ -14,6 +14,7 @@ from fastapi.staticfiles import StaticFiles
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 from starlette.responses import JSONResponse, Response
 
+from app.around import around
 from app.countries import all_countries, country_info
 from app.daily import unusual
 from app.db import (
@@ -103,6 +104,8 @@ def create_app(
                 with contextlib.suppress(asyncio.CancelledError):
                     await task
             await client.aclose()
+            # Cancelling the loop does not stop a thread it started, and that thread may be using conn.
+            await asyncio.get_running_loop().shutdown_default_executor()
             conn.close()
 
     app = FastAPI(title="Geo Tracker", lifespan=lifespan)
@@ -171,6 +174,10 @@ def create_app(
     @app.get("/api/top")
     def top(conn: Db) -> list[dict]:
         return with_outlets(conn, top_news(conn))
+
+    @app.get("/api/around")
+    def around_the_world(conn: Db) -> list[dict]:
+        return around(conn)
 
     @app.get("/api/summaries")
     async def event_summaries(conn: Db, ids: Annotated[str, Query(pattern=r"^\d{1,18}(,\d{1,18})*$")]) -> dict[int, dict]:

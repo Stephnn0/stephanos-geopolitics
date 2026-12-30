@@ -33,14 +33,3 @@ export function short(text: string, most: number): string | null {
   const space = start.lastIndexOf(" ", most - 1);
   return `${start.slice(0, space > 0 ? space : most)}…`;
 }
-
-const still = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-
-/** Bring a building block into view, and move the keyboard there too. */
-export function goToBlock(key: string) {
-  const block = document.getElementById(`block-${key}`);
-  block?.scrollIntoView?.({ behavior: still() ? "auto" : "smooth", block: "start" });
-  const heading = block?.querySelector("h2");
-  heading?.setAttribute("tabindex", "-1");
-  heading?.focus({ preventScroll: true });
-}

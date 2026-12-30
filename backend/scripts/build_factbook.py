@@ -18,6 +18,7 @@ import httpx
 
 from app.countries import fips_to_iso3
 from app.factbook import BLOCKS, PATH
+from scripts.government import build_government
 
 COPY = "https://github.com/factbook/factbook.json/archive/refs/heads/master.tar.gz"
 LEADERS = "https://www.cia.gov/resources/world-leaders/page-data"
@@ -144,7 +145,7 @@ def field(raw: dict, path: str) -> str:
     return clean(node.get("text", "")) if isinstance(node, dict) else ""
 
 
-def build_country(raw: dict) -> dict:
+def build_country(raw: dict, iso3: str = "") -> dict:
     name = "Government/Country name"
     return {
         "long_name": next(
@@ -159,6 +160,7 @@ def build_country(raw: dict) -> dict:
             block: [[label, text] for label, path in FIELDS[block] if (text := field(raw, path)) not in ("", "none", "NA", "unknown", "n/a")]
             for block in BLOCKS
         },
+        "system": build_government(iso3, lambda path: field(raw, f"Government/{path}")),
     }
 
 
@@ -190,7 +192,7 @@ def main() -> None:
             code = re.search(r"/([a-z]{2})\.json$", member.name)
             iso3 = fips_to_iso3(code[1]) if code else None
             if iso3 and (iso3 != "PSE" or code[1] == "we"):  # Gaza has its own page; the West Bank's is fuller
-                found[iso3] = build_country(json.load(tar.extractfile(member))) | {"leaders_page": pages.get(iso3)}
+                found[iso3] = build_country(json.load(tar.extractfile(member)), iso3) | {"leaders_page": pages.get(iso3)}
     PATH.write_text(json.dumps(dict(sorted(found.items())), ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(f"{len(found)} countries, {sum(1 for c in found.values() if c['leaders_page'])} with leaders, {PATH.stat().st_size // 1024} KB")
 

@@ -1,0 +1,103 @@
+/* How a country is governed. Three columns with lines when there is room; one column with the lines in words when not. */
+.power { container-type: inline-size; margin-block: var(--s4) var(--s8); }
+.nation .power > h3 { font-size: var(--h2); font-weight: 750; letter-spacing: -0.015em; }
+.power-idea { max-width: 62ch; color: var(--muted); }
+.power-board { --lines: 0; position: relative; display: grid; gap: var(--s3); margin-top: var(--s6); }
+.power-middle { display: grid; align-content: start; gap: var(--s3); min-width: 0; }
+
+.power-part { position: relative; min-width: 0; padding: var(--s3) var(--s4); background: var(--raised); border: 1px solid var(--line); border-radius: 14px; transition: opacity 160ms ease-out, border-color 160ms ease-out; }
+.power-part header { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--s3); }
+.nation .power-part h4 { margin: 0; color: inherit; font-size: var(--body); font-weight: 700; line-height: 1.25; }
+.power-part h4 button { font-weight: inherit; }
+.power-part h4 button::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.power-part h4 button:focus-visible { outline: none; }
+.power-part:has(h4 button:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.power-part header strong { display: block; font-size: var(--h3); font-weight: 800; line-height: 1.25; overflow-wrap: anywhere; }
+.power-part p { margin-top: var(--s2); color: var(--muted); font-size: 0.875rem; line-height: 1.4; }
+.power-icon { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 50%; background: var(--line); }
+.power-say { display: block; }
+
+.power-part[data-say="leads"] { background: #1c4577; border-color: var(--accent); }
+.power-part[data-say="leads"] .power-icon { background: var(--accent); color: var(--page); }
+.power-part[data-say="leads"] :is(p, small) { color: #c9dcf2; }
+.power-part:is([data-say="ceremonial"], [data-say="limited"]) { background: none; border: 2px dashed #58718c; }
+.power-part:is([data-say="ceremonial"], [data-say="limited"]) .power-icon { background: none; box-shadow: inset 0 0 0 2px #58718c; color: var(--muted); }
+.power-part[data-picked="true"] { border-color: var(--ink); }
+.power-part[data-faded="true"] { opacity: 0.4; }
+
+.power-part[data-part="voters"] { background: #17483d; border-color: var(--green-deep); }
+.power-part[data-part="voters"] .power-icon { background: var(--green); color: var(--page); }
+.power-part[data-part="voters"] p { color: #c2e6d8; }
+.power-part[data-part="courts"] .power-icon { background: var(--purple); color: var(--page); }
+
+.power-how { display: grid; gap: var(--s1); margin-top: var(--s3); padding-top: var(--s2); border-top: 1px solid #ffffff1f; font-size: 0.875rem; }
+
+/* Seats */
+.power-house, .power-court { margin: var(--s4) 0 0; }
+.power :is(.power-house, .power-court) figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--s2); line-height: 1.3; }
+.power figcaption b { font-weight: 700; }
+.power figcaption span { color: var(--muted); font-size: 0.875rem; font-variant-numeric: tabular-nums; }
+.power-house svg { display: block; width: 100%; max-width: 21rem; margin: var(--s2) auto; }
+.power-house ul { display: flex; flex-wrap: wrap; gap: 2px var(--s3); font-size: var(--small); line-height: 1.4; }
+.power-house li i { display: inline-block; width: 0.625rem; height: 0.625rem; border-radius: 50%; background: var(--party); }
+.power-house li b { font-variant-numeric: tabular-nums; }
+.power-house small { display: block; margin-top: var(--s1); line-height: 1.4; }
+.power-house .power-due { color: #f7b866; }
+.power-judges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: var(--s2); }
+.power-judges svg { width: 1.625rem; fill: var(--purple); }
+
+.power-chosen { margin-top: var(--s4); font-size: 0.875rem; }
+.power-chosen p { margin-top: var(--s1); font-size: var(--small); }
+
+/* Ministries */
+.power-ministers { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); gap: var(--s2); margin-top: var(--s3); }
+.power-ministers li { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--s2); padding: var(--s2); background: var(--panel); border-radius: 9px; font-size: var(--small); line-height: 1.3; }
+.power-ministers .icon { grid-row: span 2; align-self: center; color: var(--accent); }
+.power-ministers span { color: var(--muted); }
+.power-ministers b { font-weight: 700; overflow-wrap: anywhere; }
+.power-chips { margin-top: var(--s3); }
+.power-chips ul { display: flex; flex-wrap: wrap; gap: var(--s1); margin-top: var(--s1); }
+.power-chips li { padding: 1px var(--s2); background: var(--panel); border-radius: 6px; font-size: 0.75rem; }
+
+.power-key { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s4); margin-top: var(--s4); color: var(--muted); font-size: var(--small); }
+.power-key i { display: inline-block; width: 1.25rem; height: 0.8rem; margin-right: 2px; border-radius: 4px; background: var(--raised); border: 1px solid var(--line); vertical-align: -0.1em; }
+.power-key i[data-say="leads"] { background: #1c4577; border-color: var(--accent); }
+.power-key i[data-say="ceremonial"] { background: none; border: 2px dashed #58718c; }
+.power > h4, .power-ties { display: none; }
+.power > .note { max-width: 75ch; margin-top: var(--s3); }
+
+@container (min-width: 820px) {
+  .power-board { --lines: 1; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, 1fr); gap: 3.5rem 8.25rem; }
+  .power-part[data-part="above"] { grid-area: 1 / 2; }
+  .power-board:not(:has([data-part="above"])) { margin-top: calc(var(--s6) - 3.5rem); }
+  .power-part[data-part="parliament"] { grid-area: 2 / 1; align-self: start; }
+  .power-middle { grid-area: 2 / 2; gap: 2.5rem; padding-bottom: 5rem; }
+  .power-part[data-part="courts"] { grid-area: 2 / 3; align-self: start; }
+  .power-part[data-part="voters"] { grid-area: 3 / 1 / auto / -1; }
+  .power-part[data-part="deputy"] { justify-self: end; width: 70%; margin-top: -0.75rem; }
+  .power-part[data-part="deputy"] .power-icon { display: none; }
+  .power-part[data-part="deputy"] header { grid-template-columns: minmax(0, 1fr); }
+  .power-part[data-part="voters"] header { justify-content: center; grid-template-columns: auto auto; }
+  .power-part[data-part="voters"] p { margin-top: 0; text-align: center; }
+  .power-how { display: none; }
+  .power > h4 { display: block; margin-top: var(--s6); }
+  .power-ties { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s1) var(--s8); }
+  .power-ties li { padding: 2px var(--s2); margin-left: calc(-1 * var(--s2)); border-radius: 6px; transition: background-color 160ms ease-out; }
+  .power-ties li[data-on="true"] { background: var(--raised); }
+}
+
+/* Lines */
+.power-lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.power-lines path { fill: none; stroke: #7f97b0; stroke-width: 2; transition: opacity 160ms ease-out; }
+.power-lines [data-kind="votes"] { stroke: var(--green); }
+.power-lines [data-kind="checks"] { stroke: #f0a03f; }
+.power-lines marker path { fill: context-stroke; stroke: none; }
+.power-label { position: absolute; z-index: 1; translate: -50% -50%; width: max-content; max-width: 5.25rem; padding: 1px 6px; background: var(--panel); border-radius: 6px; color: #c3d0de; font-size: 0.75rem; font-weight: 650; line-height: 1.2; text-align: center; pointer-events: none; transition: opacity 160ms ease-out; }
+.power-label[data-wide="true"] { max-width: none; }
+.power-label[data-kind="votes"] { color: var(--green); }
+.power-label[data-kind="checks"] { color: #f7b866; }
+.power-board[data-active="true"] :is(.power-lines > path, .power-label):not([data-on="true"]) { opacity: 0.15; }
+.power-lines > path[data-on="true"] { stroke-width: 3; stroke-dasharray: 8 5; animation: power-flow 700ms linear infinite; }
+@keyframes power-flow { to { stroke-dashoffset: -13; } }
+@media (hover: hover) { .power-part:hover { border-color: var(--muted); } }
+@media (prefers-reduced-motion: reduce) { .power-lines > path[data-on="true"] { animation: none; } }

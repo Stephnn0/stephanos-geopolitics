@@ -15,7 +15,7 @@ export function CountryList({ countries }: { countries: CountryScore[] | undefin
     <>
       {!countries && <Loading label="Loading countries" rows={10} />}
       {countries && !countries.some((c) => c.events > 0) && <p className="muted">No news stored for this period yet.</p>}
-      <button className="learn-link" onClick={() => setPanel("guide")}>
+      <button className="text-link" onClick={() => setPanel("guide")}>
         What do the numbers mean?
       </button>
       <div className="continents">

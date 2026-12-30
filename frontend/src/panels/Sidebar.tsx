@@ -2,12 +2,11 @@ import type { TrackerEvent } from "../api";
 import { moodOf } from "../categories";
 import { Involved } from "../flags";
 import { localTime } from "../format";
-import { LearnLink } from "../learn/LearnLink";
 import { useSummaries } from "../queries";
 import { useTracker } from "../state";
 import { CategoryFilter } from "./CategoryFilter";
 import { Loading } from "./Loading";
-import { AddToAnalysis, EventSource, eventText, MoodLabel, Outlets, Story, Symbol } from "./EventText";
+import { EventSource, eventText, MoodLabel, Outlets, Story, Symbol } from "./EventText";
 
 export function Sidebar({ feed }: { feed: TrackerEvent[] | undefined }) {
   const { categories, goTo } = useTracker();
@@ -17,8 +16,7 @@ export function Sidebar({ feed }: { feed: TrackerEvent[] | undefined }) {
       <header>
         <CategoryFilter />
         <div className="links">
-          <LearnLink id="reading-events">How far to trust these</LearnLink>
-          <button className="learn-link" onClick={() => goTo({ section: "world", worldView: "sources" })}>
+          <button className="text-link" onClick={() => goTo({ section: "world", worldView: "sources" })}>
             Who reports them
           </button>
         </div>
@@ -37,8 +35,7 @@ export function Sidebar({ feed }: { feed: TrackerEvent[] | undefined }) {
               <Story summary={summaries?.[e.id]} />
               <Involved countries={e.involved} />
               <small>
-                <time dateTime={e.added_at}>{localTime(e.added_at)}</time>, <EventSource event={e} />, <Outlets count={e.outlets} />{" "}
-                <AddToAnalysis event={e} />
+                <time dateTime={e.added_at}>{localTime(e.added_at)}</time>, <EventSource event={e} />, <Outlets count={e.outlets} />
               </small>
             </li>
           ))}

@@ -1,7 +1,6 @@
 import { type QueryKey, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import * as api from "./api";
-import { editAnalysis, useDrafts } from "./drafts";
 import { useTracker } from "./state";
 
 export function useStatus() {
@@ -39,6 +38,11 @@ export function useRefresh() {
 
 export function useTop() {
   return useQuery({ queryKey: ["live", "top"], queryFn: ({ signal }) => api.fetchTop(signal) });
+}
+
+/** One story per country, in the order the globe visits them. */
+export function useAround() {
+  return useQuery({ queryKey: ["live", "around"], queryFn: ({ signal }) => api.fetchAround(signal) });
 }
 
 const MOST = 40; // the server answers no more at once
@@ -118,6 +122,11 @@ const OUTSIDE = { staleTime: 60 * 60_000 };
 
 export function useAbout(iso3: string) {
   return useQuery({ ...OUTSIDE, queryKey: ["about", iso3], queryFn: ({ signal }) => api.fetchAbout(iso3, signal) });
+}
+
+/** The same for every visit, so asked for once; `on` waits until a filter is wanted. */
+export function useTraits(on: boolean) {
+  return useQuery({ queryKey: ["traits"], queryFn: ({ signal }) => api.fetchTraits(signal), enabled: on, staleTime: Infinity });
 }
 
 export function useLeaders(iso3: string) {
@@ -209,16 +218,7 @@ function useSave<Input, List>(queryKey: QueryKey, save: (input: Input) => Promis
   });
 }
 
-const WATCHED = ["watched"];
 const SIGNPOSTS = ["live", "signposts"];
-
-export function useWatched() {
-  return useQuery({ queryKey: WATCHED, queryFn: ({ signal }) => api.fetchWatched(signal) });
-}
-
-export function useSetWatched() {
-  return useSave(WATCHED, ({ iso3, on }: { iso3: string; on: boolean }) => api.setWatched(iso3, on));
-}
 
 export function useSignposts() {
   return useQuery({ queryKey: SIGNPOSTS, queryFn: ({ signal }) => api.fetchSignposts(signal) });
@@ -227,44 +227,3 @@ export function useSignposts() {
 export const useAddSignpost = () => useSave(SIGNPOSTS, api.addSignpost);
 export const useRemoveSignpost = () => useSave(SIGNPOSTS, api.removeSignpost);
 export const useSeeSignposts = () => useSave(SIGNPOSTS, api.seeSignposts);
-
-const JOURNAL = ["journal"];
-
-export function useJournal() {
-  return useQuery({ queryKey: JOURNAL, queryFn: ({ signal }) => api.fetchJournal(signal) });
-}
-
-export const useAddForecast = () => useSave(JOURNAL, api.addForecast);
-export const useUpdateForecast = () => useSave(JOURNAL, api.updateForecast);
-export const useResolveForecast = () => useSave(JOURNAL, api.resolveForecast);
-export const useDeleteForecast = () => useSave(JOURNAL, api.deleteForecast);
-
-const ANALYSES = ["analyses"];
-
-export function useAnalyses() {
-  return useQuery({ queryKey: ANALYSES, queryFn: ({ signal }) => api.fetchAnalyses(signal) });
-}
-
-export const useDeleteAnalysis = () => useSave(ANALYSES, api.deleteAnalysis);
-
-/** Puts one saved analysis into the list on screen, first because it was edited last. */
-function usePutAnalysis() {
-  const client = useQueryClient();
-  return (saved: api.Analysis) =>
-    client.setQueryData<api.Analysis[]>(ANALYSES, (all = []) => [saved, ...all.filter((a) => a.id !== saved.id)]);
-}
-
-export function useAddAnalysis() {
-  const put = usePutAnalysis();
-  return useMutation({ mutationFn: api.addAnalysis, onSuccess: put });
-}
-
-export function useAnalysisEditor(saved: api.Analysis) {
-  const put = usePutAnalysis();
-  const { current, problem } = useDrafts();
-  return {
-    analysis: current(saved),
-    problem: problem(saved.id),
-    edit: (change: Partial<api.Analysis>) => editAnalysis(saved, change, put),
-  };
-}
