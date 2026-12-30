@@ -11,6 +11,7 @@ import { useOverlay } from "../useOverlay";
 import { EventSource, eventText, Outlets, Symbol } from "./EventText";
 import { Forecast } from "./Forecast";
 import { WINDOW_LABEL } from "./labels";
+import { Sanctions } from "./Sanctions";
 import { SourceLink } from "./SourceLink";
 
 export function CountryPanel({ iso3, name }: { iso3: string; name: string }) {
@@ -44,6 +45,7 @@ export function CountryPanel({ iso3, name }: { iso3: string; name: string }) {
       <HeadlineList iso3={iso3} />
       <TopEvents iso3={iso3} />
       <Relations iso3={iso3} />
+      <Sanctions iso3={iso3} />
       <KeyFacts iso3={iso3} />
     </aside>
   );

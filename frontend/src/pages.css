@@ -75,3 +75,4 @@
 .table thead th { color: var(--muted); font-size: var(--small); }
 .table button { min-height: var(--row); }
 .table button:hover { text-decoration: underline; text-underline-offset: 3px; }
+.programs li { display: flex; justify-content: space-between; gap: var(--s3); padding: 3px 0; overflow-wrap: anywhere; }

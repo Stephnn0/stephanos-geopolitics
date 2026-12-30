@@ -96,6 +96,8 @@ export type ForecastMonth = { month: string; deaths: number; chance: number };
 export type CountryForecast = Age & { months: ForecastMonth[] };
 export type AllForecasts = Age & { countries: (CountryRef & ForecastMonth)[] };
 
+export type SanctionsList = Age & { names: number; programs: [string, number][] };
+
 async function get<T>(path: string, params: Record<string, string>, signal?: AbortSignal): Promise<T> {
   const query = new URLSearchParams(params).toString();
   const resp = await fetch(`/api/${path}${query && `?${query}`}`, { signal });
@@ -129,3 +131,6 @@ export const fetchForecast = (iso3: string, signal?: AbortSignal) =>
   get<CountryForecast>(`country/${iso3}/forecast`, {}, signal);
 
 export const fetchForecasts = (signal?: AbortSignal) => get<AllForecasts>("forecasts", {}, signal);
+
+export const fetchSanctions = (iso3: string, signal?: AbortSignal) =>
+  get<SanctionsList>(`country/${iso3}/sanctions`, {}, signal);

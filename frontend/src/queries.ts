@@ -92,3 +92,7 @@ const OUTSIDE = { staleTime: 60 * 60_000 };
 export function useForecast(iso3: string) {
   return useQuery({ ...OUTSIDE, queryKey: ["forecast", iso3], queryFn: ({ signal }) => api.fetchForecast(iso3, signal) });
 }
+
+export function useSanctions(iso3: string) {
+  return useQuery({ ...OUTSIDE, queryKey: ["sanctions", iso3], queryFn: ({ signal }) => api.fetchSanctions(iso3, signal) });
+}

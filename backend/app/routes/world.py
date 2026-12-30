@@ -9,6 +9,7 @@ from app.daily import pair_history
 from app.db import events_between
 from app.evidence import with_outlets
 from app.routes.deps import Db, KnownCountry, age, known_country, load
+from app.sources.ofac import SANCTIONS
 from app.sources.views import FORECASTS
 from app.un_votes import gap
 
@@ -51,3 +52,9 @@ async def forecasts(request: Request) -> dict:
     ]
     nearest.sort(key=lambda c: (-c["chance"], -c["deaths"], c["name"]))
     return {**age(loaded), "countries": nearest}
+
+
+@router.get("/country/{iso3}/sanctions")
+async def country_sanctions(iso3: KnownCountry, request: Request) -> dict:
+    loaded = await load(request, SANCTIONS)
+    return {**age(loaded), **loaded.value.get(iso3, {"names": 0, "programs": []})}
