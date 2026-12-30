@@ -4,7 +4,7 @@ import { localTime } from "../format";
 import { useTracker } from "../state";
 import { CategoryFilter } from "./CategoryFilter";
 import { Loading } from "./Loading";
-import { EventSource, eventText, Symbol } from "./EventText";
+import { EventSource, eventText, Outlets, Symbol } from "./EventText";
 
 export function Sidebar({ feed }: { feed: TrackerEvent[] | undefined }) {
   const { categories } = useTracker();
@@ -26,7 +26,7 @@ export function Sidebar({ feed }: { feed: TrackerEvent[] | undefined }) {
               <span>{eventText(e)}</span>
               <Involved countries={e.involved} />
               <small>
-                <time dateTime={e.added_at}>{localTime(e.added_at)}</time>, <EventSource event={e} />
+                <time dateTime={e.added_at}>{localTime(e.added_at)}</time>, <EventSource event={e} />, <Outlets count={e.outlets} />
               </small>
             </li>
           ))}

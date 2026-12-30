@@ -7,7 +7,7 @@ import { CountryPanel } from "./CountryPanel";
 const event = (change: Partial<TrackerEvent> = {}): TrackerEvent => ({
   id: 1, added_at: "2026-12-25T12:00:00Z", iso3: "FRA", category: "protest", actor1: "FRANCE", actor2: "",
   place: "Paris, France", lat: 48.8, lon: 2.3, mentions: 10, url: "https://www.example.com/a",
-  involved: [{ iso3: "FRA", iso2: "FR", name: "France" }], ...change,
+  involved: [{ iso3: "FRA", iso2: "FR", name: "France" }], outlets: 1, ...change,
 });
 const detail = (change: Partial<CountryDetail> = {}): CountryDetail => ({
   iso3: "FRA", iso2: "FR", name: "France", continent: "Europe", score: 58.2, change: 9.1, events: 40, conflicts: 15,
@@ -155,4 +155,9 @@ test("covering the page makes it a modal dialog", () => {
   vi.stubGlobal("matchMedia", () => ({ matches: true, addEventListener() {}, removeEventListener() {} }));
   render(panel("FRA", client()));
   expect(screen.getByRole("dialog", { name: "France" }).getAttribute("aria-modal")).toBe("true");
+});
+
+test("a top event carried by one outlet says so", async () => {
+  render(panel("FRA", client()));
+  expect((await section("Top events")).getByText("1 outlet, not confirmed by others yet")).toBeTruthy();
 });

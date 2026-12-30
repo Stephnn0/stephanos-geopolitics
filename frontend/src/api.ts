@@ -40,6 +40,8 @@ export type TrackerEvent = {
   url: string;
   /** Who acted, then where it happened, without repeats. */
   involved: CountryRef[];
+  /** Different websites carrying the same story. */
+  outlets: number;
 };
 
 export type Pair = CountryRef & { events: number; avg_goldstein: number };

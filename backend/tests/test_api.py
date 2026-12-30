@@ -281,3 +281,16 @@ def test_events_name_the_countries_involved(client, seed):
     ]
     assert [c["iso3"] for c in second["involved"]] == ["CHN", "FRA"]  # who acted, then where
     assert country(client, "FRA")["top_events"][0]["involved"] == second["involved"]
+
+
+def test_feed_counts_the_outlets_behind_each_story(client, seed):
+    seed.add(1, ago=1, url="https://www.a.com/1")
+    seed.add(1, ago=2, url="https://b.com/1")
+    seed.add(1, ago=3, url="https://b.com/2", iso3="FRA")  # another place: another story
+    assert [e["outlets"] for e in client.get("/api/feed").json()] == [2, 2, 1]
+
+
+def test_top_events_count_their_outlets(client, seed):
+    seed.add(1, mentions=50, url="https://a.com/1")
+    seed.add(1, mentions=20, url="https://b.com/1")
+    assert [e["outlets"] for e in country(client)["top_events"]] == [2, 2]

@@ -29,6 +29,7 @@ from app.db import (
     top_events,
 )
 from app.datasets import DatasetClient
+from app.evidence import with_outlets
 from app.facts import FactsClient, FactsUnavailable
 from app.gdelt import CATEGORY_LABELS
 from app.headlines import HeadlineClient
@@ -167,7 +168,7 @@ def create_app(
     def feed(
         conn: Db, categories: Categories, limit: Annotated[int, Query(ge=1, le=200)] = 30
     ) -> list[dict]:
-        return latest_events(conn, categories, limit)
+        return with_outlets(conn, latest_events(conn, categories, limit))
 
     @app.get("/api/country/{iso3}")
     def country(iso3: KnownCountry, window: Window, conn: Db, categories: Categories) -> dict:
@@ -183,7 +184,7 @@ def create_app(
             **country_info(iso3),
             **country_scores(conn, window, iso3).get(iso3, NO_EVENTS),
             "mix": category_mix(conn, window, iso3),
-            "top_events": top_events(conn, window, iso3, categories),
+            "top_events": with_outlets(conn, top_events(conn, window, iso3, categories)),
             "hostile": [p for p in pairs if p["avg_goldstein"] < 0][:5],
             "friendly": [p for p in reversed(pairs) if p["avg_goldstein"] > 0][:5],
         }

@@ -19,3 +19,8 @@ export function Symbol({ category }: { category: TrackerEvent["category"] }) {
     </svg>
   );
 }
+
+/** How many websites carry the story. Repeats of one agency report count too, so this is not proof. */
+export const Outlets = ({ count }: { count: number }) => (
+  <span className="outlets">{count === 1 ? "1 outlet, not confirmed by others yet" : `${count} outlets`}</span>
+);

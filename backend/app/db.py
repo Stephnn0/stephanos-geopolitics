@@ -39,6 +39,9 @@ CREATE INDEX IF NOT EXISTS events_added_iso3 ON events (added_at, iso3);
 CREATE INDEX IF NOT EXISTS events_iso3_added ON events (iso3, added_at);
 CREATE INDEX IF NOT EXISTS events_actor1 ON events (actor1_iso3, added_at);
 CREATE INDEX IF NOT EXISTS events_actor2 ON events (actor2_iso3, added_at);
+CREATE INDEX IF NOT EXISTS events_story ON events (
+    iso3, event_date, substr(event_code, 1, 2), actor1_iso3, actor2_iso3
+);
 
 -- Score inputs per country per file, derived from events. Summing events directly took over
 -- a second at 700,000 rows; per file rather than per hour keeps window edges exact.
@@ -56,6 +59,58 @@ CREATE TABLE IF NOT EXISTS totals (
 CREATE TABLE IF NOT EXISTS files (
     stamp     TEXT PRIMARY KEY,    -- GDELT file stamp, YYYYMMDDHHMMSS (UTC)
     loaded_at TEXT NOT NULL
+);
+
+-- One row per UTC day, kept long after the raw events are pruned.
+CREATE TABLE IF NOT EXISTS daily_coverage (
+    day   TEXT PRIMARY KEY,        -- YYYY-MM-DD, from added_at
+    files INTEGER NOT NULL         -- how many of the day's 96 files were loaded
+);
+CREATE TABLE IF NOT EXISTS daily_country (
+    day TEXT NOT NULL, iso3 TEXT NOT NULL, n INTEGER NOT NULL, conflicts INTEGER NOT NULL,
+    PRIMARY KEY (day, iso3)
+) WITHOUT ROWID;
+CREATE TABLE IF NOT EXISTS daily_pair (
+    day TEXT NOT NULL, a TEXT NOT NULL, b TEXT NOT NULL,   -- a < b
+    n INTEGER NOT NULL, conflicts INTEGER NOT NULL, cooperation INTEGER NOT NULL,
+    goldstein_sum REAL NOT NULL,
+    PRIMARY KEY (a, b, day)
+) WITHOUT ROWID;
+
+-- Written by the person using the app. Never pruned.
+CREATE TABLE IF NOT EXISTS watch (iso3 TEXT PRIMARY KEY, added_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS signposts (
+    id         INTEGER PRIMARY KEY,
+    iso3       TEXT NOT NULL,
+    metric     TEXT NOT NULL,      -- score, conflicts or unusual
+    threshold  REAL,               -- NULL for unusual
+    created_at TEXT NOT NULL,
+    above      INTEGER NOT NULL DEFAULT 0,  -- the condition held at the last check
+    met_at     TEXT,
+    seen_at    TEXT
+);
+CREATE TABLE IF NOT EXISTS forecasts (
+    id          INTEGER PRIMARY KEY,
+    question    TEXT NOT NULL,
+    iso3        TEXT,
+    due         TEXT NOT NULL,     -- YYYY-MM-DD
+    created_at  TEXT NOT NULL,
+    outcome     INTEGER,           -- 1 happened, 0 did not, NULL open
+    resolved_at TEXT
+);
+CREATE TABLE IF NOT EXISTS forecast_updates (
+    id          INTEGER PRIMARY KEY,
+    forecast_id INTEGER NOT NULL,
+    chance      INTEGER NOT NULL,  -- percent, 1 to 99
+    reason      TEXT NOT NULL,
+    made_at     TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS analyses (
+    id         INTEGER PRIMARY KEY,
+    title      TEXT NOT NULL,
+    body       TEXT NOT NULL,      -- JSON
+    version    INTEGER NOT NULL,   -- goes up with each save, so an older tab cannot overwrite
+    updated_at TEXT NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS cache (
