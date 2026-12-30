@@ -7,10 +7,12 @@ from fastapi import APIRouter, HTTPException, Request
 
 from app.countries import country_info
 from app.daily import pair_history
-from app.db import events_between
+from app.db import conflicts_near, events_between
 from app.evidence import with_outlets
-from app.routes.deps import Db, KnownCountry, age, known_country, load
+from app.routes.deps import Db, KnownCountry, Window, age, known_country, load
+from app.sources.gpr import RISK
 from app.sources.ofac import SANCTIONS
+from app.sources.portwatch import CHOKEPOINTS
 from app.sources.profile import WORLD_BANK, build, displaced_people
 from app.sources.views import FORECASTS
 from app.un_votes import gap
@@ -83,3 +85,35 @@ async def profile(iso3: str, request: Request) -> dict:
         "missing": missing,
         "countries": [build(c, tables | (people.value if people else {})) for c in chosen],
     }
+
+
+@router.get("/risk")
+async def risk(request: Request, iso3: str | None = None) -> dict:
+    """The world's risk index, and one country's if asked. `available` lists those that have one."""
+    if iso3 is not None:
+        known_country(iso3)
+    loaded = await load(request, RISK)
+    countries = loaded.value["countries"]
+    return {
+        **age(loaded),
+        "world": loaded.value["world"],
+        "country": countries.get(iso3),
+        "available": sorted(countries),
+    }
+
+
+NEAR_KM = 300
+
+
+@router.get("/chokepoints")
+async def chokepoints(window: Window, conn: Db, request: Request) -> dict:
+    """Straits and canals, most conflict news within NEAR_KM first."""
+    loaded = await load(request, CHOKEPOINTS)
+
+    def with_news(point: dict) -> dict:
+        count, events = conflicts_near(conn, window, point["lat"], point["lon"], NEAR_KM)
+        return {**point, "nearby_conflicts": count, "events": with_outlets(conn, events)}
+
+    points = await asyncio.to_thread(lambda: [with_news(p) for p in loaded.value])
+    points.sort(key=lambda p: -p["nearby_conflicts"])  # ties stay busiest first
+    return {**age(loaded), "chokepoints": points}

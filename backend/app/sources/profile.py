@@ -41,7 +41,7 @@ DOMAINS = [
         ("MS.MIL.XPND.GD.ZS", "Military spending, share of GDP", "% of GDP"),
     ]),
     ("dependence", "Dependence on others", [
-        ("EG.IMP.CONS.ZS", "Net energy imports, share of use", "% of use"),
+        ("EG.IMP.CONS.ZS", "Net energy imports (minus means it exports more)", "% of use"),
         ("NE.TRD.GNFS.ZS", "Trade, share of GDP", "% of GDP"),
     ]),
     ("stability", "Stability", [

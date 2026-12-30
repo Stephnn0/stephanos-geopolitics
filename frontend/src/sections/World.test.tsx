@@ -15,3 +15,10 @@ test("switches between its views", () => {
   act(() => views.getByRole("button", { name: "Compare" }).click());
   expect(screen.getByRole("region", { name: "Compare countries" })).toBeTruthy();
 });
+
+test("opens on the global picture", () => {
+  render(<QueryClientProvider client={new QueryClient()}><World countries={[]} /></QueryClientProvider>);
+  for (const name of ["Global risk", "Where fighting is most likely", "Straits and canals"]) {
+    expect(screen.getByRole("region", { name })).toBeTruthy();
+  }
+});

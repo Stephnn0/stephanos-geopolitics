@@ -105,3 +105,26 @@ export function useProfiles(iso3: string[]) {
     placeholderData: (previous) => previous,
   });
 }
+
+/** An empty code means the world. */
+export function useRisk(iso3: string) {
+  return useQuery({
+    ...OUTSIDE,
+    queryKey: ["risk", iso3],
+    queryFn: ({ signal }) => api.fetchRisk(iso3, signal),
+    placeholderData: (previous) => previous,
+  });
+}
+
+export function useForecasts() {
+  return useQuery({ ...OUTSIDE, queryKey: ["forecasts"], queryFn: ({ signal }) => api.fetchForecasts(signal) });
+}
+
+export function useChokepoints() {
+  const { window } = useTracker();
+  return useQuery({
+    queryKey: ["live", "chokepoints", window],
+    queryFn: ({ signal }) => api.fetchChokepoints(window, signal),
+    placeholderData: (previous) => previous,
+  });
+}

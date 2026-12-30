@@ -15,7 +15,7 @@ export function ForecastTable({ data, failed }: { data: AllForecasts | undefined
   const rows = data?.countries.slice(0, TOP) ?? [];
   return (
     <section aria-label="Where fighting is most likely">
-      <h3>Where fighting is most likely{rows.length > 0 && `, ${monthLabel(rows[0].month)}`}</h3>
+      <h2>Where fighting is most likely{rows.length > 0 && `, ${monthLabel(rows[0].month)}`}</h2>
       {!data ? (
         failed ? <p className="muted">The forecast is unavailable right now.</p> : <Loading label="Loading forecasts" rows={5} />
       ) : (

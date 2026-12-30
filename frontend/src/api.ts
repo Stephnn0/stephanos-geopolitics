@@ -110,6 +110,27 @@ export type Metric = {
 export type Profile = CountryRef & { domains: { key: string; label: string; metrics: Metric[] }[] };
 export type Profiles = Age & { missing: string[]; countries: Profile[] };
 
+export type RiskMonth = { month: string; risk: number; threats: number; acts: number };
+/** `country` is the share of articles, in percent, that are about risk involving it. */
+export type Risk = Age & {
+  world: RiskMonth[];
+  country: { month: string; value: number }[] | null;
+  available: string[];
+};
+
+export type Chokepoint = {
+  id: string;
+  name: string;
+  lat: number;
+  lon: number;
+  /** A yearly count divided by 365, not today's traffic. */
+  ships_per_day: number | null;
+  tankers_per_day: number | null;
+  nearby_conflicts: number;
+  events: TrackerEvent[];
+};
+export type Chokepoints = Age & { chokepoints: Chokepoint[] };
+
 async function get<T>(path: string, params: Record<string, string>, signal?: AbortSignal): Promise<T> {
   const query = new URLSearchParams(params).toString();
   const resp = await fetch(`/api/${path}${query && `?${query}`}`, { signal });
@@ -149,3 +170,8 @@ export const fetchSanctions = (iso3: string, signal?: AbortSignal) =>
 
 export const fetchProfiles = (iso3: string[], signal?: AbortSignal) =>
   get<Profiles>("profile", { iso3: iso3.join() }, signal);
+
+export const fetchRisk = (iso3: string, signal?: AbortSignal) => get<Risk>("risk", iso3 ? { iso3 } : {}, signal);
+
+export const fetchChokepoints = (window: Window, signal?: AbortSignal) =>
+  get<Chokepoints>("chokepoints", { window }, signal);

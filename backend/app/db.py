@@ -6,11 +6,13 @@ import json
 import sqlite3
 from contextlib import closing
 from datetime import UTC, datetime, timedelta
+from math import cos, radians
 from pathlib import Path
 from typing import Any
 
 from app.countries import country_info
 from app.gdelt import CATEGORY_LABELS, Event
+from app.geo import distance_km
 from app.scoring import MENTION_CAP, tension_score
 
 SCHEMA = """
@@ -39,6 +41,8 @@ CREATE INDEX IF NOT EXISTS events_added_iso3 ON events (added_at, iso3);
 CREATE INDEX IF NOT EXISTS events_iso3_added ON events (iso3, added_at);
 CREATE INDEX IF NOT EXISTS events_actor1 ON events (actor1_iso3, added_at);
 CREATE INDEX IF NOT EXISTS events_actor2 ON events (actor2_iso3, added_at);
+CREATE INDEX IF NOT EXISTS events_conflict_place ON events (lat, added_at, lon)
+    WHERE precise = 1 AND quad_class IN (3, 4);
 CREATE INDEX IF NOT EXISTS events_story ON events (
     iso3, event_date, substr(event_code, 1, 2), actor1_iso3, actor2_iso3
 );
@@ -389,6 +393,28 @@ def events_between(conn: sqlite3.Connection, a: str, b: str, limit: int) -> list
         {"a": a, "b": b, "limit": limit},
     )
     return [_event(r) for r in rows]
+
+
+def conflicts_near(
+    conn: sqlite3.Connection, window: str, lat: float, lon: float, km: float
+) -> tuple[int, list[dict]]:
+    """How many conflict events are within `km`, and the three most mentioned, one per article."""
+    # A box answered from the index narrows the rows cheaply; the real distance decides.
+    tall = km / 111
+    wide = tall / max(cos(radians(min(abs(lat) + tall, 89))), 0.01)
+    rows = conn.execute(
+        f"""SELECT {EVENT_COLUMNS} FROM events
+            WHERE added_at > ? AND precise = 1 AND quad_class IN (3, 4) AND lat BETWEEN ? AND ?
+              AND (abs(lon - ?) <= ? OR abs(lon - ?) >= ?)  -- the second is across the date line
+            ORDER BY mentions DESC, id DESC""",
+        (iso_utc(window_start(conn, window)), lat - tall, lat + tall,
+         lon, wide, lon, 360 - wide),
+    )
+    near = [r for r in rows if distance_km(lat, lon, r["lat"], r["lon"]) <= km]
+    articles: dict[str, sqlite3.Row] = {}
+    for r in near:
+        articles.setdefault(r["url"], r)
+    return len(near), [_event(r) for r in list(articles.values())[:3]]
 
 
 def cache_get(path: Path, key: str) -> tuple[Any, datetime] | None:

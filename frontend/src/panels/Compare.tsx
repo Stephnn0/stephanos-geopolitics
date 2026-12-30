@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import type { CountryScore, Metric } from "../api";
 import { Flag } from "../flags";
 import { amount, ordinal } from "../format";
@@ -59,7 +60,11 @@ export function Compare({ countries }: { countries: CountryScore[] }) {
           )}
           {data.countries[0].domains.map((domain, d) => (
             <div className="scroll wide" key={domain.key}>
-              <table className="table compare" aria-label={domain.label}>
+              <table
+                className="table compare"
+                aria-label={domain.label}
+                style={{ "--countries": data.countries.length } as CSSProperties}
+              >
                 <caption>{domain.label}</caption>
                 <thead>
                   <tr>

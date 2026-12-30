@@ -154,7 +154,7 @@ export const LESSONS: Lesson[] = [
       "Alliances add weight to the promise. In NATO, an armed attack on one member is considered an attack on all, and each must help. The help may or may not include armed force, which is a detail news reports often miss. NATO has used this article once, after the attacks of 11 September 2001.",
       "There is a trap here. Steps meant as defence can look like preparation for attack, and the other side may answer with its own. Both can end up less safe than before.",
     ],
-    tryIt: { label: "Look at a country's most hostile and most cooperative partners", section: "monitor" },
+    tryIt: { label: "See how any two countries get along", section: "world" },
     sources: [
       { label: "RAND: Understanding Deterrence", url: "https://www.rand.org/pubs/perspectives/PE295.html" },
       { label: "NATO: collective defence and Article 5", url: "https://www.nato.int/cps/en/natohq/topics_110496.htm" },
@@ -170,7 +170,7 @@ export const LESSONS: Lesson[] = [
       "It is tempting to add these up into one ranking. A 2026 Carnegie paper warns against trusting that. The kinds of power cannot simply be swapped or summed, and rankings and dashboards can give false confidence. They pull attention to the number instead of the thing it stands for.",
       "So compare countries area by area, and check the year on every figure. Ask what a number leaves out. Military spending, for example, says little about training, experience or the will to fight. This app never shows a total power score, for the same reason.",
     ],
-    tryIt: { label: "Follow one power's territory through time", section: "history" },
+    tryIt: { label: "Compare countries area by area", section: "world" },
     sources: [CARNEGIE],
   },
   {
@@ -199,7 +199,7 @@ export const LESSONS: Lesson[] = [
       "When a passage is threatened, three things matter. Is there another route? Ships can sail around Africa instead of using Suez, which takes longer and costs more. How long can buyers live on stored supplies? And who is hurt most, the buyer or the seller?",
       "A threat alone can raise prices, because insurers and traders react before anything is blocked. A full closure is much harder, and often hurts the country that attempts it.",
     ],
-    tryIt: { label: "Search for a country on a strait, such as Iran or Egypt", section: "monitor" },
+    tryIt: { label: "See the straits and the conflict news near them", section: "world" },
     sources: [CHOKEPOINTS],
   },
   {
@@ -212,7 +212,7 @@ export const LESSONS: Lesson[] = [
       "The useful idea is the separation. A country can have a calm government and a debt problem, or a healthy economy and a disputed election. Those are different risks and they call for different answers.",
       "Three habits help. Compare a country with its own past before comparing it with others. Ask who the risk falls on, because a danger to an investor is not the same as a danger to people who live there. And look for what could change quickly, such as an election, a succession or a price shock.",
     ],
-    tryIt: { label: "Open a country and read its key facts", section: "monitor" },
+    tryIt: { label: "Compare stability and displacement in two countries", section: "world" },
     sources: [
       { label: "ICRG methodology (PDF)", url: "https://gsg.uottawa.ca/data/icrg/icrgmethodology2019.pdf" },
     ],

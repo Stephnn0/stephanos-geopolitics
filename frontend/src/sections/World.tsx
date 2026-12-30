@@ -1,9 +1,14 @@
 import type { CountryScore } from "../api";
+import { Chokepoints } from "../panels/Chokepoints";
 import { Compare } from "../panels/Compare";
+import { ForecastTable } from "../panels/ForecastTable";
 import { Relationship } from "../panels/Relationship";
+import { RiskBarometer } from "../panels/RiskBarometer";
+import { useChokepoints, useForecasts } from "../queries";
 import { useTracker, type WorldView } from "../state";
 
 const VIEWS: { key: WorldView; label: string }[] = [
+  { key: "overview", label: "Overview" },
   { key: "pair", label: "Two countries" },
   { key: "compare", label: "Compare" },
 ];
@@ -20,8 +25,23 @@ export function World({ countries }: { countries: CountryScore[] }) {
           </button>
         ))}
       </div>
+      {worldView === "overview" && <Overview countries={countries} />}
       {worldView === "compare" && <Compare countries={countries} />}
       {worldView === "pair" && <Relationship countries={countries} />}
     </main>
+  );
+}
+
+function Overview({ countries }: { countries: CountryScore[] }) {
+  const forecasts = useForecasts();
+  const chokepoints = useChokepoints();
+  return (
+    <>
+      <div className="columns">
+        <RiskBarometer countries={countries} />
+        <ForecastTable data={forecasts.data} failed={forecasts.isError} />
+      </div>
+      <Chokepoints data={chokepoints.data} failed={chokepoints.isError} />
+    </>
   );
 }
