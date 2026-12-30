@@ -8,7 +8,8 @@ import { useChokepoints, useForecasts } from "../queries";
 import { useTracker, type WorldView } from "../state";
 
 const VIEWS: { key: WorldView; label: string }[] = [
-  { key: "overview", label: "Overview" },
+  { key: "overview", label: "Risk" },
+  { key: "straits", label: "Straits" },
   { key: "pair", label: "Two countries" },
   { key: "compare", label: "Compare" },
 ];
@@ -26,6 +27,7 @@ export function World({ countries }: { countries: CountryScore[] }) {
         ))}
       </div>
       {worldView === "overview" && <Overview countries={countries} />}
+      {worldView === "straits" && <Straits />}
       {worldView === "compare" && <Compare countries={countries} />}
       {worldView === "pair" && <Relationship countries={countries} />}
     </main>
@@ -34,14 +36,15 @@ export function World({ countries }: { countries: CountryScore[] }) {
 
 function Overview({ countries }: { countries: CountryScore[] }) {
   const forecasts = useForecasts();
-  const chokepoints = useChokepoints();
   return (
-    <>
-      <div className="columns">
-        <RiskBarometer countries={countries} />
-        <ForecastTable data={forecasts.data} failed={forecasts.isError} />
-      </div>
-      <Chokepoints data={chokepoints.data} failed={chokepoints.isError} />
-    </>
+    <div className="columns">
+      <RiskBarometer countries={countries} />
+      <ForecastTable data={forecasts.data} failed={forecasts.isError} />
+    </div>
   );
+}
+
+function Straits() {
+  const { data, isError } = useChokepoints();
+  return <Chokepoints data={data} failed={isError} />;
 }

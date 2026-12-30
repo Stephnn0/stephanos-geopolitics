@@ -16,9 +16,12 @@ test("switches between its views", () => {
   expect(screen.getByRole("region", { name: "Compare countries" })).toBeTruthy();
 });
 
-test("opens on the global picture", () => {
+test("opens on risk, with the straits one tap away", () => {
   render(<QueryClientProvider client={new QueryClient()}><World countries={[]} /></QueryClientProvider>);
-  for (const name of ["Global risk", "Where fighting is most likely", "Straits and canals"]) {
+  for (const name of ["Global risk", "Where fighting is most likely"]) {
     expect(screen.getByRole("region", { name })).toBeTruthy();
   }
+  act(() => screen.getByRole("button", { name: "Straits" }).click());
+  expect(screen.getByRole("region", { name: "Straits and canals" })).toBeTruthy();
+  expect(screen.queryByRole("region", { name: "Global risk" })).toBeNull();
 });

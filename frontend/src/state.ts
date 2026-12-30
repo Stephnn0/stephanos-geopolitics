@@ -2,18 +2,23 @@
 import { useSyncExternalStore } from "react";
 import type { Category, Window } from "./api";
 import { CATEGORIES } from "./categories";
+import type { Level } from "./learn/lessons";
 
 export type Section = "monitor" | "world" | "history" | "learn" | "notebook";
 export type NotebookView = "forecasts" | "analyses";
-export type WorldView = "overview" | "pair" | "compare";
+export type WorldView = "overview" | "straits" | "pair" | "compare";
+/** On a phone, Today shows one of these at a time. */
+export type TodayView = "countries" | "latest";
+/** Where a step of the path leads. */
+export type Place = { section: Section; todayView?: TodayView; worldView?: WorldView; notebookView?: NotebookView; selected?: string };
 
 /** Every screen, in the order the top bar shows them. */
 export const SECTIONS: { key: Section; label: string }[] = [
+  { key: "learn", label: "Path" },
   { key: "monitor", label: "Today" },
   { key: "world", label: "World" },
+  { key: "history", label: "Maps" },
   { key: "notebook", label: "Notebook" },
-  { key: "history", label: "History maps" },
-  { key: "learn", label: "Learn" },
 ];
 
 type State = {
@@ -21,7 +26,10 @@ type State = {
   window: Window;
   categories: Category[];
   selected: string | null;
-  /** The lesson being read; null shows the list. */
+  todayView: TodayView;
+  /** Which part of the path to show. */
+  level: Level | "all";
+  /** The lesson being read; null shows the path. */
   lesson: string | null;
   worldView: WorldView;
   /** The two countries of the relationship view. */
@@ -35,10 +43,12 @@ type State = {
 
 const ALL = CATEGORIES.map((c) => c.key);
 const INITIAL: State = {
-  section: "monitor",
+  section: "learn",
   window: "24h",
   categories: ALL,
   selected: null,
+  todayView: "countries",
+  level: "all",
   lesson: null,
   worldView: "overview",
   pair: ["USA", "CHN"],
@@ -68,6 +78,10 @@ const actions = {
     }),
   allCategories: () => update({ categories: ALL }),
   setSection: (section: Section) => update({ section, lesson: null }),
+  setLevel: (level: State["level"]) => update({ level }),
+  setTodayView: (todayView: TodayView) => update({ todayView }),
+  /** Opens one screen of the app, with nothing left over from before. */
+  goTo: (place: Place) => update({ lesson: null, selected: null, ...place }),
   openLesson: (lesson: string) => update({ section: "learn", lesson }),
   setWorldView: (worldView: WorldView) => update({ worldView }),
   openPair: (a: string, b: string) => update({ section: "world", worldView: "pair", pair: [a, b] }),

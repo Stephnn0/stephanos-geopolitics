@@ -1,7 +1,8 @@
-import "@fontsource-variable/archivo/wght.css";
+import "@fontsource-variable/nunito/wght.css";
 import "./styles.css";
 import "./history.css";
 import "./pages.css";
+import "./path.css";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";

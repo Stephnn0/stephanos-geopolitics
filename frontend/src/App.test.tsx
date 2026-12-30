@@ -1,10 +1,12 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { act, cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, render, renderHook, screen } from "@testing-library/react";
 import { App } from "./App";
-import { resetTracker } from "./state";
+import { resetTracker, useTracker } from "./state";
 
 beforeEach(() => {
   act(resetTracker);
+  const { setSection } = renderHook(useTracker).result.current;
+  act(() => setSection("monitor"));
   vi.stubGlobal("fetch", async () => new Response("", { status: 503 }));
 });
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });

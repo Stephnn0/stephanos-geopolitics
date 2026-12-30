@@ -50,8 +50,8 @@ function Detail({ data }: { data: PairDetail }) {
               label={`Events between ${a.name} and ${b.name} by day`}
               labels={days.map((d) => dayLabel(d.day))}
               series={[
-                { name: "Conflict", color: "#eb6263", values: days.map((d) => d.conflicts) },
-                { name: "Cooperation", color: "#338ced", values: days.map((d) => d.cooperation) },
+                { name: "Conflict", color: "#d43d42", values: days.map((d) => d.conflicts) },
+                { name: "Cooperation", color: "#1f78d6", values: days.map((d) => d.cooperation) },
               ]}
             />
             {partial > 0 && (

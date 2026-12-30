@@ -2,31 +2,44 @@ import { useEffect, useRef } from "react";
 import { BackIcon } from "../icons";
 import { SourceLink } from "../panels/SourceLink";
 import { useTracker } from "../state";
-import { type Lesson, LESSONS } from "./lessons";
+import type { Lesson } from "./lessons";
 import { useRead } from "./progress";
 
-/** One lesson, from its text to the next one. */
+/** One lesson. Finishing it goes back to the path, where the next step is marked. */
 export function LessonView({ lesson }: { lesson: Lesson }) {
-  const { openLesson, setSection } = useTracker();
-  const { read, toggle } = useRead();
+  const { setSection, goTo } = useTracker();
+  const { read, mark } = useRead();
   const title = useRef<HTMLHeadingElement>(null);
   useEffect(() => title.current?.focus(), []); // the button that opened it is gone
-  const next = LESSONS[LESSONS.indexOf(lesson) + 1];
+  const { label, ...place } = lesson.tryIt;
   return (
-    <main className="page lesson">
-      <button className="back" onClick={() => setSection("learn")}>
-        <BackIcon /> All lessons
-      </button>
+    <main className="page lesson" data-level={lesson.level}>
       <article>
+        <button className="back" onClick={() => setSection("learn")}>
+          <BackIcon /> Back to the path
+        </button>
         <h2 ref={title} tabIndex={-1}>
           {lesson.title}
         </h2>
         {lesson.body.map((text) => (
           <p key={text}>{text}</p>
         ))}
-        <button className="primary" onClick={() => setSection(lesson.tryIt.section)}>
-          {lesson.tryIt.label}
-        </button>
+        <footer>
+          {!read.includes(lesson.id) && (
+            <button
+              className="primary"
+              onClick={() => {
+                mark(lesson.id);
+                setSection("learn");
+              }}
+            >
+              Finish lesson
+            </button>
+          )}
+          <button className="secondary" onClick={() => goTo(place)}>
+            {label}
+          </button>
+        </footer>
         <h3>Sources</h3>
         <ul>
           {lesson.sources.map((s) => (
@@ -35,16 +48,6 @@ export function LessonView({ lesson }: { lesson: Lesson }) {
             </li>
           ))}
         </ul>
-        <footer>
-          <button className="secondary" onClick={() => toggle(lesson.id)}>
-            {read.includes(lesson.id) ? "Mark as not read" : "Mark as read"}
-          </button>
-          {next && (
-            <button className="secondary" onClick={() => openLesson(next.id)}>
-              Next: {next.title}
-            </button>
-          )}
-        </footer>
       </article>
     </main>
   );

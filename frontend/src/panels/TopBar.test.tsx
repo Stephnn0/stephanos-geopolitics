@@ -1,7 +1,7 @@
-import { act, cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, render, renderHook, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { Status } from "../api";
-import { resetTracker } from "../state";
+import { resetTracker, useTracker } from "../state";
 import { PeriodBar } from "./PeriodBar";
 import { TopBar } from "./TopBar";
 
@@ -15,6 +15,8 @@ beforeEach(() => act(resetTracker));
 afterEach(cleanup);
 
 test("shows how old the data is", () => {
+  const { setSection } = renderHook(useTracker).result.current;
+  act(() => setSection("monitor"));
   render(<TopBar status={status()} countries={[]} />);
   expect(screen.getByText("Updated 6 min ago")).toBeTruthy();
   expect(screen.getByRole("combobox", { name: "Find a country" })).toBeTruthy();
@@ -22,7 +24,7 @@ test("shows how old the data is", () => {
 
 test("signposts that came true show in every section", async () => {
   const { rerender } = render(<TopBar status={status()} countries={[]} met={2} />);
-  await userEvent.click(screen.getAllByRole("button", { name: "Learn" })[0]);
+  await userEvent.click(screen.getByRole("button", { name: "Maps" }));
   await userEvent.click(screen.getByRole("button", { name: "2 signposts met" }));
   expect(screen.getByRole("button", { name: "Today" }).getAttribute("aria-current")).toBe("page");
   rerender(<TopBar status={status()} countries={[]} met={1} />);

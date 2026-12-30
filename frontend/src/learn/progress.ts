@@ -1,27 +1,51 @@
-import { useState } from "react";
+import { useSyncExternalStore } from "react";
 
-const KEY = "lessons-read";
+const KEY = "lessons-read"; // holds tools too; the name is from when there were only lessons
+const listeners = new Set<() => void>();
+let unsaved: string | null = null; // used only when the browser refuses to store anything
 
-function stored(): string[] {
+function raw(): string {
   try {
-    const value = JSON.parse(localStorage.getItem(KEY) ?? "[]");
+    return unsaved ?? localStorage.getItem(KEY) ?? "[]";
+  } catch {
+    return unsaved ?? "[]";
+  }
+}
+
+function parse(text: string): string[] {
+  try {
+    const value = JSON.parse(text);
     return Array.isArray(value) ? value.filter((v) => typeof v === "string") : [];
   } catch {
     return [];
   }
 }
 
-/** Which lessons are marked as read, kept in this browser only. */
-export function useRead(): { read: string[]; toggle: (id: string) => void } {
-  const [read, setRead] = useState(stored);
-  const toggle = (id: string) => {
-    const next = read.includes(id) ? read.filter((r) => r !== id) : [...read, id];
-    setRead(next);
-    try {
-      localStorage.setItem(KEY, JSON.stringify(next));
-    } catch {
-      // Storage can be full or blocked. The mark then lasts until the page closes.
-    }
+function save(ids: string[]) {
+  const text = JSON.stringify(ids);
+  try {
+    localStorage.setItem(KEY, text);
+    unsaved = null;
+  } catch {
+    unsaved = text; // storage is full or blocked: the marks last until the page closes
+  }
+  listeners.forEach((l) => l());
+}
+
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  return () => void listeners.delete(listener);
+}
+
+/** Which steps of the path are done, kept in this browser only. */
+export function useRead() {
+  const read = parse(useSyncExternalStore(subscribe, raw));
+  return {
+    read,
+    mark: (id: string) => save([...new Set([...parse(raw()), id])]),
+    toggle: (id: string) => {
+      const now = parse(raw());
+      save(now.includes(id) ? now.filter((r) => r !== id) : [...now, id]);
+    },
   };
-  return { read, toggle };
 }

@@ -23,6 +23,8 @@ Without internet, the page still opens and shows the last data it stored, with i
 
 ## Using it
 
+- **Path** is the start screen: 18 lessons and 11 tools on one trail, each tool right after the lesson that explains it. Filter it by Beginner, Medium or Advanced. Nothing is locked. What you finish is remembered in this browser only, not in `data/geo.db`.
+- **Today** is the live news: the country list, latest events and your watchlist.
 - **The main list** groups countries by continent. Continents and countries with the most conflict events come first, and the number beside each is that count.
 - **Time window** (24 hours, 3 days, 7 days), below the top bar, drives the list and the country panel.
 - **Latest events** shows the newest reports, with the flags of the countries involved. Click a flag to open that country.
@@ -33,8 +35,7 @@ Without internet, the page still opens and shows the last data it stored, with i
 - **Watch** in a country's panel keeps it at the top of Today. **Signposts** tell you when a country crosses a line you set, once, inside the app. They look at the last 24 hours.
 - **World** has the global risk index, conflict forecasts, straits and canals, the relationship between any two countries, and a comparison of up to four.
 - **Notebook** has two parts. Forecasts take a date and a chance, and get a score once you record the answer. Analyses test rival explanations against the same evidence. Any event has an "Add to analysis" link.
-- **Learn** has 18 lessons, from beginner to advanced.
-- **History maps** shows 20 world maps from 3000 BC to 2019. Move the slider or press play, click a territory to see who held it, and click a leading power to follow its size through time.
+- **Maps** shows 20 world maps from 3000 BC to 2019. Move the slider or press play, click a territory to see who held it, and click a leading power to follow its size through time.
 
 The change shown in the country panel compares a window with the one before it, so it needs twice the window in unbroken history: 2 days for the 24-hour view, 6 for 3 days, 14 for 7 days. A gap of more than 3 hours starts that count again.
 
@@ -102,7 +103,7 @@ The design and build plan are in `PLAN.md`.
 - Country codes and continents: [GeoNames](https://www.geonames.org/), CC BY 4.0
 - History maps before 1900: [historical-basemaps](https://github.com/aourednik/historical-basemaps), GPL-3.0
 - History maps from 1914: [CShapes 2.0](https://icr.ethz.ch/data/cshapes/) (Schvitz et al.), CC BY-NC-SA 4.0 on its website, GPL in the R package used here
-- Typeface: [Archivo](https://github.com/Omnibus-Type/Archivo), SIL Open Font License
+- Typeface: [Nunito](https://github.com/googlefonts/nunito), SIL Open Font License
 
 Check the two map licences before publishing or selling this app: one forbids commercial use.
 
