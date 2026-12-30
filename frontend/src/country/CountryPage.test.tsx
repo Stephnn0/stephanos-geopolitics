@@ -24,11 +24,16 @@ const leaders = {
   ],
 };
 let replies: Record<string, unknown>;
+let asked: string[];
+const go = (name: string) => userEvent.click(screen.getByRole("tab", { name }));
+const chosen = () => screen.getByRole("tab", { selected: true }).textContent;
 
 beforeEach(() => {
   act(resetTracker);
+  asked = [];
   replies = { "/api/country/KEN/about": about, "/api/country/KEN/leaders": leaders };
   vi.stubGlobal("fetch", async (url: string) => {
+    asked.push(url);
     const body = replies[url.split("?")[0]];
     if (body === null) return new Response("", { status: 404 });
     return body ? Response.json(body) : new Response("", { status: 503 });
@@ -53,6 +58,7 @@ test("a page opens with the form of government, founding and capital", async () 
 
 test("the people who run it come with their office, date and source", async () => {
   show("KEN");
+  await go("People");
   const people = within(await screen.findByRole("region", { name: "Who runs it" }));
   expect((await people.findAllByRole("listitem")).map((li) => li.textContent)).toEqual([
     expect.stringMatching(/William Ruto.*Head of state and government.*UDA.*since 13 Sep 2022/),
@@ -61,22 +67,45 @@ test("the people who run it come with their office, date and source", async () =
   expect(people.getByText(/Only 2 could be confirmed/)).toBeTruthy();
 });
 
-test("all eight blocks are on the page and in its trail", async () => {
+test("every tab shows only its own part", async () => {
   show("KEN");
   await screen.findByText("Republic of Kenya");
-  const trail = within(screen.getByRole("navigation", { name: "Building blocks" }));
+  expect(screen.getAllByRole("tab").map((t) => t.textContent)).toEqual(["Overview", "Latest news", "Main events", "People", "Sources", ...BLOCKS.map((b) => b.label)]);
   for (const b of BLOCKS) {
-    expect(screen.getByRole("region", { name: b.label })).toBeTruthy();
-    expect(trail.getByRole("button", { name: b.label })).toBeTruthy();
+    await go(b.label);
+    expect(within(screen.getByRole("tabpanel", { name: b.label })).getByText(b.about)).toBeTruthy();
+    expect(screen.queryByText("Republic of Kenya")).toBeNull();
   }
-  expect(within(screen.getByRole("region", { name: "Technology" })).getByText(/No facts/)).toBeTruthy();
-  expect(within(screen.getByRole("region", { name: "History" })).getByText("Then came independence.")).toBeTruthy();
+  await go("Technology");
+  expect(screen.getByText(/No facts/)).toBeTruthy();
+  await go("History");
+  expect(screen.getByText("Then came independence.")).toBeTruthy();
+  await go("Sources");
+  expect(screen.getByRole("region", { name: "Country facts" }).textContent).toMatch(/Factbook.*22 Jan 2026/);
 });
 
-test("a neighbour opens its own page", async () => {
+test("a tab asks for its data only when it is opened", async () => {
   show("KEN");
+  await screen.findByText("Republic of Kenya");
+  expect(asked.some((u) => /headlines|leaders|past/.test(u))).toBe(false);
+  await go("Latest news");
+  expect(asked.some((u) => u.includes("headlines"))).toBe(true);
+});
+
+test("arrow keys move between the tabs, and around the ends", async () => {
+  show("KEN");
+  await go("Overview");
+  await userEvent.keyboard("{ArrowRight}");
+  expect([chosen(), document.activeElement!.textContent]).toEqual(["Latest news", "Latest news"]);
+  await userEvent.keyboard("{Home}{ArrowLeft}");
+  expect([chosen(), document.activeElement!.textContent]).toEqual(["Relationships", "Relationships"]);
+});
+
+test("a neighbour opens on the same tab", async () => {
+  show("KEN");
+  await go("Geography");
   await userEvent.click(await screen.findByRole("button", { name: /Ethiopia/ }));
-  expect(tracker().page).toBe("ETH");
+  expect([tracker().selected, chosen()]).toEqual(["ETH", "Geography"]);
 });
 
 test("a page without stored facts still shows the live parts", async () => {
@@ -94,5 +123,6 @@ test("facts that fail to load are not mistaken for no facts", async () => {
 test("leaders that cannot be loaded are said to be unavailable", async () => {
   delete replies["/api/country/KEN/leaders"];
   show("KEN");
+  await go("People");
   expect(await screen.findByText(/unavailable right now/, { selector: ".leaders p" })).toBeTruthy();
 });

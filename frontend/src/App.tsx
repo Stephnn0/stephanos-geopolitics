@@ -19,9 +19,9 @@ const ICONS: Record<Section, () => ReactNode> = {
 };
 
 export function App() {
-  const { section, setSection, select, selected, panel, setPanel, page, closePage } = useTracker();
+  const { section, setSection, select, selected, panel, setPanel } = useTracker();
   const home = section === "globe";
-  const open = home && (selected !== null || panel !== null || page !== null);
+  const open = home && (selected !== null || panel !== null);
   const status = useStatus();
   const countries = useCountries();
   const signposts = useSignposts();
@@ -31,13 +31,12 @@ export function App() {
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape" || e.defaultPrevented) return;
       // One layer at a time: the country first, then the list it was picked from.
-      if (page) closePage();
-      else if (selected) select(null);
+      if (selected) select(null);
       else setPanel(null);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [selected, page]);
+  }, [selected]);
 
   const message = home && notice(status.data, status.isError);
   return (

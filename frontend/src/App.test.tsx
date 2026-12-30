@@ -71,12 +71,12 @@ test("a country's page opens over the globe, takes the keyboard, and closes back
   expect(tracker().section).toBe("globe");
 });
 
-test("the page and the news of a country swap places", async () => {
-  await start();
+test("a country opens on its news from a list, and on its overview from elsewhere", async () => {
+  const buttons = await start();
+  await userEvent.click(buttons.getByRole("button", { name: "Bad news" }));
+  await userEvent.click(await screen.findByRole("button", { name: /France/ }));
+  expect(screen.getByRole("tab", { name: "Latest news" }).getAttribute("aria-selected")).toBe("true");
   openPage("FRA");
-  await userEvent.click(screen.getByRole("button", { name: "Latest news" }));
-  expect([tracker().page, tracker().selected]).toEqual([null, "FRA"]);
-  await userEvent.click(screen.getByRole("button", { name: "Full country page" }));
-  expect([tracker().page, tracker().selected]).toEqual(["FRA", null]);
+  expect(screen.getByRole("tab", { name: "Overview" }).getAttribute("aria-selected")).toBe("true");
   expect(screen.getAllByRole("dialog")).toHaveLength(1);
 });

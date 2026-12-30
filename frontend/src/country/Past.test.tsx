@@ -2,7 +2,13 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { PeopleNow } from "../panels/PeopleNow";
+import { useState } from "react";
 import { Past } from "./Past";
+
+function Tab({ show }: { show: "events" | "people" | "websites" }) {
+  const [year, setYear] = useState<number | null>(null);
+  return <Past iso3="UKR" show={show} year={year} onYear={setYear} />;
+}
 
 const event = (id: number, change = {}) => ({
   id, day: "2022-03-02", iso3: "UKR", category: "violence", actor1: "RUSSIA", actor2: "UKRAINE", place: "Kyiv", mentions: 9,
@@ -26,7 +32,7 @@ beforeEach(() => {
   vi.stubGlobal("fetch", async (url: string) => (replies[url] ? Response.json(replies[url]) : new Response("", { status: 503 })));
 });
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
-const show = (what = <Past iso3="UKR" />) =>
+const show = (what = <Tab show="events" />) =>
   render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>{what}</QueryClientProvider>);
 
 test("opens on the newest year, and says when a year has too little news", async () => {
@@ -38,24 +44,35 @@ test("opens on the newest year, and says when a year has too little news", async
   expect(await screen.findByText(/No events are stored for 2023/)).toBeTruthy();
 });
 
-test("a year shows its tension, people, websites and main events", async () => {
+test("a year shows its tension and main events, and nothing else", async () => {
   show();
   await userEvent.click(await screen.findByRole("button", { name: "2022" }));
   expect(screen.getByText(/Tension 44, Very high/)).toBeTruthy();
   expect(screen.getByText("3,000 bad, 2,000 good")).toBeTruthy();
-  const people = within(await screen.findByRole("region", { name: "People named most in 2022" }));
-  expect(people.getAllByRole("listitem").map((l) => l.textContent)).toEqual([
-    expect.stringMatching(/Volodymyr Zelensky.*40 weeks/), expect.stringMatching(/One Time.*1 week$/),
-  ]);
-  expect(people.getByText(/leaves out .*Xi Jinping/)).toBeTruthy();
-  expect(within(screen.getByRole("region", { name: "Websites" })).getByText("news.example")).toBeTruthy();
-  const events = within(screen.getByRole("region", { name: "Main events of 2022" }));
+  const events = within(await screen.findByRole("region", { name: "Main events of 2022" }));
   const rows = () => events.getAllByRole("listitem");
-  expect(rows()).toHaveLength(10);
+  expect(rows()).toHaveLength(6);
   expect(rows()[0].textContent).toMatch(/Bad news.*Russia → Ukraine: Violence, Kyiv.*Boris Johnson.*2 Mar/);
   expect(rows()[1].querySelector("a")).toBeNull(); // not a web address
   await userEvent.click(events.getByRole("button", { name: "Show all 12" }));
   expect(rows()).toHaveLength(12);
+  expect(screen.queryByText("One Time")).toBeNull();
+});
+
+test("people and websites have a year of their own to choose", async () => {
+  const { unmount } = show(<Tab show="people" />);
+  expect(await screen.findByText(/No people are stored for 2023/)).toBeTruthy();
+  await userEvent.click(screen.getByRole("button", { name: "2022" }));
+  const people = within(await screen.findByRole("list", { name: "People named most in 2022" }));
+  expect(people.getAllByRole("listitem").map((l) => l.textContent)).toEqual([
+    expect.stringMatching(/Volodymyr Zelensky.*40 weeks/), expect.stringMatching(/One Time.*1 week$/),
+  ]);
+  expect(screen.getByText(/leaves out .*Xi Jinping/)).toBeTruthy();
+  unmount();
+  show(<Tab show="websites" />);
+  expect(await screen.findByText(/No websites are stored for 2023/)).toBeTruthy();
+  await userEvent.click(screen.getByRole("button", { name: "2022" }));
+  expect(within(await screen.findByRole("list", { name: "Websites in 2022" })).getByText("news.example")).toBeTruthy();
 });
 
 test("an empty archive says how to fill it; a failure says something else", async () => {

@@ -464,6 +464,7 @@ GDELT published nothing for some days in June 2025, so those weeks are empty.
 - [x] Down the left of the globe: the last refresh, a refresh button (`POST /api/refresh`), the amount of news, and the top 3 stories (`backend/app/top.py`).
 - [x] Each story keeps a short description, read from its own page (`backend/app/summaries.py`). Only public addresses are asked, a page that gives nothing is left alone for a day, and descriptions go when their events do.
 - [x] A country's page and its news open in a modal over the globe, like the lists.
+- [x] Both became one modal with 13 tabs (`frontend/src/country/tabs.ts`): five about the news, eight for the building blocks. A tab asks for its data only when it is opened.
 
 ## Next: predictions
 

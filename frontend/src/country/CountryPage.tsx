@@ -3,53 +3,79 @@ import type { About, CountryRef } from "../api";
 import { type Block, type BlockKey, BLOCKS } from "../blocks";
 import { Flag } from "../flags";
 import { fullDay } from "../format";
-import { KeyFacts, Relations, Score } from "../panels/CountryPanel";
+import { HeadlineList, KeyFacts, Mix, Relations, Score, TopEvents } from "../panels/CountryParts";
 import { Forecast } from "../panels/Forecast";
 import { Loading } from "../panels/Loading";
+import { Modal } from "../panels/Modal";
+import { PeopleNow } from "../panels/PeopleNow";
 import { Sanctions } from "../panels/Sanctions";
 import { CountrySignposts, WatchButton } from "../panels/Signposts";
 import { useAbout } from "../queries";
 import { useTracker } from "../state";
-import { goToBlock, neighbours, short } from "./facts";
+import { CountryTabs } from "./CountryTabs";
+import { neighbours, short } from "./facts";
 import { Leaders } from "./Leaders";
 import { Past } from "./Past";
 
 type Props = { iso3: string; countries: CountryRef[] };
 
-/** For inside a modal. One country: who runs it, how it began, and the eight building blocks. */
+/** One country over the globe, split into tabs. Only the open tab asks for its data. */
 export function CountryPage({ iso3, countries }: Props) {
-  const { goTo } = useTracker();
-  const { data: about, isPending, isError } = useAbout(iso3);
+  const { tab, select } = useTracker();
+  const [year, setYear] = useState<number | null>(null); // shared by the tabs that look back
+  const { data: about } = useAbout(iso3);
   const country = countries.find((c) => c.iso3 === iso3) ?? about;
+  const past = { iso3, year, onYear: setYear };
+  const block = BLOCKS.find((b) => b.key === tab);
   return (
-    <div className="nation">
-      <header>
-        {about?.long_name && about.long_name !== country?.name && <p className="muted">{about.long_name}</p>}
-        <Score iso3={iso3} />
-        <div className="actions">
-          <WatchButton iso3={iso3} />
-          <button className="secondary" onClick={() => goTo({ section: "globe", selected: iso3 })}>
-            Latest news
-          </button>
-        </div>
-      </header>
-      {isPending && <Loading label="Loading facts" rows={4} />}
-      {isError && <p className="muted">Facts are unavailable right now. The live parts below still work.</p>}
-      {about === null && <p className="muted">This app has no stored facts about this place. The live parts still work.</p>}
+    <Modal
+      title={country?.name ?? iso3} mark={country && <Flag iso2={country.iso2} />} wide part={tab}
+      tools={<CountryTabs />} onClose={() => select(null)}
+    >
+      <div id="country-tab" className="nation" role="tabpanel" aria-labelledby={`tab-${tab}`} tabIndex={-1}>
+        {tab === "overview" && <Overview iso3={iso3} />}
+        {tab === "news" && <div className="columns"><TopEvents iso3={iso3} /><HeadlineList iso3={iso3} /></div>}
+        {tab === "events" && <Past {...past} show="events" />}
+        {tab === "people" && <><Leaders iso3={iso3} /><div className="columns"><PeopleNow iso3={iso3} /><Past {...past} show="people" /></div></>}
+        {tab === "sources" && <><Past {...past} show="websites" /><FactsSource about={about} /></>}
+        {block && <BlockSection block={block} iso3={iso3} countries={countries} />}
+      </div>
+    </Modal>
+  );
+}
+
+function Overview({ iso3 }: { iso3: string }) {
+  const { data: about } = useAbout(iso3);
+  return (
+    <>
+      {about?.long_name && about.long_name !== about.name && <p className="muted">{about.long_name}</p>}
+      <Score iso3={iso3} />
+      <div className="actions"><WatchButton iso3={iso3} /></div>
+      <FactsState iso3={iso3} />
       {about && <Glance about={about} />}
-      <Leaders iso3={iso3} />
-      <Past key={iso3} iso3={iso3} />
-      <BlockTrail />
-      {BLOCKS.map((block) => (
-        <BlockSection key={block.key} block={block} iso3={iso3} about={about ?? null} countries={countries} />
-      ))}
-      {about && (
-        <p className="muted note">
-          Facts: CIA World Factbook, in the public domain, as it stood on {fullDay(about.as_of)}. It has since closed, so
-          they are no longer updated. The people, the forecast and the news come from sources that are.
-        </p>
-      )}
-    </div>
+      <Mix iso3={iso3} />
+    </>
+  );
+}
+
+/** Says so while the stored facts load, or when there are none. */
+function FactsState({ iso3 }: { iso3: string }) {
+  const { data: about, isPending, isError } = useAbout(iso3);
+  if (isPending) return <Loading label="Loading facts" rows={4} />;
+  if (isError) return <p className="muted">Facts are unavailable right now. The live parts still work.</p>;
+  return about === null ? <p className="muted">This app has no stored facts about this place. The live parts still work.</p> : null;
+}
+
+function FactsSource({ about }: { about: About | null | undefined }) {
+  if (!about) return null;
+  return (
+    <section aria-label="Country facts">
+      <h3>Country facts</h3>
+      <p>
+        The CIA World Factbook, in the public domain, as it stood on {fullDay(about.as_of)}. It has since closed, so these
+        are no longer updated. The people, the forecast and the news come from sources that are.
+      </p>
+    </section>
   );
 }
 
@@ -79,46 +105,15 @@ function Glance({ about }: { about: About }) {
   );
 }
 
-const HALVES = [BLOCKS.slice(0, 4), BLOCKS.slice(4)];
+type BlockProps = { block: Block; iso3: string; countries: CountryRef[] };
 
-/** The eight blocks on one line: a row of eight, or two rows of four on a phone. */
-function BlockTrail() {
-  return (
-    <nav className="block-trail" aria-label="Building blocks">
-      {HALVES.map((half, h) => (
-        <ol key={half[0].key}>
-          <svg viewBox="0 0 4 1" preserveAspectRatio="none" aria-hidden="true">
-            <path
-              d={`${h ? "M0 .5C.2 .5 .25 .4 .5 .4" : "M.5 .4"}C1 .4 1 .6 1.5 .6S2 .4 2.5 .4 3 .6 3.5 .6${h ? "" : "C3.75 .6 3.8 .5 4 .5"}`}
-            />
-          </svg>
-          {half.map(({ key, label, Icon }) => (
-            <li key={key}>
-              <button onClick={() => goToBlock(key)}>
-                <span className="disc">
-                  <Icon />
-                </span>
-                {label}
-              </button>
-            </li>
-          ))}
-        </ol>
-      ))}
-    </nav>
-  );
-}
-
-type BlockProps = { block: Block; iso3: string; about: About | null; countries: CountryRef[] };
-
-function BlockSection({ block: { key, label, about: meaning, Icon }, iso3, about, countries }: BlockProps) {
+function BlockSection({ block: { key, about: meaning }, iso3, countries }: BlockProps) {
+  const { data: about } = useAbout(iso3);
   const rows = about?.blocks[key] ?? [];
   return (
-    <section id={`block-${key}`} className="block" aria-label={label}>
-      <header>
-        <Icon />
-        <h2>{label}</h2>
-        <p>{meaning}</p>
-      </header>
+    <>
+      <p className="muted">{meaning}</p>
+      <FactsState iso3={iso3} />
       {key === "history" && about?.background && (
         <div className="prose">
           <LongText text={about.background} most={700} />
@@ -138,13 +133,13 @@ function BlockSection({ block: { key, label, about: meaning, Icon }, iso3, about
         </dl>
       )}
       <Live block={key} iso3={iso3} />
-    </section>
+    </>
   );
 }
 
 /** What each block has beyond stored facts: live figures and the tool that goes with it. */
 function Live({ block, iso3 }: { block: BlockKey; iso3: string }) {
-  const { goTo, openPage } = useTracker();
+  const { goTo } = useTracker();
   const rank = (metric: string, text: string) => (
     <button className="secondary" onClick={() => goTo({ section: "world", worldView: "rankings", metric })}>
       {text}
@@ -169,7 +164,7 @@ function Live({ block, iso3 }: { block: BlockKey; iso3: string }) {
     ),
     relations: (
       <>
-        <Relations iso3={iso3} open={openPage} />
+        <Relations iso3={iso3} />
         <Sanctions iso3={iso3} />
       </>
     ),
@@ -178,13 +173,13 @@ function Live({ block, iso3 }: { block: BlockKey; iso3: string }) {
 }
 
 function Neighbours({ text, countries }: { text: string; countries: CountryRef[] }) {
-  const { openPage } = useTracker();
+  const { visit } = useTracker();
   return (
     <ul className="neighbours">
       {neighbours(text, countries).map(({ country, text: km }) => (
         <li key={country?.iso3 ?? km}>
           {country && (
-            <button onClick={() => openPage(country.iso3)}>
+            <button onClick={() => visit(country.iso3)}>
               <Flag iso2={country.iso2} /> {country.name}
             </button>
           )}{" "}
@@ -211,4 +206,3 @@ function LongText({ text, most = 260 }: { text: string; most?: number }) {
     </>
   );
 }
-

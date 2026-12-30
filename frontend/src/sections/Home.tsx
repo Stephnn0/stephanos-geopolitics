@@ -1,11 +1,9 @@
 import type { ReactNode } from "react";
 import type { CountryScore, Status, Window } from "../api";
 import { CountryPage } from "../country/CountryPage";
-import { Flag } from "../flags";
 import { Globe } from "../globe/Globe";
 import { ClockIcon, FrownIcon, ListIcon, NewsIcon, QuestionIcon, SmileIcon } from "../icons";
 import { CountryList } from "../panels/CountryList";
-import { CountryPanel } from "../panels/CountryPanel";
 import { Guide } from "../panels/Guide";
 import { WINDOW_LABEL } from "../panels/labels";
 import { Modal } from "../panels/Modal";
@@ -32,16 +30,12 @@ type Props = { countries: CountryScore[] | undefined; status?: Status };
 
 /** The globe, with today's news on the left and the lists one button away. Everything opens over it. */
 export function Home({ countries, status }: Props) {
-  const { page, closePage, panel, setPanel, selected, select } = useTracker();
-  const about = (iso3: string) => {
-    const country = countries?.find((c) => c.iso3 === iso3);
-    return { title: country?.name ?? iso3, mark: country && <Flag iso2={country.iso2} /> };
-  };
+  const { panel, setPanel, selected } = useTracker();
   const open = PANELS.find((p) => p.key === panel);
   const timed = open && open.key !== "latest" && open.key !== "guide";
   return (
     <>
-      <div className="content" inert={!!open || !!selected || !!page}>
+      <div className="content" inert={!!open || !!selected}>
         <Globe countries={countries ?? []}>
           <Pulse countries={countries} status={status} />
           <div className="globe-buttons" role="group" aria-label="News">
@@ -56,7 +50,7 @@ export function Home({ countries, status }: Props) {
       </div>
       {open && (
         <Modal
-          key={open.key} title={open.title} wide={open.wide} covered={!!selected || !!page}
+          key={open.key} title={open.title} wide={open.wide} covered={!!selected}
           tools={timed && <Period />} onClose={() => setPanel(null)}
         >
           {open.key === "countries" ? <CountryList countries={countries} />
@@ -65,16 +59,7 @@ export function Home({ countries, status }: Props) {
             : <TopList by={open.key} countries={countries} />}
         </Modal>
       )}
-      {selected && (
-        <Modal key="news" {...about(selected)} wide covered={!!page} onClose={() => select(null)}>
-          <CountryPanel iso3={selected} />
-        </Modal>
-      )}
-      {page && (
-        <Modal key="page" {...about(page)} wide onClose={closePage}>
-          <CountryPage iso3={page} countries={countries ?? []} />
-        </Modal>
-      )}
+      {selected && <CountryPage iso3={selected} countries={countries ?? []} />}
     </>
   );
 }

@@ -41,7 +41,7 @@ const STEPS_OF: Record<BlockKey, Step[]> = {
     lesson("measuring-power"),
     tool("intermediate", "compare", "Compare countries", "Up to four side by side: economy, military, stability and more.", { section: "world", worldView: "compare" }),
     lesson("sanctions"),
-    tool("intermediate", "sanctions", "Look up US sanctions", "Russia opens as an example. Its sanctions are near the end of the panel, as for every country.", { section: "globe", selected: "RUS" }),
+    tool("intermediate", "sanctions", "Look up US sanctions", "Russia opens as an example. Every country has its sanctions under Relationships.", { section: "globe", selected: "RUS", tab: "relations" }),
     lesson("weaponized-interdependence"),
   ],
   security: [

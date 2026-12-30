@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { type ReactNode, useState } from "react";
 import type { Pair } from "../api";
 import { CATEGORIES, moodOf } from "../categories";
 import { levelOf, needsDarkText } from "../colors";
@@ -8,48 +8,16 @@ import { useCountry, useFacts, useHeadlines, useNow, useSummaries } from "../que
 import { useTracker } from "../state";
 import { AddToAnalysis, EventSource, eventText, MoodLabel, Outlets, Story, Symbol } from "./EventText";
 import { MoodBar } from "./MoodBar";
-import { Forecast } from "./Forecast";
 import { WINDOW_LABEL } from "./labels";
-import { PeopleNow } from "./PeopleNow";
-import { Sanctions } from "./Sanctions";
-import { CountrySignposts, WatchButton } from "./Signposts";
 import { SourceLink } from "./SourceLink";
 
-/** The latest news about one country, for inside a modal. */
-export function CountryPanel({ iso3 }: { iso3: string }) {
-  const { openPage } = useTracker();
-  const { data, isError } = useCountry(iso3);
-  return (
-    <div className="country">
-      <header>
-        <div className="actions">
-          <WatchButton iso3={iso3} />
-          <button className="secondary" onClick={() => openPage(iso3)}>
-            Full country page
-          </button>
-        </div>
-        {isError && !data && <p className="muted">Could not load this country. Retrying with the next update.</p>}
-        <Score iso3={iso3} />
-      </header>
-      <Mix iso3={iso3} />
-      <Forecast iso3={iso3} />
-      <HeadlineList iso3={iso3} />
-      <TopEvents iso3={iso3} />
-      <PeopleNow iso3={iso3} />
-      <Relations iso3={iso3} />
-      <CountrySignposts iso3={iso3} />
-      <Sanctions iso3={iso3} />
-      <KeyFacts iso3={iso3} />
-    </div>
-  );
-}
-
-/** How tense the news about a country is, in the period chosen on Today. */
+/** How tense the news about a country is, in the period chosen above the lists. */
 export function Score({ iso3 }: { iso3: string }) {
   const { window } = useTracker();
-  const { data } = useCountry(iso3);
+  const { data, isError } = useCountry(iso3);
   return (
     <>
+      {isError && !data && <p className="muted">Could not load this country. Retrying with the next update.</p>}
       {data && data.score === null && (
         <p className="muted">
           <strong>Not enough data</strong>
@@ -106,7 +74,7 @@ export function Mix({ iso3 }: { iso3: string }) {
   );
 }
 
-function HeadlineList({ iso3 }: { iso3: string }) {
+export function HeadlineList({ iso3 }: { iso3: string }) {
   const { data, isPending } = useHeadlines(iso3);
   const now = useNow();
   return (
@@ -133,7 +101,10 @@ function HeadlineList({ iso3 }: { iso3: string }) {
   );
 }
 
-function TopEvents({ iso3 }: { iso3: string }) {
+const TOP = 6;
+
+export function TopEvents({ iso3 }: { iso3: string }) {
+  const [all, setAll] = useState(false);
   const { data } = useCountry(iso3);
   const { data: summaries } = useSummaries(data?.top_events);
   if (!data) return null;
@@ -145,7 +116,7 @@ function TopEvents({ iso3 }: { iso3: string }) {
         </p>
       )}
       <ul className="items">
-        {data.top_events.map((e) => (
+        {(all ? data.top_events : data.top_events.slice(0, TOP)).map((e) => (
           <li key={e.id} data-mood={moodOf(e.category)}>
             <Symbol category={e.category} />
             <MoodLabel category={e.category} />
@@ -159,12 +130,16 @@ function TopEvents({ iso3 }: { iso3: string }) {
           </li>
         ))}
       </ul>
+      {data.top_events.length > TOP && (
+        <button className="more" onClick={() => setAll(!all)}>
+          {all ? `Show top ${TOP}` : `Show all ${data.top_events.length}`}
+        </button>
+      )}
     </Section>
   );
 }
 
-/** `open` says what choosing another country does; by default this panel moves to it. */
-export function Relations({ iso3, open }: { iso3: string; open?: (iso3: string) => void }) {
+export function Relations({ iso3 }: { iso3: string }) {
   const { data } = useCountry(iso3);
   if (!data) return null;
   const { hostile, friendly } = data;
@@ -173,8 +148,8 @@ export function Relations({ iso3, open }: { iso3: string; open?: (iso3: string) 
       {hostile.length + friendly.length === 0 && (
         <p className="muted">No other country appears in 5 or more events with this one.</p>
       )}
-      {hostile.length > 0 && <Pairs title="Most hostile" open={open} iso3={iso3} pairs={hostile} />}
-      {friendly.length > 0 && <Pairs title="Most cooperative" open={open} iso3={iso3} pairs={friendly} />}
+      {hostile.length > 0 && <Pairs title="Most hostile" iso3={iso3} pairs={hostile} />}
+      {friendly.length > 0 && <Pairs title="Most cooperative" iso3={iso3} pairs={friendly} />}
       {hostile.length + friendly.length > 0 && (
         <p className="muted note">Average event tone from −10 (hostile) to +10 (cooperative).</p>
       )}
@@ -182,17 +157,17 @@ export function Relations({ iso3, open }: { iso3: string; open?: (iso3: string) 
   );
 }
 
-type PairsProps = { title: string; iso3: string; pairs: Pair[]; open?: (iso3: string) => void };
+type PairsProps = { title: string; iso3: string; pairs: Pair[] };
 
-function Pairs({ title, iso3, pairs, open }: PairsProps) {
-  const { select, openPair } = useTracker();
+function Pairs({ title, iso3, pairs }: PairsProps) {
+  const { visit, openPair } = useTracker();
   return (
     <>
       <h4>{title}</h4>
       <ul className="pairs">
         {pairs.map((p) => (
           <li key={p.iso3}>
-            <button onClick={() => (open ?? select)(p.iso3)}>
+            <button onClick={() => visit(p.iso3)}>
               <Flag iso2={p.iso2} /> {p.name}
             </button>
             <button className="learn-link" aria-label={`History with ${p.name}`} onClick={() => openPair(iso3, p.iso3)}>

@@ -101,7 +101,7 @@
 .rules li > span { flex: 1; }
 .rules strong { color: var(--accent); font-size: var(--small); }
 .rules button { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; color: var(--muted); }
-.country .fields { gap: var(--s3); margin: var(--s3) 0 0; }
+.nation .fields { gap: var(--s3); margin: var(--s3) 0 0; }
 .number-field { flex: 0 1 7rem; }
 .problem { margin-top: var(--s2); color: var(--problem); }
 

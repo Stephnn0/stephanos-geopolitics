@@ -35,22 +35,22 @@ Without internet, the page still opens and shows the last data it stored, with i
 - **The short description** under an event is what the story's own website says about it, not a summary by this app. It is fetched when the event is first shown and kept as long as the event. Some websites refuse or have none; then the headline is shown, or nothing.
 - **Blue is good news, red is bad news.** Diplomacy is good; accusations, threats, protests, sanctions, military moves and violence are bad. A computer decides by the kind of event, not by who is right.
 - **Learning** has 22 lessons and 21 tools on one trail, with a module for each building block. Filter it by Beginner, Medium or Advanced, and show only tools or only lessons. Nothing is locked. What you finish is remembered in this browser only, not in `data/geo.db`.
-- **Each country has a page**: form of government, up to five top politicians, founding, history and all eight blocks. Neighbours are links to their own pages.
-- **The news since 2020**, on each country's page, shows tension by month and one year at a time: up to 100 main events with their sources, the people named in the most weeks, and the websites behind the events. Counts come from one day a week, so they are about a seventh of all news.
-- **People in the news**, in the country panel, lists who the last 7 days of stories name. A computer finds the names. It can confuse two people, take a place for a person, or list someone who is only mentioned. People are ranked by how many separate weeks or days they appear, because that removes most mistakes. GDELT's archive never names Emmanuel Macron, Xi Jinping, Kim Jong Un, Mohammed bin Salman or Rishi Sunak, so they are missing from past years. News from now on includes them.
+- **A country opens over the page, in tabs**: Overview, Latest news, Main events, People and Sources, then one for each of the eight blocks. From a list of news it opens on Latest news. A neighbour or related country opens on the tab you are on.
+- **The news since 2020** is under Main events, People and Sources: tension by month, then one year at a time, with up to 100 main events, the people named in the most weeks, and the websites behind the events. Counts come from one day a week, so they are about a seventh of all news.
+- **People in the news**, under People, lists who the last 7 days of stories name. A computer finds the names. It can confuse two people, take a place for a person, or list someone who is only mentioned. People are ranked by how many separate weeks or days they appear, because that removes most mistakes. GDELT's archive never names Emmanuel Macron, Xi Jinping, Kim Jong Un, Mohammed bin Salman or Rishi Sunak, so they are missing from past years. News from now on includes them.
 - **All countries** groups countries by continent. The most bad news comes first. Each row shows how many events were bad and good, and the tension.
-- **The period** (24 hours, 3 days, 7 days) is chosen above each list, and also drives the country panel.
+- **The period** (24 hours, 3 days, 7 days) is chosen above each list, and also counts for a country's Overview and Latest news.
 - **Latest events** shows the newest reports, with the flags of the countries involved. Click a flag to open that country.
 - **Categories**, in the dropdown under Latest events, filter the event lists. They never change a count or a score.
-- **Click a country in any list** for its score, headlines, top events, relations and key facts. Press Esc to close it.
-- A country opens over the page. The server only accepts connections from this computer, so another device such as a phone cannot open it.
-- **Watch** in a country's panel keeps it in your watchlist, in the Notebook. **Signposts** tell you when a country crosses a line you set, once, inside the app. They look at the last 24 hours.
+- **Click a country in any list** to open it. Press Esc to close it.
+- The server only accepts connections from this computer, so another device such as a phone cannot open it.
+- **Watch** in a country's Overview keeps it in your watchlist, in the Notebook. **Signposts**, under Security, tell you when a country crosses a line you set, once, inside the app. They look at the last 24 hours.
 - **World** has the global risk index, rankings of all countries on 20 figures, conflict forecasts, straits and canals, the relationship between any two countries, a comparison of up to four, and the sources.
 - **Sources**, inside World, shows the news websites and reporters that appear most, with names, addresses and logos, and every dataset the app uses. Open a website or reporter to see their latest stories.
 - **Notebook** has three parts. The watchlist holds the countries you follow. Forecasts take a date and a chance, and get a score once you record the answer. Analyses test rival explanations against the same evidence. Any event has an "Add to analysis" link.
 - **Maps** shows 20 world maps from 3000 BC to 2019. Move the slider or press play, click a territory to see who held it, and click a leading power to follow its size through time.
 
-The change shown in the country panel compares a window with the one before it, so it needs twice the window in unbroken history: 2 days for the 24-hour view, 6 for 3 days, 14 for 7 days. A gap of more than 3 hours starts that count again.
+The change shown in a country's Overview compares a window with the one before it, so it needs twice the window in unbroken history: 2 days for the 24-hour view, 6 for 3 days, 14 for 7 days. A gap of more than 3 hours starts that count again.
 
 ## How tension works
 

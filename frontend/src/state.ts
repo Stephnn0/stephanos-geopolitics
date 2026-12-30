@@ -2,6 +2,7 @@
 import { useSyncExternalStore } from "react";
 import type { Category, Window } from "./api";
 import { CATEGORIES } from "./categories";
+import type { CountryTab } from "./country/tabs";
 import type { Level } from "./learn/lessons";
 
 export type Section = "globe" | "learn" | "world" | "history" | "notebook";
@@ -12,7 +13,7 @@ export type Kind = "all" | "lesson" | "tool";
 /** What opens over the globe, one at a time. */
 export type Panel = "good" | "bad" | "most" | "countries" | "latest" | "guide";
 /** Where a step of the path leads. */
-export type Place = { section: Section; panel?: Panel; worldView?: WorldView; notebookView?: NotebookView; selected?: string; page?: string; metric?: string };
+export type Place = { section: Section; panel?: Panel; worldView?: WorldView; notebookView?: NotebookView; selected?: string; tab?: CountryTab; metric?: string };
 
 /** Every screen, in the order the bottom bar shows them. */
 export const SECTIONS: { key: Section; label: string }[] = [
@@ -27,7 +28,9 @@ type State = {
   section: Section;
   window: Window;
   categories: Category[];
+  /** The country open over the globe, or over the list it was picked from. */
   selected: string | null;
+  tab: CountryTab;
   /** The list open over the globe; null shows only the globe. */
   panel: Panel | null;
   /** Which part of the path to show. */
@@ -35,8 +38,6 @@ type State = {
   kind: Kind;
   /** The lesson being read; null shows the path. */
   lesson: string | null;
-  /** The country whose full page is open over the globe. */
-  page: string | null;
   worldView: WorldView;
   /** The figure countries are ranked by. */
   metric: string;
@@ -55,11 +56,11 @@ const INITIAL: State = {
   window: "24h",
   categories: ALL,
   selected: null,
+  tab: "overview",
   panel: null,
   level: "all",
   kind: "all",
   lesson: null,
-  page: null,
   worldView: "overview",
   metric: "gdp",
   pair: ["USA", "CHN"],
@@ -88,16 +89,15 @@ const actions = {
       categories: ALL.filter((k) => (k === c ? !state.categories.includes(k) : state.categories.includes(k))),
     }),
   allCategories: () => update({ categories: ALL }),
-  setSection: (section: Section) => update({ section, lesson: null, page: null, panel: null, selected: null }),
+  setSection: (section: Section) => update({ section, lesson: null, panel: null, selected: null }),
   setLevel: (level: State["level"]) => update({ level }),
   setKind: (kind: Kind) => update({ kind }),
   setMetric: (metric: string) => update({ metric }),
-  /** From anywhere: the full page of a country. */
-  openPage: (page: string) => update({ section: "globe", page, panel: null, selected: null }),
-  closePage: () => update({ page: null }),
+  /** From anywhere: a country, from its first tab. */
+  openPage: (selected: string) => update({ section: "globe", selected, tab: "overview", panel: null }),
   setPanel: (panel: Panel | null) => update({ panel }),
   /** Opens one screen of the app, with nothing left over from before. */
-  goTo: (place: Place) => update({ lesson: null, selected: null, page: null, panel: null, ...place }),
+  goTo: (place: Place) => update({ lesson: null, selected: null, tab: "overview", panel: null, ...place }),
   openLesson: (lesson: string) => update({ section: "learn", lesson }),
   setWorldView: (worldView: WorldView) => update({ worldView }),
   openPair: (a: string, b: string) => update({ section: "world", worldView: "pair", pair: [a, b] }),
@@ -106,8 +106,12 @@ const actions = {
   draftEvidence: (draft: NonNullable<State["draft"]>) => update({ section: "notebook", notebookView: "analyses", draft }),
   clearDraft: () => update({ draft: null }),
   /** From any section: show the news about this country. */
-  openCountry: (selected: string) => update({ section: "globe", page: null, selected }),
-  select: (selected: string | null) => update({ selected }),
+  openCountry: (selected: string) => update({ section: "globe", selected, tab: "news" }),
+  /** From a list of news. */
+  select: (selected: string | null) => update({ selected, tab: "news" }),
+  /** From one country to another, on the same tab. */
+  visit: (selected: string) => update({ selected }),
+  setTab: (tab: CountryTab) => update({ tab }),
 };
 
 export const resetTracker = () => update(INITIAL);

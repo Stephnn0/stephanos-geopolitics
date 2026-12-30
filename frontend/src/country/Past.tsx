@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { PastEvent, PastYear } from "../api";
+import type { Past as PastData, PastDetail, PastEvent, PastYear } from "../api";
 import { BLUE, moodOf, RED } from "../categories";
 import { LineChart } from "../charts/LineChart";
 import { LEVELS, levelOf } from "../colors";
@@ -11,19 +11,20 @@ import { Logo } from "../panels/Logo";
 import { MoodBar } from "../panels/MoodBar";
 import { usePast, usePastYear } from "../queries";
 
-const TOP = 10;
+const TOP = 6;
 const AMBER = LEVELS[2].color;
 
-/** What the archive holds about a country: tension by month, then one year at a time. */
-export function Past({ iso3 }: { iso3: string }) {
+type Props = { iso3: string; show: "events" | "people" | "websites"; year: number | null; onYear: (year: number) => void };
+const TITLE = { events: "The news since 2020", people: "People named most since 2020", websites: "Websites behind the main events" };
+
+/** What the archive holds about a country, one kind of thing and one year at a time. */
+export function Past({ iso3, show, year: chosen, onYear }: Props) {
   const { data, isPending } = usePast(iso3);
-  const [chosen, setChosen] = useState<number | null>(null);
-  const labels = (data?.months ?? []).map((m) => monthLabel(m.month));
   const years = data?.years ?? [];
   const year = years.find((y) => y.year === chosen) ?? years.at(-1);
   return (
-    <section className="past" aria-label="The news since 2020">
-      <h3>The news since 2020</h3>
+    <section className="past" aria-label={TITLE[show]}>
+      <h3>{TITLE[show]}</h3>
       {!data && isPending && <Loading label="Loading past news" rows={5} />}
       {!data && !isPending && <p className="muted">Past news could not be loaded.</p>}
       {data && !year && (
@@ -33,51 +34,72 @@ export function Past({ iso3 }: { iso3: string }) {
       )}
       {data && year && (
         <>
-          <p className="muted">
-            From one day a week, so counts are about a seventh of all news. Fair for comparing years.
-          </p>
-          <div className="past-charts">
-            <div>
-              <h4>Events on a normal day</h4>
-              <LineChart
-                label="Events on a normal day, by month"
-                labels={labels}
-                series={[
-                  { name: "Bad news", color: RED, values: data.months.map((m) => m.bad) },
-                  { name: "Good news", color: BLUE, values: data.months.map((m) => m.good) },
-                ]}
-              />
-            </div>
-            <div>
-              <h4>Tension, the share that is bad</h4>
-              <LineChart
-                label="Tension by month"
-                labels={labels}
-                series={[{ name: "Tension", color: AMBER, values: data.months.map((m) => m.score) }]}
-                format={(v) => v.toFixed(0)}
-              />
-            </div>
-          </div>
-          <p className="muted note">
-            Look at both. When a war starts, good and bad news often rise together, because talks and aid are news too.
-            Then the amount jumps and tension hardly moves.
-          </p>
+          {show === "events" && <Charts past={data} />}
           <div className="segments" role="group" aria-label="Year">
             {years.map((y) => (
-              <button key={y.year} aria-pressed={y === year} onClick={() => setChosen(y.year)}>
+              <button key={y.year} aria-pressed={y === year} onClick={() => onYear(y.year)}>
                 {y.year}
               </button>
             ))}
           </div>
-          <Year key={year.year} iso3={iso3} year={year} />
+          <Year key={year.year} iso3={iso3} show={show} year={year} />
         </>
       )}
     </section>
   );
 }
 
-function Year({ iso3, year: { year, score, events, conflicts } }: { iso3: string; year: PastYear }) {
-  const { data, isPending } = usePastYear(iso3, year);
+function Charts({ past: { months } }: { past: PastData }) {
+  const labels = months.map((m) => monthLabel(m.month));
+  return (
+    <>
+      <p className="muted">
+        From one day a week, so counts are about a seventh of all news. Fair for comparing years.
+      </p>
+      <div className="past-charts">
+        <div>
+          <h4>Events on a normal day</h4>
+          <LineChart
+            label="Events on a normal day, by month"
+            labels={labels}
+            series={[
+              { name: "Bad news", color: RED, values: months.map((m) => m.bad) },
+              { name: "Good news", color: BLUE, values: months.map((m) => m.good) },
+            ]}
+          />
+        </div>
+        <div>
+          <h4>Tension, the share that is bad</h4>
+          <LineChart
+            label="Tension by month"
+            labels={labels}
+            series={[{ name: "Tension", color: AMBER, values: months.map((m) => m.score) }]}
+            format={(v) => v.toFixed(0)}
+          />
+        </div>
+      </div>
+      <p className="muted note">
+        Look at both. When a war starts, good and bad news often rise together, because talks and aid are news too.
+        Then the amount jumps and tension hardly moves.
+      </p>
+    </>
+  );
+}
+
+function Year({ iso3, show, year }: { iso3: string; show: Props["show"]; year: PastYear }) {
+  const { data, isPending } = usePastYear(iso3, year.year);
+  return (
+    <>
+      {show === "events" && <Tension year={year} />}
+      {!data && (isPending ? <Loading label={`Loading ${year.year}`} rows={6} /> : <p className="muted">This year could not be loaded.</p>)}
+      {data && (show === "events" ? <MainEvents year={year.year} events={data.events} />
+        : show === "people" ? <People year={year.year} people={data.people} />
+        : <Websites year={year.year} websites={data.websites} />)}
+    </>
+  );
+}
+
+function Tension({ year: { score, events, conflicts } }: { year: PastYear }) {
   const tension = score === null ? null : Math.round(score);
   return (
     <>
@@ -85,45 +107,43 @@ function Year({ iso3, year: { year, score, events, conflicts } }: { iso3: string
         <strong>{tension === null ? "Not enough news to work out tension." : `Tension ${tension}, ${levelOf(tension).label}`}</strong>
       </p>
       <MoodBar bad={conflicts} events={events} />
-      {!data && (isPending ? <Loading label={`Loading ${year}`} rows={6} /> : <p className="muted">This year could not be loaded.</p>)}
-      {data && (
-        <div className="past-year">
-          {data.people.length > 0 && (
-            <section aria-label={`People named most in ${year}`}>
-              <h4>People named most in {year}</h4>
-              <ol className="people">
-                {data.people.map((p) => (
-                  <li key={p.name}>
-                    <span>{p.name}</span>
-                    <small>{p.weeks === 1 ? "1 week" : `${p.weeks} weeks`}</small>
-                  </li>
-                ))}
-              </ol>
-              <p className="muted note">
-                Found by computer, so some are mistakes or only mentioned. The archive leaves out a few leaders
-                completely: Emmanuel Macron, Xi Jinping, Kim Jong Un, Mohammed bin Salman and Rishi Sunak.
-              </p>
-            </section>
-          )}
-          {data.websites.length > 0 && (
-            <section aria-label="Websites">
-              <h4>Websites behind the main events</h4>
-              <ol className="people">
-                {data.websites.map((w) => (
-                  <li key={w.domain}>
-                    <span>
-                      <Logo domain={w.domain} name={w.domain} /> {w.domain}
-                    </span>
-                    <small>{w.events === 1 ? "1 event" : `${w.events} events`}</small>
-                  </li>
-                ))}
-              </ol>
-            </section>
-          )}
-          <MainEvents year={year} events={data.events} />
-        </div>
-      )}
     </>
+  );
+}
+
+function People({ year, people }: { year: number; people: PastDetail["people"] }) {
+  if (people.length === 0) return <p className="muted">No people are stored for {year}.</p>;
+  return (
+    <>
+      <ol className="people" aria-label={`People named most in ${year}`}>
+        {people.map((p) => (
+          <li key={p.name}>
+            <span>{p.name}</span>
+            <small>{p.weeks === 1 ? "1 week" : `${p.weeks} weeks`}</small>
+          </li>
+        ))}
+      </ol>
+      <p className="muted note">
+        Found by computer, so some are mistakes or only mentioned. The archive leaves out a few leaders
+        completely: Emmanuel Macron, Xi Jinping, Kim Jong Un, Mohammed bin Salman and Rishi Sunak.
+      </p>
+    </>
+  );
+}
+
+function Websites({ year, websites }: { year: number; websites: PastDetail["websites"] }) {
+  if (websites.length === 0) return <p className="muted">No websites are stored for {year}.</p>;
+  return (
+    <ol className="people" aria-label={`Websites in ${year}`}>
+      {websites.map((w) => (
+        <li key={w.domain}>
+          <span>
+            <Logo domain={w.domain} name={w.domain} /> {w.domain}
+          </span>
+          <small>{w.events === 1 ? "1 event" : `${w.events} events`}</small>
+        </li>
+      ))}
+    </ol>
   );
 }
 

@@ -2,7 +2,8 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, cleanup, render, renderHook, screen, within } from "@testing-library/react";
 import type { CountryDetail, Fact, Headlines, TrackerEvent } from "../api";
 import { resetTracker, useTracker } from "../state";
-import { CountryPanel } from "./CountryPanel";
+import { HeadlineList, KeyFacts, Mix, Relations, Score, TopEvents } from "./CountryParts";
+import { CountrySignposts, WatchButton } from "./Signposts";
 
 const event = (change: Partial<TrackerEvent> = {}): TrackerEvent => ({
   id: 1, added_at: "2026-12-25T12:00:00Z", iso3: "FRA", category: "protest", actor1: "FRANCE", actor2: "",
@@ -31,7 +32,7 @@ afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
 const client = () => new QueryClient({ defaultOptions: { queries: { retry: false } } });
 const panel = (iso3: string, c: QueryClient) => (
-  <QueryClientProvider client={c}><CountryPanel iso3={iso3} /></QueryClientProvider>
+  <QueryClientProvider client={c}>{[Score, Mix, HeadlineList, TopEvents, Relations, KeyFacts, WatchButton, CountrySignposts].map((Part) => <Part key={Part.name} iso3={iso3} />)}</QueryClientProvider>
 );
 const section = async (name: string) => within(await screen.findByRole("region", { name }));
 
@@ -142,7 +143,7 @@ test("no facts and failed facts read differently", async () => {
 
 test("the header names the level and counts good and bad news", async () => {
   render(panel("FRA", client()));
-  expect((await screen.findByText("58")).closest("header")!.textContent).toMatch(/Very high tension.*15 bad, 25 good/);
+  expect((await screen.findByText("58")).closest("div")!.textContent).toMatch(/Very high tension.*15 bad, 25 good/);
 });
 
 test("an event is marked as good or bad news, in words too", async () => {
@@ -180,4 +181,13 @@ test("a relation can be opened as a pair", async () => {
   act(() => relations.getByRole("button", { name: "History with Russia" }).click());
   const { section: open, pair } = renderHook(useTracker).result.current;
   expect([open, pair]).toEqual(["world", ["FRA", "RUS"]]);
+});
+
+test("top events start with six, and the rest are one press away", async () => {
+  replies["country/FRA"] = detail({ top_events: Array.from({ length: 9 }, (_, i) => event({ id: i + 1 })) });
+  render(panel("FRA", client()));
+  const events = await section("Top events");
+  expect(events.getAllByRole("listitem")).toHaveLength(6);
+  act(() => events.getByRole("button", { name: "Show all 9" }).click());
+  expect(events.getAllByRole("listitem")).toHaveLength(9);
 });

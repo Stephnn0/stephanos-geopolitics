@@ -25,7 +25,7 @@ test("shows the top twenty, then all, and opens a country page", async () => {
   await userEvent.click(screen.getByRole("button", { name: "Show all 30" }));
   expect(within(table).getAllByRole("row")).toHaveLength(31);
   await userEvent.click(screen.getByRole("button", { name: /Country 3$/ }));
-  expect(renderHook(useTracker).result.current.page).toBe("C3");
+  expect(renderHook(useTracker).result.current.selected).toBe("C3");
 });
 
 test("the figures are grouped by building block", async () => {

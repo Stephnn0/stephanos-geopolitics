@@ -58,7 +58,7 @@ test("clicking a country with a mouse opens its page", async () => {
   await find("France");
   fireEvent.pointerDown(globe, { ...middle, pointerType: "mouse" });
   fireEvent.pointerUp(globe, { ...middle, buttons: 0, pointerType: "mouse" });
-  expect(tracker().page).toBe("FRA");
+  expect(tracker().selected).toBe("FRA");
 });
 
 test("a first tap shows the card, and a second opens the page", async () => {
@@ -68,9 +68,9 @@ test("a first tap shows the card, and a second opens the page", async () => {
   const tap = () => { fireEvent.pointerDown(globe, { ...middle, pointerType: "touch" }); fireEvent.pointerUp(globe, { ...middle, buttons: 0, pointerType: "touch" }); };
   tap();
   expect(screen.getByRole("region", { name: "France" })).toBeTruthy();
-  expect(tracker().page).toBeNull();
+  expect(tracker().selected).toBeNull();
   tap();
-  expect(tracker().page).toBe("FRA");
+  expect(tracker().selected).toBe("FRA");
 });
 
 test("a drag turns the globe and opens nothing", async () => {
@@ -79,7 +79,7 @@ test("a drag turns the globe and opens nothing", async () => {
   fireEvent.pointerDown(globe, { ...middle, pointerType: "mouse" });
   fireEvent.pointerMove(globe, { ...middle, clientX: 460, pointerType: "mouse" });
   fireEvent.pointerUp(globe, { ...middle, clientX: 460, buttons: 0, pointerType: "mouse" });
-  expect(tracker().page).toBeNull();
+  expect(tracker().selected).toBeNull();
 });
 
 test("the keyboard turns, zooms and opens", async () => {
@@ -87,7 +87,7 @@ test("the keyboard turns, zooms and opens", async () => {
   await find("France");
   fireEvent.keyDown(globe, { key: "+" });
   fireEvent.keyDown(globe, { key: "Enter" });
-  expect(tracker().page).toBe("FRA");
+  expect(tracker().selected).toBe("FRA");
 });
 
 test("passing over a country does not ask for its leaders", async () => {
