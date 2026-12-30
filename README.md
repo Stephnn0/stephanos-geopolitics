@@ -1,5 +1,7 @@
 # Geo Tracker
 
+![The start screen: a globe with countries in different colors, today's top news on the left, and buttons for the news lists on the right](docs/images/globe.png)
+
 A tool, running on your own computer, for following and studying geopolitics. It is built from eight blocks: geography, political power, economics, security, resources, technology, history and relationships. It has a page for every country, live news, rankings, forecasts, 20 history maps, 22 short lessons, and a notebook for your own forecasts and analyses.
 
 There are no accounts, API keys or cloud services. The server listens on `127.0.0.1` only.
