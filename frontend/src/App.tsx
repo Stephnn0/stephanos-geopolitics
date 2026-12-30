@@ -1,5 +1,5 @@
 import { type ReactNode, useEffect, useState } from "react";
-import { BookIcon, ClockIcon, GlobeIcon, MapIcon } from "./icons";
+import { BookIcon, ClockIcon, GlobeIcon, MapIcon, NoteIcon } from "./icons";
 import { notice } from "./panels/notice";
 import { PeriodBar } from "./panels/PeriodBar";
 import { TopBar } from "./panels/TopBar";
@@ -7,11 +7,18 @@ import { useCountries, useLiveUpdates, useSignposts, useStatus } from "./queries
 import { History } from "./sections/History";
 import { Learn } from "./sections/Learn";
 import { Monitor } from "./sections/Monitor";
+import { Notebook } from "./sections/Notebook";
 import { World } from "./sections/World";
 import { SECTIONS, type Section, useTracker } from "./state";
 import { useOverlay } from "./useOverlay";
 
-const ICONS: Record<Section, () => ReactNode> = { monitor: ClockIcon, world: GlobeIcon, history: MapIcon, learn: BookIcon };
+const ICONS: Record<Section, () => ReactNode> = {
+  monitor: ClockIcon,
+  world: GlobeIcon,
+  notebook: NoteIcon,
+  history: MapIcon,
+  learn: BookIcon,
+};
 
 /** On a phone only one of these fits at a time; wider screens show both. */
 const VIEWS = [
@@ -65,6 +72,7 @@ export function App() {
       </div>
       {today && <Monitor countries={countries.data} covered={covered} />}
       {section === "world" && <World countries={countries.data ?? []} />}
+      {section === "notebook" && <Notebook countries={countries.data ?? []} />}
       {section === "history" && <History />}
       {section === "learn" && <Learn />}
       <nav className="tabs" aria-label="Sections, bottom" inert={covered}>

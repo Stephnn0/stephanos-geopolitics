@@ -3,13 +3,15 @@ import { useSyncExternalStore } from "react";
 import type { Category, Window } from "./api";
 import { CATEGORIES } from "./categories";
 
-export type Section = "monitor" | "world" | "history" | "learn";
+export type Section = "monitor" | "world" | "history" | "learn" | "notebook";
+export type NotebookView = "forecasts" | "analyses";
 export type WorldView = "overview" | "pair" | "compare";
 
 /** Every screen, in the order the top bar shows them. */
 export const SECTIONS: { key: Section; label: string }[] = [
   { key: "monitor", label: "Today" },
   { key: "world", label: "World" },
+  { key: "notebook", label: "Notebook" },
   { key: "history", label: "History maps" },
   { key: "learn", label: "Learn" },
 ];
@@ -26,6 +28,9 @@ type State = {
   pair: [string, string];
   /** One to four countries, side by side. */
   compared: string[];
+  notebookView: NotebookView;
+  /** An event on its way into an analysis. */
+  draft: { text: string; url: string } | null;
 };
 
 const ALL = CATEGORIES.map((c) => c.key);
@@ -38,6 +43,8 @@ const INITIAL: State = {
   worldView: "overview",
   pair: ["USA", "CHN"],
   compared: ["USA", "CHN"],
+  notebookView: "forecasts",
+  draft: null,
 };
 
 let state = INITIAL;
@@ -65,6 +72,9 @@ const actions = {
   setWorldView: (worldView: WorldView) => update({ worldView }),
   openPair: (a: string, b: string) => update({ section: "world", worldView: "pair", pair: [a, b] }),
   openCompare: (compared: string[]) => update({ section: "world", worldView: "compare", compared }),
+  setNotebookView: (notebookView: NotebookView) => update({ notebookView }),
+  draftEvidence: (draft: NonNullable<State["draft"]>) => update({ section: "notebook", notebookView: "analyses", draft }),
+  clearDraft: () => update({ draft: null }),
   /** From any section: show this country among today's news. */
   openCountry: (selected: string) => update({ section: "monitor", selected }),
   select: (selected: string | null) => update({ selected }),

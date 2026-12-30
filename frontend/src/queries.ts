@@ -1,5 +1,5 @@
 import { type QueryKey, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import * as api from "./api";
 import { useTracker } from "./state";
 
@@ -159,3 +159,59 @@ export function useSignposts() {
 export const useAddSignpost = () => useSave(SIGNPOSTS, api.addSignpost);
 export const useRemoveSignpost = () => useSave(SIGNPOSTS, api.removeSignpost);
 export const useSeeSignposts = () => useSave(SIGNPOSTS, api.seeSignposts);
+
+const JOURNAL = ["journal"];
+
+export function useJournal() {
+  return useQuery({ queryKey: JOURNAL, queryFn: ({ signal }) => api.fetchJournal(signal) });
+}
+
+export const useAddForecast = () => useSave(JOURNAL, api.addForecast);
+export const useUpdateForecast = () => useSave(JOURNAL, api.updateForecast);
+export const useResolveForecast = () => useSave(JOURNAL, api.resolveForecast);
+export const useDeleteForecast = () => useSave(JOURNAL, api.deleteForecast);
+
+const ANALYSES = ["analyses"];
+
+export function useAnalyses() {
+  return useQuery({ queryKey: ANALYSES, queryFn: ({ signal }) => api.fetchAnalyses(signal) });
+}
+
+export const useDeleteAnalysis = () => useSave(ANALYSES, api.deleteAnalysis);
+
+/** Puts one saved analysis into the list on screen, first because it was edited last. */
+function usePutAnalysis() {
+  const client = useQueryClient();
+  return (saved: api.Analysis) =>
+    client.setQueryData<api.Analysis[]>(ANALYSES, (all = []) => [saved, ...all.filter((a) => a.id !== saved.id)]);
+}
+
+export function useAddAnalysis() {
+  const put = usePutAnalysis();
+  return useMutation({ mutationFn: api.addAnalysis, onSuccess: put });
+}
+
+/** Edits show at once and are saved one after another, each on top of the version before it. */
+export function useAnalysisEditor(initial: api.Analysis) {
+  const put = usePutAnalysis();
+  const [analysis, setAnalysis] = useState(initial);
+  const [problem, setProblem] = useState<"outdated" | "failed" | null>(null);
+  const latest = useRef(initial);
+  const queue = useRef(Promise.resolve());
+  const edit = (change: Partial<api.Analysis>) => {
+    latest.current = { ...latest.current, ...change };
+    setAnalysis(latest.current);
+    const content = latest.current;
+    queue.current = queue.current.then(async () => {
+      try {
+        const saved = await api.saveAnalysis({ ...content, version: latest.current.version });
+        latest.current = { ...latest.current, version: saved.version };
+        put(saved);
+        setProblem(null);
+      } catch (error) {
+        setProblem(error instanceof api.Outdated ? "outdated" : "failed");
+      }
+    });
+  };
+  return { analysis, edit, problem };
+}

@@ -52,3 +52,12 @@ test("comparing opens the World section with those countries", () => {
   expect([result.current.section, result.current.worldView, result.current.compared]).toEqual(
     ["world", "compare", ["FRA", "DEU"]]);
 });
+
+test("an event can be taken to the notebook as evidence", () => {
+  const { result } = renderHook(useTracker);
+  act(() => result.current.draftEvidence({ text: "Troops moved", url: "https://x.com/a" }));
+  const { section, notebookView, draft } = result.current;
+  expect([section, notebookView, draft?.text]).toEqual(["notebook", "analyses", "Troops moved"]);
+  act(() => result.current.clearDraft());
+  expect(result.current.draft).toBeNull();
+});

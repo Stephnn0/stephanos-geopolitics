@@ -1,4 +1,4 @@
-import { ago, amount, signed, titleCase, chance, dayLabel, monthLabel, ordinal } from "./format";
+import { chanceWord, ago, amount, signed, titleCase, chance, dayLabel, monthLabel, ordinal } from "./format";
 
 test("ago", () => {
   const now = Date.parse("2026-12-25T12:00:00Z");
@@ -44,4 +44,13 @@ test("a chance is never shown as impossible or certain", () => {
 
 test("months", () => {
   expect(monthLabel("2027-01")).toBe("Jan 2027");
+});
+
+test("every percentage has its ICD 203 word", () => {
+  const words = [1, 5, 6, 20, 21, 44, 45, 50, 55, 56, 79, 80, 94, 95, 99].map(chanceWord);
+  expect(words).toEqual([
+    "almost no chance", "almost no chance", "very unlikely", "very unlikely", "unlikely", "unlikely",
+    "roughly even chance", "roughly even chance", "roughly even chance", "likely", "likely",
+    "very likely", "very likely", "almost certain", "almost certain",
+  ]);
 });

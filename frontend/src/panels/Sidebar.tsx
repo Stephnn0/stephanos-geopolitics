@@ -5,7 +5,7 @@ import { LearnLink } from "../learn/LearnLink";
 import { useTracker } from "../state";
 import { CategoryFilter } from "./CategoryFilter";
 import { Loading } from "./Loading";
-import { EventSource, eventText, Outlets, Symbol } from "./EventText";
+import { AddToAnalysis, EventSource, eventText, Outlets, Symbol } from "./EventText";
 
 export function Sidebar({ feed }: { feed: TrackerEvent[] | undefined }) {
   const { categories } = useTracker();
@@ -28,7 +28,8 @@ export function Sidebar({ feed }: { feed: TrackerEvent[] | undefined }) {
               <span>{eventText(e)}</span>
               <Involved countries={e.involved} />
               <small>
-                <time dateTime={e.added_at}>{localTime(e.added_at)}</time>, <EventSource event={e} />, <Outlets count={e.outlets} />
+                <time dateTime={e.added_at}>{localTime(e.added_at)}</time>, <EventSource event={e} />, <Outlets count={e.outlets} />{" "}
+                <AddToAnalysis event={e} />
               </small>
             </li>
           ))}

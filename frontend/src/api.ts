@@ -1,4 +1,5 @@
 /** Typed fetch functions for the local API. All times are UTC ISO 8601. */
+import type { AnalysisBody } from "./ach";
 
 export type Window = "24h" | "3d" | "7d";
 export type Category = "cooperation" | "tension" | "protest" | "military" | "sanctions" | "violence";
@@ -143,6 +144,33 @@ export type Signpost = CountryRef & {
   new: boolean;
 };
 
+export type JournalForecast = {
+  id: number;
+  question: string;
+  country: CountryRef | null;
+  due: string;
+  created_at: string;
+  /** 1 happened, 0 did not, null still open. */
+  outcome: 0 | 1 | null;
+  resolved_at: string | null;
+  updates: { chance: number; reason: string; made_at: string }[];
+  /** Brier score: 0 is perfect, always saying 50% scores 0.25. */
+  score: number | null;
+};
+export type Calibration = {
+  resolved: number;
+  needed: number;
+  score: number | null;
+  bands: { from: number; to: number; count: number; average_chance: number; happened: number }[] | null;
+};
+export type Journal = { forecasts: JournalForecast[]; calibration: Calibration };
+export type NewForecast = { question: string; iso3: string | null; due: string; chance: number; reason: string };
+
+export type Analysis = AnalysisBody & { id: number; title: string; version: number; updated_at: string };
+
+/** A newer version was saved elsewhere, such as in another tab. */
+export class Outdated extends Error {}
+
 async function get<T>(path: string, params: Record<string, string>, signal?: AbortSignal): Promise<T> {
   const query = new URLSearchParams(params).toString();
   const resp = await fetch(`/api/${path}${query && `?${query}`}`, { signal });
@@ -155,6 +183,7 @@ async function send<T>(method: "POST" | "PUT" | "DELETE", path: string, body?: u
     method,
     ...(body !== undefined && { headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }),
   });
+  if (resp.status === 409) throw new Outdated(path);
   if (!resp.ok) throw new Error(`${path}: HTTP ${resp.status}`);
   return resp.json();
 }
@@ -205,3 +234,17 @@ export const addSignpost = (rule: Pick<Signpost, "iso3" | "metric" | "threshold"
   send<Signpost[]>("POST", "signposts", rule);
 export const removeSignpost = (id: number) => send<Signpost[]>("DELETE", `signposts/${id}`);
 export const seeSignposts = () => send<Signpost[]>("POST", "signposts/seen");
+
+export const fetchJournal = (signal?: AbortSignal) => get<Journal>("journal", {}, signal);
+export const addForecast = (f: NewForecast) => send<Journal>("POST", "journal", f);
+export const updateForecast = ({ id, ...estimate }: { id: number; chance: number; reason: string }) =>
+  send<Journal>("POST", `journal/${id}/updates`, estimate);
+export const resolveForecast = ({ id, happened }: { id: number; happened: boolean }) =>
+  send<Journal>("POST", `journal/${id}/resolve`, { happened });
+export const deleteForecast = (id: number) => send<Journal>("DELETE", `journal/${id}`);
+
+export const fetchAnalyses = (signal?: AbortSignal) => get<Analysis[]>("analyses", {}, signal);
+export const addAnalysis = (a: AnalysisBody & { title: string }) => send<Analysis>("POST", "analyses", a);
+export const saveAnalysis = ({ id, title, hypotheses, evidence, assumptions, version }: Analysis) =>
+  send<Analysis>("PUT", `analyses/${id}`, { title, hypotheses, evidence, assumptions, version });
+export const deleteAnalysis = (id: number) => send<Analysis[]>("DELETE", `analyses/${id}`);

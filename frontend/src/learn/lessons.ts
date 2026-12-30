@@ -227,7 +227,7 @@ export const LESSONS: Lesson[] = [
       "Evidence that fits every explanation tells you nothing, however dramatic it is. The valuable items are those that fit some and not others.",
       "Does it work? The evidence is mixed. In a 2019 experiment with 50 intelligence analysts, those trained in ACH did not follow all its steps. The results on bias were mixed, and the method may have made judgements less consistent. Use it to slow down and to show your reasoning to others. Do not treat the result as proof.",
     ],
-    tryIt: { label: "Choose an event and write down three explanations", section: "monitor" },
+    tryIt: { label: "Start an analysis with rival explanations", section: "notebook" },
     sources: [PRIMER, { label: "Experiment with 50 analysts, 2019", url: "https://strathprints.strath.ac.uk/69049/" }],
   },
   {
@@ -240,7 +240,7 @@ export const LESSONS: Lesson[] = [
       "The list protects you in two ways. It is harder to explain away a sign that you wrote down yourself last month. And it stops you from treating every loud headline as an alarm.",
       "You also need to know what is normal. Ten conflict reports a day may be ordinary for one country and extraordinary for another. That is what Unusual today measures: each country against its own recent past. It still only measures news. A quiet build-up that nobody reports will not show.",
     ],
-    tryIt: { label: "Check Unusual today above the country list", section: "monitor" },
+    tryIt: { label: "Open a country and set a signpost", section: "monitor" },
     sources: [PRIMER],
   },
   {
@@ -254,7 +254,7 @@ export const LESSONS: Lesson[] = [
       "Words alone are not enough, even with a standard. In an experiment, readers' understanding matched the scale only 32 percent of the time when they saw just the words. With the numbers printed beside the words, it rose to 66 percent. So always write both: likely, about 70 percent.",
       "Keep one more thing apart. How likely something is and how sure you are of your sources are different questions. Say both.",
     ],
-    tryIt: { label: "Read a headline and put a number on its claim", section: "monitor" },
+    tryIt: { label: "Give a forecast a number and see its word", section: "notebook" },
     sources: [
       { label: "Study of how readers understand ICD 203", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC6469752/" },
     ],
@@ -269,7 +269,7 @@ export const LESSONS: Lesson[] = [
       "From 2011 to 2015 the Good Judgment Project won a large US forecasting contest. Its accurate forecasters updated often as facts changed, worked in teams, and began with the outside view: how often do things like this usually happen? One hour of training helped, and the effect lasted at least a year.",
       "One forecast proves nothing about you. Judge yourself over many.",
     ],
-    tryIt: { label: "Pick a story and forecast how it ends", section: "monitor" },
+    tryIt: { label: "Write your first forecast", section: "notebook" },
     sources: [GOOD_JUDGMENT, { label: "How the Brier score works (Wikipedia)", url: "https://en.wikipedia.org/wiki/Brier_score" }],
   },
   {

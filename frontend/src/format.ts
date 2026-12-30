@@ -13,6 +13,8 @@ export const localTime = (iso: string) =>
 export const localDateTime = (iso: string) =>
   new Date(iso).toLocaleString([], { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
+export const localDay = (iso: string) => new Date(iso).toLocaleDateString([], { day: "numeric", month: "short" });
+
 /** One decimal with an explicit sign, using a real minus sign. */
 export function signed(n: number): string {
   const text = Math.abs(n).toFixed(1);
@@ -58,3 +60,14 @@ export function chance(p: number): string {
 /** "2027-01" as "Jan 2027". */
 export const monthLabel = (month: string) =>
   new Date(`${month}-01T00:00:00Z`).toLocaleDateString("en", { month: "short", year: "numeric", timeZone: "UTC" });
+
+/** The scale US intelligence agencies use (ICD 203). Always shown beside the number. */
+export function chanceWord(percent: number): string {
+  if (percent <= 5) return "almost no chance";
+  if (percent <= 20) return "very unlikely";
+  if (percent < 45) return "unlikely";
+  if (percent <= 55) return "roughly even chance";
+  if (percent < 80) return "likely";
+  if (percent < 95) return "very likely";
+  return "almost certain";
+}

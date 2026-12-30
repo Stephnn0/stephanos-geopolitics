@@ -8,7 +8,7 @@ import { CloseIcon } from "../icons";
 import { useCountry, useFacts, useHeadlines, useNow } from "../queries";
 import { useTracker } from "../state";
 import { useOverlay } from "../useOverlay";
-import { EventSource, eventText, Outlets, Symbol } from "./EventText";
+import { AddToAnalysis, EventSource, eventText, Outlets, Symbol } from "./EventText";
 import { Forecast } from "./Forecast";
 import { WINDOW_LABEL } from "./labels";
 import { Sanctions } from "./Sanctions";
@@ -165,7 +165,8 @@ function TopEvents({ iso3 }: { iso3: string }) {
             <span>{eventText(e)}</span>
             <Involved countries={e.involved} />
             <small>
-              <EventSource event={e} />, <Outlets count={e.outlets} />, {e.mentions.toLocaleString()} mentions
+              <EventSource event={e} />, <Outlets count={e.outlets} />, {e.mentions.toLocaleString()} mentions{" "}
+              <AddToAnalysis event={e} />
             </small>
           </li>
         ))}
