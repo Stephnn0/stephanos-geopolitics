@@ -1,6 +1,7 @@
 import type { TrackerEvent } from "../api";
 import { Involved } from "../flags";
 import { localTime } from "../format";
+import { LearnLink } from "../learn/LearnLink";
 import { useTracker } from "../state";
 import { CategoryFilter } from "./CategoryFilter";
 import { Loading } from "./Loading";
@@ -13,6 +14,7 @@ export function Sidebar({ feed }: { feed: TrackerEvent[] | undefined }) {
       <header>
         <h2>Latest events</h2>
         <CategoryFilter />
+        <LearnLink id="reading-events">How far to trust these</LearnLink>
       </header>
       {categories.length === 0 ? (
         <p className="muted">No categories selected.</p>

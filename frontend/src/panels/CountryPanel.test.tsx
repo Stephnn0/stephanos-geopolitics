@@ -159,5 +159,5 @@ test("covering the page makes it a modal dialog", () => {
 
 test("a top event carried by one outlet says so", async () => {
   render(panel("FRA", client()));
-  expect((await section("Top events")).getByText("1 outlet, not confirmed by others yet")).toBeTruthy();
+  expect((await section("Top events")).getByText("1 outlet so far")).toBeTruthy();
 });

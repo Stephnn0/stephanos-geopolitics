@@ -68,13 +68,14 @@ small { color: var(--muted); font-size: var(--small); }
 .notice { padding: var(--s2) var(--edge); background: var(--raised); font-variant-numeric: tabular-nums; }
 
 .tabs { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding-bottom: env(safe-area-inset-bottom); border-top: 1px solid var(--line); }
-.tabs button { display: grid; justify-items: center; gap: 2px; padding: var(--s2); color: var(--muted); font-size: var(--small); }
+.tabs button { display: grid; justify-items: center; gap: 2px; padding: var(--s2) 2px; color: var(--muted); font-size: 0.75rem; line-height: 1.2; text-align: center; }
 .tabs button[aria-current] { color: var(--brass); font-weight: 600; }
 
 /* Countries */
 .countries { padding: var(--s6) var(--edge) var(--s8); }
 .countries > header { max-width: 68ch; margin-bottom: var(--s6); }
 .unusual { margin-bottom: var(--s8); padding: var(--s3) var(--s4) var(--s4); border: 1px solid var(--line); border-radius: var(--radius); }
+.unusual h3 { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--s3); }
 .unusual > p { max-width: 68ch; }
 .unusual ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: var(--s1) var(--s4); margin-top: var(--s2); }
 .unusual button { display: grid; grid-template-columns: auto 1fr auto; column-gap: var(--s2); width: 100%; min-height: var(--row); align-content: center; border-radius: var(--radius); }

@@ -3,17 +3,26 @@ import { useSyncExternalStore } from "react";
 import type { Category, Window } from "./api";
 import { CATEGORIES } from "./categories";
 
-export type Section = "monitor" | "history";
+export type Section = "monitor" | "history" | "learn";
+
+/** Every screen, in the order the top bar shows them. */
+export const SECTIONS: { key: Section; label: string }[] = [
+  { key: "monitor", label: "Today" },
+  { key: "history", label: "History maps" },
+  { key: "learn", label: "Learn" },
+];
 
 type State = {
   section: Section;
   window: Window;
   categories: Category[];
   selected: string | null;
+  /** The lesson being read; null shows the list. */
+  lesson: string | null;
 };
 
 const ALL = CATEGORIES.map((c) => c.key);
-const INITIAL: State = { section: "monitor", window: "24h", categories: ALL, selected: null };
+const INITIAL: State = { section: "monitor", window: "24h", categories: ALL, selected: null, lesson: null };
 
 let state = INITIAL;
 const listeners = new Set<() => void>();
@@ -35,7 +44,8 @@ const actions = {
       categories: ALL.filter((k) => (k === c ? !state.categories.includes(k) : state.categories.includes(k))),
     }),
   allCategories: () => update({ categories: ALL }),
-  setSection: (section: Section) => update({ section }),
+  setSection: (section: Section) => update({ section, lesson: null }),
+  openLesson: (lesson: string) => update({ section: "learn", lesson }),
   select: (selected: string | null) => update({ selected }),
 };
 

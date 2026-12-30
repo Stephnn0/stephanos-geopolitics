@@ -30,7 +30,7 @@ test("a flagged country shows its count against its own normal, and opens", () =
 
 test("a country that is usually silent has no multiple", () => {
   show({ countries: [{ ...china, normal: 0, times: null }] });
-  expect(screen.getByRole("button").textContent).toContain("Usually none");
+  expect(screen.getByRole("listitem").textContent).toContain("Usually none");
 });
 
 test("shows nothing until the answer arrives", () => {

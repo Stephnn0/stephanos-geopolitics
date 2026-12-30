@@ -1,13 +1,8 @@
 import type { CountryScore, Status } from "../api";
 import { ago } from "../format";
 import { useNow } from "../queries";
-import { type Section, useTracker } from "../state";
+import { SECTIONS, useTracker } from "../state";
 import { CountrySearch } from "./CountrySearch";
-
-const SECTIONS: { key: Section; label: string }[] = [
-  { key: "monitor", label: "Today" },
-  { key: "history", label: "History maps" },
-];
 
 type Props = { status: Status | undefined; countries: CountryScore[] | undefined };
 

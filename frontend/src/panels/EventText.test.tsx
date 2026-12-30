@@ -4,8 +4,8 @@ import { Outlets } from "./EventText";
 afterEach(cleanup);
 const text = (count: number) => render(<Outlets count={count} />).container.textContent;
 
-test("one outlet is said to be unconfirmed", () => {
-  expect(text(1)).toBe("1 outlet, not confirmed by others yet");
+test("one outlet reads as provisional", () => {
+  expect(text(1)).toBe("1 outlet so far");
 });
 
 test("several outlets are counted, never called verified", () => {

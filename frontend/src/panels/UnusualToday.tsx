@@ -1,5 +1,6 @@
 import type { Unusual } from "../api";
 import { Flag } from "../flags";
+import { LearnLink } from "../learn/LearnLink";
 import { useTracker } from "../state";
 
 /** Countries far above their own normal level, which a plain count hides behind the big ones. */
@@ -8,7 +9,9 @@ export function UnusualToday({ data }: { data: Unusual | undefined }) {
   if (!data) return null;
   return (
     <section className="unusual" aria-label="Unusual today">
-      <h3>Unusual today</h3>
+      <h3>
+        Unusual today <LearnLink id="indicators">How this works</LearnLink>
+      </h3>
       {!data.ready ? (
         <p className="muted">
           Learning what is normal: {data.days} of {data.needed} days. A day counts when the app has nearly all of it.

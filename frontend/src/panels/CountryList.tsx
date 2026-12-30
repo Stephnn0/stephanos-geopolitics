@@ -2,6 +2,7 @@ import { type ReactNode, useState } from "react";
 import type { CountryScore } from "../api";
 import { colorFor } from "../colors";
 import { Flag } from "../flags";
+import { LearnLink } from "../learn/LearnLink";
 import { useTracker } from "../state";
 import { byContinent, type Continent } from "./continents";
 import { WINDOW_LABEL } from "./labels";
@@ -21,7 +22,8 @@ export function CountryList({ countries, children }: Props) {
         <h2>Most conflict news, last {WINDOW_LABEL[window]}</h2>
         <p className="muted">
           The number is how many reported events were about conflict, from accusations to fighting. Tension is their
-          share of the country's coverage, from 0 to 100. Not a risk rating.
+          share of the country's coverage, from 0 to 100. Not a risk rating.{" "}
+          <LearnLink id="tension-score">What does tension mean?</LearnLink>
         </p>
       </header>
       {children}

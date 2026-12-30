@@ -29,3 +29,11 @@ test("every component sees the same state", () => {
   act(() => a.result.current.select(null));
   expect(b.result.current.selected).toBeNull();
 });
+
+test("opening a lesson shows the Learn section, and leaving it clears the lesson", () => {
+  const { result } = renderHook(useTracker);
+  act(() => result.current.openLesson("sanctions"));
+  expect([result.current.section, result.current.lesson]).toEqual(["learn", "sanctions"]);
+  act(() => result.current.setSection("learn")); // the tab goes back to the list
+  expect(result.current.lesson).toBeNull();
+});

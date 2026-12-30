@@ -19,12 +19,12 @@ test("the top bar switches between today and the history maps", async () => {
   expect(screen.getByText("News from the last")).toBeTruthy();
 });
 
-test("on a phone the history maps are a third tab", async () => {
-  const { container } = render(<QueryClientProvider client={new QueryClient()}><App /></QueryClientProvider>);
-  const tabs = within(screen.getByRole("navigation", { name: "View" }));
-  await userEvent.click(tabs.getByRole("button", { name: "History maps" }));
-  expect(tabs.getByRole("button", { name: "History maps" }).getAttribute("aria-current")).toBe("page");
-  expect(tabs.getByRole("button", { name: "Countries" }).getAttribute("aria-current")).toBeNull();
-  await userEvent.click(tabs.getByRole("button", { name: "Latest events" }));
-  expect(container.querySelector(".app")!.getAttribute("data-view")).toBe("latest");
+test("the phone tabs are the same sections as the top bar", async () => {
+  render(<QueryClientProvider client={new QueryClient()}><App /></QueryClientProvider>);
+  const tabs = within(screen.getByRole("navigation", { name: "Sections, bottom" }));
+  const names = within(screen.getByRole("navigation", { name: "Sections" })).getAllByRole("button").map((b) => b.textContent);
+  expect(tabs.getAllByRole("button").map((b) => b.textContent)).toEqual(names);
+  await userEvent.click(tabs.getByRole("button", { name: "Learn" }));
+  expect(tabs.getByRole("button", { name: "Learn" }).getAttribute("aria-current")).toBe("page");
+  expect(screen.getByRole("heading", { name: "Learn geopolitics" })).toBeTruthy();
 });

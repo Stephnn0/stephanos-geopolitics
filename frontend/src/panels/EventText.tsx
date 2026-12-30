@@ -22,5 +22,5 @@ export function Symbol({ category }: { category: TrackerEvent["category"] }) {
 
 /** How many websites carry the story. Repeats of one agency report count too, so this is not proof. */
 export const Outlets = ({ count }: { count: number }) => (
-  <span className="outlets">{count === 1 ? "1 outlet, not confirmed by others yet" : `${count} outlets`}</span>
+  <span className="outlets">{count === 1 ? "1 outlet so far" : `${count} outlets`}</span>
 );

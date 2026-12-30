@@ -9,13 +9,13 @@ beforeEach(() => {
 });
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
-test("the phone tabs switch between countries and latest events", () => {
+test("within today, a phone switches between countries and latest events", () => {
   const { container } = render(<QueryClientProvider client={new QueryClient()}><App /></QueryClientProvider>);
   const app = container.querySelector(".app")!;
   const tab = (name: string) => screen.getByRole("button", { name });
-  expect(tab("Countries").getAttribute("aria-current")).toBe("page");
+  expect(tab("Countries").getAttribute("aria-pressed")).toBe("true");
   expect(app.getAttribute("data-view")).toBe("countries");
   act(() => tab("Latest events").click());
   expect(app.getAttribute("data-view")).toBe("latest");
-  expect(tab("Latest events").getAttribute("aria-current")).toBe("page");
+  expect(tab("Latest events").getAttribute("aria-pressed")).toBe("true");
 });

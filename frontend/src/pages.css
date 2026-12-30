@@ -1,0 +1,32 @@
+/* Learn, World and Notebook: reading pages that scroll as one. */
+.page { overflow-y: auto; overscroll-behavior: contain; padding: var(--s6) var(--edge) var(--s8); background: var(--ocean); }
+.page > header { max-width: 68ch; margin-bottom: var(--s6); }
+.page h2 { margin-bottom: var(--s1); font-size: var(--h2); font-weight: 750; line-height: 1.2; letter-spacing: -0.015em; }
+.page h3 { margin-bottom: var(--s1); font-size: var(--h3); font-weight: 700; line-height: 1.25; }
+
+.primary, .secondary { min-height: 2.75rem; padding: var(--s2) var(--s4); border-radius: var(--radius); font-weight: 600; }
+.primary { background: var(--brass); color: var(--ocean); }
+.secondary { border: 1px solid var(--line); }
+.secondary:hover { background: var(--raised); }
+:is(.primary, .secondary):disabled { opacity: 0.5; cursor: default; }
+
+.learn-link { min-height: 1.5rem; color: var(--muted); font-size: var(--small); font-weight: 400; text-decoration: underline; text-underline-offset: 3px; }
+.learn-link:hover { color: var(--ink); }
+
+.levels { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(20rem, 100%), 1fr)); gap: var(--s8); align-items: start; max-width: 80rem; }
+.levels ol { margin-top: var(--s3); border-top: 1px solid var(--line); }
+.levels li { border-bottom: 1px solid var(--line); }
+.levels li button { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); width: 100%; min-height: 3rem; padding: var(--s2); }
+.levels li button:hover { background: var(--raised); }
+
+.back { display: inline-flex; align-items: center; gap: var(--s1); min-height: 2.75rem; margin-left: -0.25rem; color: var(--muted); }
+.lesson article { max-width: 65ch; font-size: 1.0625rem; line-height: 1.6; }
+.lesson h2 { margin-bottom: var(--s4); font-size: 1.875rem; }
+.lesson h2:focus { outline: none; }
+.lesson article > p { margin-bottom: var(--s4); }
+.lesson article h3 { margin-top: var(--s8); }
+.lesson article li { padding: var(--s1) 0; }
+.lesson footer { display: flex; flex-wrap: wrap; gap: var(--s3); margin-top: var(--s8); }
+
+.views { margin: 0 var(--edge) var(--s3); background: var(--ocean); }
+@media (min-width: 768px) { .views { display: none; } }
