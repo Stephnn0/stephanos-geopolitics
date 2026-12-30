@@ -2,16 +2,20 @@
 
 Writes:
   backend/app/data/countries.csv        iso3,iso2,fips,name,continent   (from GeoNames countryInfo.txt)
+  backend/app/data/un_votes.csv         iso3,year,position              (from Harvard Dataverse)
   frontend/public/countries.geojson     properties: iso3, name (from Natural Earth 50m)
 """
 
 from __future__ import annotations
 
 import csv
+import io
 import json
 from pathlib import Path
 
 import httpx
+
+from app.countries import all_countries
 
 GEONAMES_URL = "https://download.geonames.org/export/dump/countryInfo.txt"
 NATURAL_EARTH_URL = (
@@ -19,8 +23,11 @@ NATURAL_EARTH_URL = (
     "geojson/ne_50m_admin_0_countries.geojson"
 )
 
+UN_VOTES_URL = "https://dataverse.harvard.edu/api/access/datafile/14098429"  # CC0
+
 ROOT = Path(__file__).resolve().parents[2]
 CSV_OUT = ROOT / "backend" / "app" / "data" / "countries.csv"
+UN_OUT = ROOT / "backend" / "app" / "data" / "un_votes.csv"
 GEOJSON_OUT = ROOT / "frontend" / "public" / "countries.geojson"
 
 # FIPS 10-4 codes GDELT emits that GeoNames does not list (GeoNames gives Palestine only "WE").
@@ -70,12 +77,33 @@ def slim_geojson(data: dict) -> dict:
     return {"type": "FeatureCollection", "features": features}
 
 
+def parse_un_votes(text: str) -> list[tuple[str, int, float]]:
+    """Bailey, Strezhnev and Voeten's ideal points -> (iso3, year, position), latest year only."""
+    rows = [r for r in csv.DictReader(io.StringIO(text)) if r["IdealPointFP"] not in ("", "NA")]
+    latest = max(int(r["year"]) for r in rows)
+    known = all_countries()
+    return sorted(
+        (r["iso3c"], latest, round(float(r["IdealPointFP"]), 3))
+        for r in rows
+        if int(r["year"]) == latest and r["iso3c"] in known
+    )
+
+
+def write_un_votes(text: str) -> None:
+    with UN_OUT.open("w", newline="", encoding="utf-8") as fh:
+        writer = csv.writer(fh)
+        writer.writerow(["iso3", "year", "position"])
+        writer.writerows(parse_un_votes(text))
+
+
 def main() -> None:
     with httpx.Client(timeout=60, follow_redirects=True) as client:
         info = client.get(GEONAMES_URL)
         info.raise_for_status()
         shapes = client.get(NATURAL_EARTH_URL)
         shapes.raise_for_status()
+        votes = client.get(UN_VOTES_URL)
+        votes.raise_for_status()
 
     rows = parse_country_info(info.text)
     CSV_OUT.parent.mkdir(parents=True, exist_ok=True)
@@ -83,6 +111,8 @@ def main() -> None:
         writer = csv.writer(fh)
         writer.writerow(["iso3", "iso2", "fips", "name", "continent"])
         writer.writerows(rows)
+
+    write_un_votes(votes.text)  # after countries.csv, which says which codes are known
 
     GEOJSON_OUT.parent.mkdir(parents=True, exist_ok=True)
     slim = slim_geojson(shapes.json())

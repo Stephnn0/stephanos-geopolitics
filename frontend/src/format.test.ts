@@ -1,4 +1,4 @@
-import { ago, amount, signed, titleCase } from "./format";
+import { ago, amount, signed, titleCase, dayLabel, ordinal } from "./format";
 
 test("ago", () => {
   const now = Date.parse("2026-12-25T12:00:00Z");
@@ -25,4 +25,14 @@ test("titleCase calms GDELT's capitals", () => {
   expect(titleCase("THE US")).toBe("The US");
   expect(titleCase("UK")).toBe("UK");
   expect(titleCase("")).toBe("Unknown");
+});
+
+test("ordinals, including the teens", () => {
+  expect([1, 2, 3, 4, 11, 12, 13, 21, 102, 111].map(ordinal)).toEqual(
+    ["1st", "2nd", "3rd", "4th", "11th", "12th", "13th", "21st", "102nd", "111th"]);
+});
+
+test("a day keeps its date whatever the reader's time zone", () => {
+  expect(dayLabel("2026-12-24")).toMatch(/24/);
+  expect(dayLabel("2026-12-01")).not.toMatch(/30/);
 });

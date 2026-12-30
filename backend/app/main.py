@@ -3,11 +3,10 @@
 import asyncio
 import contextlib
 import logging
-import sqlite3
-from collections.abc import AsyncIterator, Iterator
+from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from pathlib import Path
-from typing import Annotated, Literal
+from typing import Annotated
 
 import httpx
 from fastapi import Depends, FastAPI, HTTPException, Query, Request
@@ -26,7 +25,6 @@ from app.db import (
     iso_utc,
     latest_events,
     located_events,
-    reader,
     top_events,
 )
 from app.datasets import DatasetClient
@@ -35,11 +33,12 @@ from app.facts import FactsClient, FactsUnavailable
 from app.gdelt import CATEGORY_LABELS
 from app.headlines import HeadlineClient
 from app.ingest import SyncStatus, run_forever
+from app.routes import world
+from app.routes.deps import Db, KnownCountry, Window
 
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_DB_PATH = ROOT / "data" / "geo.db"
 DEFAULT_FRONTEND = ROOT / "frontend" / "dist"
-Window = Literal["24h", "3d", "7d"]
 NO_EVENTS = {"score": None, "change": None, "events": 0, "conflicts": 0}
 USER_AGENT = "geo-tracker/0.1 (local app)"
 HOSTS = ["127.0.0.1", "localhost", "testserver"]  # the last is what TestClient calls itself
@@ -65,13 +64,6 @@ def selected_categories(categories: str | None = None) -> list[str]:
     return chosen
 
 
-def known_country(iso3: str) -> str:
-    if iso3 not in all_countries():
-        raise HTTPException(404, "unknown country")
-    return iso3
-
-
-KnownCountry = Annotated[str, Depends(known_country)]
 Categories = Annotated[list[str], Depends(selected_categories)]
 
 
@@ -111,6 +103,7 @@ def create_app(
             conn.close()
 
     app = FastAPI(title="Geo Tracker", lifespan=lifespan)
+    app.state.db_path = db_path or DEFAULT_DB_PATH
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=HOSTS)
 
     @app.middleware("http")
@@ -124,15 +117,6 @@ def create_app(
     @app.get("/api/health")
     def health() -> dict[str, str]:
         return {"status": "ok"}
-
-    def request_db() -> Iterator[sqlite3.Connection]:
-        conn = reader(db_path or DEFAULT_DB_PATH)
-        try:
-            yield conn
-        finally:
-            conn.close()
-
-    Db = Annotated[sqlite3.Connection, Depends(request_db)]
 
     @app.get("/api/status")
     def status(conn: Db) -> dict:
@@ -204,6 +188,8 @@ def create_app(
             return await app.state.facts.get(iso3)
         except FactsUnavailable:
             raise HTTPException(503, "World Bank data is unavailable") from None
+
+    app.include_router(world.router)
 
     if frontend.is_dir():  # last, so it never shadows an API route
         app.mount("/", Frontend(directory=frontend, html=True))

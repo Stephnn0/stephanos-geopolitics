@@ -17,4 +17,5 @@ export const BackIcon = () => <Icon d="M12.5 5 7.5 10 12.5 15" />;
 export const NextIcon = () => <Icon d="M7.5 5 12.5 10 7.5 15" />;
 export const PlayIcon = () => <Icon d="M6.5 4V16L16 10Z" />;
 export const PauseIcon = () => <Icon d="M7 4.5V15.5M13 4.5V15.5" />;
+export const GlobeIcon = () => <Icon d="M10 2.75A7.25 7.25 0 1 1 10 17.25 7.25 7.25 0 0 1 10 2.75M2.75 10H17.25M10 2.75C12.5 5 13 7.5 13 10 13 12.5 12.5 15 10 17.25 7.5 15 7 12.5 7 10 7 7.5 7.5 5 10 2.75" />;
 export const BookIcon = () => <Icon d="M10 5.5C8 4 5.5 3.75 2.75 4V15.5C5.5 15.25 8 15.5 10 17 12 15.5 14.5 15.25 17.25 15.5V4C14.5 3.75 12 4 10 5.5ZM10 5.5V17" />;

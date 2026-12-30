@@ -1,0 +1,22 @@
+import type { CountryScore } from "../api";
+import { Relationship } from "../panels/Relationship";
+import { useTracker, type WorldView } from "../state";
+
+const VIEWS: { key: WorldView; label: string }[] = [{ key: "pair", label: "Two countries" }];
+
+/** Beyond one country's news: relationships, comparison and the global picture. */
+export function World({ countries }: { countries: CountryScore[] }) {
+  const { worldView, setWorldView } = useTracker();
+  return (
+    <main className="page world">
+      <div className="segments" role="group" aria-label="World view">
+        {VIEWS.map(({ key, label }) => (
+          <button key={key} aria-pressed={worldView === key} onClick={() => setWorldView(key)}>
+            {label}
+          </button>
+        ))}
+      </div>
+      {worldView === "pair" && <Relationship countries={countries} />}
+    </main>
+  );
+}

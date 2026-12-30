@@ -2,7 +2,7 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from app.db import cache_get, cache_put, connect, prune, processed_stamps, save_file
+from app.db import cache_get, cache_put, connect, events_between, prune, processed_stamps, save_file
 from tests.gdelt_rows import make_event
 
 NOW = datetime(2026, 12, 25, 12, 0, tzinfo=UTC)
@@ -110,3 +110,16 @@ def test_totals_from_an_older_version_are_rebuilt(tmp_path):
     conn.execute("ALTER TABLE totals DROP COLUMN conflicts")
     conn.close()
     assert _totals(connect(tmp_path / "geo.db"))[0][3] == 1
+
+
+def test_events_between_two_countries_in_either_direction(conn):
+    def event(i, minutes, a, b, **changes):
+        return make_event(id=i, added_at=NOW - timedelta(minutes=minutes), actor1_iso3=a, actor2_iso3=b,
+                          **{"url": f"https://x/{i}", **changes})
+
+    save_file(conn, "20261225120000", [
+        event(1, 30, "USA", "CHN"), event(2, 15, "CHN", "USA"), event(3, 0, "USA", "RUS"),
+        event(4, 45, "CHN", "USA", url="https://x/2"),  # same article
+    ])
+    assert [e["id"] for e in events_between(conn, "USA", "CHN", 10)] == [2, 1]
+    assert [e["id"] for e in events_between(conn, "CHN", "USA", 1)] == [2]

@@ -161,3 +161,12 @@ test("a top event carried by one outlet says so", async () => {
   render(panel("FRA", client()));
   expect((await section("Top events")).getByText("1 outlet so far")).toBeTruthy();
 });
+
+test("a relation can be opened as a pair", async () => {
+  replies["country/FRA"] = detail({ hostile: [{ iso3: "RUS", iso2: "RU", name: "Russia", events: 12, avg_goldstein: -4.2 }] });
+  render(panel("FRA", client()));
+  const relations = await section("Relations");
+  act(() => relations.getByRole("button", { name: "History with Russia" }).click());
+  const { section: open, pair } = renderHook(useTracker).result.current;
+  expect([open, pair]).toEqual(["world", ["FRA", "RUS"]]);
+});

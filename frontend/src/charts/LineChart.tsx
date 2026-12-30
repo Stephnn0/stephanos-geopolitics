@@ -1,0 +1,98 @@
+import { type PointerEvent, useState } from "react";
+import { niceMax, segments } from "./line";
+
+export type Series = { name: string; color: string; values: (number | null)[] };
+type Props = { label: string; labels: string[]; series: Series[]; format?: (value: number) => string };
+
+const plain = (value: number) => value.toLocaleString();
+
+/** Lines over time, on one axis that starts at zero. */
+export function LineChart({ label, labels, series, format = plain }: Props) {
+  const [at, setAt] = useState<number | null>(null);
+  const max = niceMax(Math.max(0, ...series.flatMap((s) => s.values.map((v) => v ?? 0))));
+  const last = labels.length - 1;
+  const show = (v: number | null) => (v === null ? "No data" : format(v));
+
+  const point = (e: PointerEvent<HTMLDivElement>) => {
+    const box = e.currentTarget.getBoundingClientRect();
+    const share = (e.clientX - box.left) / box.width;
+    setAt(Math.min(last, Math.max(0, Math.round(share * last))));
+  };
+  const share = at === null || last < 1 ? 50 : (100 * at) / last;
+  const known = at !== null && series.some((s) => s.values[at] !== null);
+
+  return (
+    <figure className="chart" aria-label={label}>
+      <ul className="legend">
+        {series.map((s) => (
+          <li key={s.name}>
+            <i style={{ background: s.color }} />
+            {s.name}
+          </li>
+        ))}
+      </ul>
+      <div className="plot" onPointerMove={point} onPointerDown={point} onPointerLeave={() => setAt(null)}>
+        <span className="top">{format(max)}</span>
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          <path className="grid" d="M0 0H100M0 50H100M0 100H100" />
+          {series.map((s) => {
+            const { line, dots } = segments(s.values, max);
+            return (
+              <g key={s.name} stroke={s.color}>
+                <path className="line" d={line} />
+                <path className="dots" d={dots} />
+              </g>
+            );
+          })}
+          {at !== null && <path className="cursor" d={`M${share} 0V100`} />}
+        </svg>
+        {at !== null && (
+          <div className="tip" role="status" style={share > 50 ? { right: `${100 - share}%` } : { left: `${share}%` }}>
+            <strong>{labels[at]}</strong>
+            {known ? (
+              series.map((s) => (
+                <span key={s.name}>
+                  <i style={{ background: s.color }} />
+                  {s.name} {show(s.values[at])}
+                </span>
+              ))
+            ) : (
+              <span>No data</span>
+            )}
+          </div>
+        )}
+      </div>
+      <p className="ends">
+        <span>{labels[0]}</span>
+        {last > 0 && <span>{labels[last]}</span>}
+      </p>
+      <details>
+        <summary>Show as table</summary>
+        <div className="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Date</th>
+                {series.map((s) => (
+                  <th scope="col" key={s.name}>
+                    {s.name}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {labels.map((day, i) => (
+                <tr key={day}>
+                  <th scope="row">{day}</th>
+                  {series.map((s) => (
+                    <td key={s.name}>{show(s.values[i])}</td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </details>
+    </figure>
+  );
+}

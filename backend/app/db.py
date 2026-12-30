@@ -377,6 +377,20 @@ def counterparts(conn: sqlite3.Connection, window: str, iso3: str) -> list[dict]
     return [dict(r) for r in rows]
 
 
+def events_between(conn: sqlite3.Connection, a: str, b: str, limit: int) -> list[dict]:
+    """The newest events where one acted on the other, one per article."""
+    rows = conn.execute(
+        # SQLite fills the bare columns from the row that holds MAX(added_at).
+        f"""SELECT {EVENT_COLUMNS.replace("added_at", "MAX(added_at) AS added_at")} FROM (
+                SELECT * FROM events WHERE actor1_iso3 = :a AND actor2_iso3 = :b
+                UNION ALL
+                SELECT * FROM events WHERE actor1_iso3 = :b AND actor2_iso3 = :a
+            ) GROUP BY url ORDER BY 2 DESC, id DESC LIMIT :limit""",
+        {"a": a, "b": b, "limit": limit},
+    )
+    return [_event(r) for r in rows]
+
+
 def cache_get(path: Path, key: str) -> tuple[Any, datetime] | None:
     """(value, fetched_at) or None."""
     with closing(reader(path)) as conn:

@@ -81,3 +81,7 @@ export function useFeed() {
 export function useUnusual() {
   return useQuery({ queryKey: ["live", "unusual"], queryFn: ({ signal }) => api.fetchUnusual(signal) });
 }
+
+export function usePair(a: string, b: string) {
+  return useQuery({ queryKey: ["live", "pair", a, b], queryFn: ({ signal }) => api.fetchPair(a, b, signal) });
+}

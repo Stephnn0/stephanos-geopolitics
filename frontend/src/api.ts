@@ -70,6 +70,24 @@ export type Unusual = {
   countries: (CountryRef & { conflicts: number; normal: number; times: number | null })[];
 };
 
+/** Null means no data for that day. `full` is false when part of the day is missing. */
+export type PairDay = {
+  day: string;
+  conflicts: number | null;
+  cooperation: number | null;
+  goldstein: number | null;
+  full: boolean;
+};
+
+export type PairDetail = {
+  a: CountryRef;
+  b: CountryRef;
+  days: PairDay[];
+  /** UN General Assembly positions. `rank` is how close b is to a among all countries. */
+  votes: { year: number; a: number; b: number; gap: number; rank: number; of: number } | null;
+  events: TrackerEvent[];
+};
+
 async function get<T>(path: string, params: Record<string, string>, signal?: AbortSignal): Promise<T> {
   const query = new URLSearchParams(params).toString();
   const resp = await fetch(`/api/${path}${query && `?${query}`}`, { signal });
@@ -95,3 +113,6 @@ export const fetchHeadlines = (iso3: string, signal?: AbortSignal) =>
 
 export const fetchFacts = (iso3: string, signal?: AbortSignal) =>
   get<Fact[]>(`country/${iso3}/facts`, {}, signal);
+
+export const fetchPair = (a: string, b: string, signal?: AbortSignal) =>
+  get<PairDetail>(`pair/${a}/${b}`, {}, signal);

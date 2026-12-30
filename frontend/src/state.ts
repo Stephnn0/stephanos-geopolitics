@@ -3,11 +3,13 @@ import { useSyncExternalStore } from "react";
 import type { Category, Window } from "./api";
 import { CATEGORIES } from "./categories";
 
-export type Section = "monitor" | "history" | "learn";
+export type Section = "monitor" | "world" | "history" | "learn";
+export type WorldView = "overview" | "pair" | "compare";
 
 /** Every screen, in the order the top bar shows them. */
 export const SECTIONS: { key: Section; label: string }[] = [
   { key: "monitor", label: "Today" },
+  { key: "world", label: "World" },
   { key: "history", label: "History maps" },
   { key: "learn", label: "Learn" },
 ];
@@ -19,10 +21,21 @@ type State = {
   selected: string | null;
   /** The lesson being read; null shows the list. */
   lesson: string | null;
+  worldView: WorldView;
+  /** The two countries of the relationship view. */
+  pair: [string, string];
 };
 
 const ALL = CATEGORIES.map((c) => c.key);
-const INITIAL: State = { section: "monitor", window: "24h", categories: ALL, selected: null, lesson: null };
+const INITIAL: State = {
+  section: "monitor",
+  window: "24h",
+  categories: ALL,
+  selected: null,
+  lesson: null,
+  worldView: "overview",
+  pair: ["USA", "CHN"],
+};
 
 let state = INITIAL;
 const listeners = new Set<() => void>();
@@ -46,6 +59,8 @@ const actions = {
   allCategories: () => update({ categories: ALL }),
   setSection: (section: Section) => update({ section, lesson: null }),
   openLesson: (lesson: string) => update({ section: "learn", lesson }),
+  setWorldView: (worldView: WorldView) => update({ worldView }),
+  openPair: (a: string, b: string) => update({ section: "world", worldView: "pair", pair: [a, b] }),
   select: (selected: string | null) => update({ selected }),
 };
 

@@ -38,3 +38,12 @@ export const titleCase = (s: string) =>
         .replace(INITIALS, (m) => m.toUpperCase())
         .replace(/(^|[\s\-(])\p{L}/gu, (m) => m.toUpperCase())
     : "Unknown";
+
+export function ordinal(n: number): string {
+  const teens = n % 100 >= 11 && n % 100 <= 13;
+  return `${n}${(!teens && ["", "st", "nd", "rd"][n % 10]) || "th"}`;
+}
+
+/** "2026-12-24" as a short date. It is a UTC day, so it is not shifted to local time. */
+export const dayLabel = (day: string) =>
+  new Date(`${day}T00:00:00Z`).toLocaleDateString([], { day: "numeric", month: "short", timeZone: "UTC" });

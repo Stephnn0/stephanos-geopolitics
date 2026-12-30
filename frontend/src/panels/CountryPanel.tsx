@@ -176,8 +176,8 @@ function Relations({ iso3 }: { iso3: string }) {
       {hostile.length + friendly.length === 0 && (
         <p className="muted">No other country appears in 5 or more events with this one.</p>
       )}
-      {hostile.length > 0 && <Pairs title="Most hostile" pairs={hostile} />}
-      {friendly.length > 0 && <Pairs title="Most cooperative" pairs={friendly} />}
+      {hostile.length > 0 && <Pairs title="Most hostile" iso3={iso3} pairs={hostile} />}
+      {friendly.length > 0 && <Pairs title="Most cooperative" iso3={iso3} pairs={friendly} />}
       {hostile.length + friendly.length > 0 && (
         <p className="muted note">Average event tone from −10 (hostile) to +10 (cooperative).</p>
       )}
@@ -185,8 +185,8 @@ function Relations({ iso3 }: { iso3: string }) {
   );
 }
 
-function Pairs({ title, pairs }: { title: string; pairs: Pair[] }) {
-  const { select } = useTracker();
+function Pairs({ title, iso3, pairs }: { title: string; iso3: string; pairs: Pair[] }) {
+  const { select, openPair } = useTracker();
   return (
     <>
       <h4>{title}</h4>
@@ -196,7 +196,9 @@ function Pairs({ title, pairs }: { title: string; pairs: Pair[] }) {
             <button onClick={() => select(p.iso3)}>
               <Flag iso2={p.iso2} /> {p.name}
             </button>
-            <small>{p.events.toLocaleString()} events</small>
+            <button className="learn-link" aria-label={`History with ${p.name}`} onClick={() => openPair(iso3, p.iso3)}>
+              {p.events.toLocaleString()} events
+            </button>
             <span className="number">{signed(p.avg_goldstein)}</span>
           </li>
         ))}

@@ -37,3 +37,11 @@ test("opening a lesson shows the Learn section, and leaving it clears the lesson
   act(() => result.current.setSection("learn")); // the tab goes back to the list
   expect(result.current.lesson).toBeNull();
 });
+
+test("opening a pair shows it in the World section", () => {
+  const { result } = renderHook(useTracker);
+  expect([result.current.worldView, result.current.pair]).toEqual(["overview", ["USA", "CHN"]]);
+  act(() => result.current.openPair("FRA", "DEU"));
+  expect(result.current.section).toBe("world");
+  expect([result.current.worldView, result.current.pair]).toEqual(["pair", ["FRA", "DEU"]]);
+});
