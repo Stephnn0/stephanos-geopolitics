@@ -1,4 +1,5 @@
 import type { CountryScore, PairDetail } from "../api";
+import { BLUE, RED } from "../categories";
 import { LineChart } from "../charts/LineChart";
 import { dayLabel, ordinal } from "../format";
 import { LearnLink } from "../learn/LearnLink";
@@ -50,8 +51,8 @@ function Detail({ data }: { data: PairDetail }) {
               label={`Events between ${a.name} and ${b.name} by day`}
               labels={days.map((d) => dayLabel(d.day))}
               series={[
-                { name: "Conflict", color: "#d43d42", values: days.map((d) => d.conflicts) },
-                { name: "Cooperation", color: "#1f78d6", values: days.map((d) => d.cooperation) },
+                { name: "Conflict", color: RED, values: days.map((d) => d.conflicts) },
+                { name: "Cooperation", color: BLUE, values: days.map((d) => d.cooperation) },
               ]}
             />
             {partial > 0 && (

@@ -1,3 +1,4 @@
+import { BLUE } from "../categories";
 import { LineChart } from "../charts/LineChart";
 import { chance, monthLabel } from "../format";
 import { useForecast } from "../queries";
@@ -30,7 +31,7 @@ export function Forecast({ iso3 }: { iso3: string }) {
           <LineChart
             label="Chance of conflict by month"
             labels={data.months.map((m) => monthLabel(m.month))}
-            series={[{ name: "Chance", color: "#1f78d6", values: data.months.map((m) => 100 * m.chance) }]}
+            series={[{ name: "Chance", color: BLUE, values: data.months.map((m) => 100 * m.chance) }]}
             format={(v) => chance(v / 100)}
             axis={(v) => `${v}%`}
           />

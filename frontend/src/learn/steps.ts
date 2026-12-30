@@ -47,12 +47,12 @@ const STEPS_OF: Record<BlockKey, Step[]> = {
   security: [
     lesson("tension-score"),
     tool("beginner", "guide", "See what the numbers mean", "Good and bad news, the counts, and the four levels of tension.", { section: "monitor", todayView: "guide" }),
-    tool("beginner", "countries", "Find the busiest countries", "Every country by continent, with the most bad news first. Tap one for its details.", { section: "monitor", todayView: "countries" }),
+    tool("beginner", "countries", "Find the busiest countries", "The top five for good news, bad news and both, then every country by continent. Tap one for its details.", { section: "monitor", todayView: "countries" }),
     lesson("alliances-deterrence"),
     lesson("country-risk"),
     tool("intermediate", "risk", "See where fighting is likely", "A monthly conflict forecast, and an index of global risk since 1985.", { section: "world", worldView: "overview" }),
     lesson("indicators"),
-    tool("advanced", "watch", "Set your own alerts", "Open a country, press Watch, and add a signpost. The app tells you when it is crossed.", { section: "monitor", todayView: "countries" }),
+    tool("advanced", "watch", "Set your own alerts", "Open a country, press Watch, and add a signpost. The app tells you when it is crossed, and your watchlist is here.", { section: "notebook", notebookView: "watchlist" }),
   ],
   resources: [
     tool("beginner", "rank-rents", "See who lives off resources", "How much of each economy comes from oil, gas, minerals and forests.", ranking("rents")),

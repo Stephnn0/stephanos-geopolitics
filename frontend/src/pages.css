@@ -23,7 +23,6 @@
 .lesson article li { padding: var(--s1) 0; }
 .lesson footer { display: flex; flex-wrap: wrap; gap: var(--s3); margin-top: var(--s8); }
 
-.views { margin: 0 var(--edge) var(--s3); background: var(--page); }
 
 
 /* Charts and tables */
@@ -104,7 +103,7 @@
 .rules button { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; color: var(--muted); }
 .country .fields { gap: var(--s3); margin: var(--s3) 0 0; }
 .number-field { flex: 0 1 7rem; }
-.problem { margin-top: var(--s2); color: #b3261e; }
+.problem { margin-top: var(--s2); color: var(--problem); }
 
 /* Notebook */
 .notebook > .segments { width: fit-content; margin-bottom: var(--s6); }
@@ -135,8 +134,8 @@
 .scroll .grid :is(th, td) { min-width: 11rem; padding: var(--s2) var(--s3) var(--s2) 0; vertical-align: top; text-align: left; }
 .scroll .grid tbody th { font-weight: 600; }
 .grid th small { display: block; font-weight: 400; }
-.grid select[data-mark="I"] { border-color: #b0620f; }
-.grid select[data-mark="II"] { border-color: #d43d42; }
+.grid select[data-mark="I"] { border-color: #dd9527; }
+.grid select[data-mark="II"] { border-color: #f0686c; }
 .field select, .rules select, .grid select { font-size: 1rem; }
   .grid, .grid tbody, .grid tr, .grid :is(th, td) { display: block; }
   .grid thead { display: none; }
@@ -151,10 +150,10 @@
 .saved strong { color: var(--accent); font-size: var(--small); }
 /* Five choices do not fit in one row on a phone, so they take two */
 .world > .segments { display: flex; flex-wrap: wrap; } .world > .segments button { flex: 1 1 30%; padding: 0 var(--s2); }
-@media (max-width: 359px) { .views button { padding: 0 2px; font-size: 0.9375rem; } .world > .segments button { padding: 0 2px; font-size: 0.875rem; } .tabs button { font-size: 0.6875rem; } }
+@media (max-width: 359px) { .world > .segments button { padding: 0 2px; font-size: 0.875rem; } .tabs button { font-size: 0.6875rem; } }
 
 /* Sources */
-.logo { display: inline-grid; flex: none; place-items: center; width: 2rem; height: 2rem; overflow: hidden; border: 1px solid var(--line); border-radius: 8px; background: var(--page); color: var(--muted); font-size: 0.875rem; font-weight: 750; line-height: 1; }
+.logo { display: inline-grid; flex: none; place-items: center; width: 2rem; height: 2rem; overflow: hidden; border: 1px solid var(--line); border-radius: 8px; background: #eef2f6; color: #44566a; font-size: 0.875rem; font-weight: 750; line-height: 1; }
 .logo img { width: 1.375rem; height: 1.375rem; object-fit: contain; }
 a > .logo { width: 1rem; height: 1rem; border: 0; border-radius: 3px; font-size: 0.6875rem; vertical-align: -0.2em; }
 a > .logo img { width: 100%; height: 100%; }

@@ -15,7 +15,7 @@ test("search: type, Enter, open", async () => {
   render(<CountrySearch countries={countries} />);
   const box = screen.getByRole("combobox", { name: "Find a country" });
   await userEvent.type(box, "nig");
-  expect(screen.getAllByRole("option").map((o) => o.textContent)).toEqual(["🇳🇪 Niger", "🇳🇬 Nigeria"]);
+  expect(screen.getAllByRole("option").map((o) => o.textContent)).toEqual([" Niger", " Nigeria"]);
   await userEvent.type(box, "{ArrowDown}{Enter}");
   expect(tracker().selected).toBe("NGA");
   expect((box as HTMLInputElement).value).toBe("");

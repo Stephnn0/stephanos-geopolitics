@@ -300,7 +300,7 @@ export const LESSONS: Lesson[] = [
       "Warning is not prediction. It means deciding in advance what you would expect to see if something were beginning, and then watching for it.",
       "Imagine you worry that a border dispute could turn violent. Write a list now, while you are calm: reserves called up, diplomats sent home, field hospitals moved, airspace closed. Each item should be something you could really observe, and something that would be rare in normal times.",
       "The list protects you in two ways. It is harder to explain away a sign that you wrote down yourself last month. And it stops you from treating every loud headline as an alarm.",
-      "You also need to know what is normal. Ten conflict reports a day may be ordinary for one country and extraordinary for another. That is what Unusual today measures: each country against its own recent past. It still only measures news. A quiet build-up that nobody reports will not show.",
+      "You also need to know what is normal. Ten conflict reports a day may be ordinary for one country and extraordinary for another. The signpost called Bad news is unusual does this: it measures each country against its own recent past. It still only measures news. A quiet build-up that nobody reports will not show.",
     ],
     tryIt: { label: "Open a country and set a signpost", section: "monitor" },
     sources: [PRIMER],

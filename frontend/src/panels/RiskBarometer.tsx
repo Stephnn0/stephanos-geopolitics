@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { CountryScore, RiskMonth } from "../api";
+import { BLUE, RED } from "../categories";
 import { LineChart } from "../charts/LineChart";
 import { monthLabel } from "../format";
 import { useRisk } from "../queries";
@@ -70,7 +71,7 @@ export function RiskBarometer({ countries }: { countries: CountryScore[] }) {
             <LineChart
               label={`Share of articles about risk involving ${name}, by month`}
               labels={own.map((m) => monthLabel(m.month))}
-              series={[{ name: "Share of articles", color: "#1f78d6", values: own.map((m) => m.value) }]}
+              series={[{ name: "Share of articles", color: BLUE, values: own.map((m) => m.value) }]}
               format={(v) => `${v}%`}
             />
           ) : (
@@ -78,8 +79,8 @@ export function RiskBarometer({ countries }: { countries: CountryScore[] }) {
               label="Threats and acts by month"
               labels={world.map((m) => monthLabel(m.month))}
               series={[
-                { name: "Threats", color: "#1f78d6", values: world.map((m) => m.threats) },
-                { name: "Acts", color: "#d43d42", values: world.map((m) => m.acts) },
+                { name: "Threats", color: BLUE, values: world.map((m) => m.threats) },
+                { name: "Acts", color: RED, values: world.map((m) => m.acts) },
               ]}
             />
           )}

@@ -1,16 +1,16 @@
 import type { CountryRef } from "./api";
 import { useTracker } from "./state";
 
-/** "FR" -> the French flag. Drawn by the system's emoji font, so nothing is downloaded. */
-export const flagEmoji = (iso2: string) =>
-  String.fromCodePoint(...[...iso2].map((c) => c.charCodeAt(0) - 65 + 0x1f1e6));
+/** Drawings from the flag-icons package, built into the app. Each loads only when it is shown. */
+const FILES = import.meta.glob<string>("../node_modules/flag-icons/flags/4x3/??.svg", { eager: true, query: "?url", import: "default" });
+
+export const flagUrl = (iso2: string): string | undefined => FILES[`../node_modules/flag-icons/flags/4x3/${iso2.toLowerCase()}.svg`];
 
 /** Always shown beside the country's name, so screen readers can skip it. */
-export const Flag = ({ iso2 }: { iso2: string }) => (
-  <span className="flag" aria-hidden="true">
-    {flagEmoji(iso2)}
-  </span>
-);
+export function Flag({ iso2 }: { iso2: string }) {
+  const url = flagUrl(iso2);
+  return url ? <img className="flag" src={url} alt="" width={24} height={18} loading="lazy" /> : null;
+}
 
 export function Involved({ countries }: { countries: CountryRef[] }) {
   const { openCountry } = useTracker();

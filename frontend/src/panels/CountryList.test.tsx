@@ -22,8 +22,8 @@ test("shows ten per continent, then all on request", () => {
 
 test("a row says how much news is bad and good, and names its tension level", () => {
   render(<CountryList countries={countries} />);
-  const rows = screen.getAllByRole("listitem");
-  expect(rows[0].textContent).toContain("🇫🇷");
+  const rows = within(screen.getByRole("region", { name: "Africa" })).getAllByRole("listitem");
+  expect(rows[0].querySelector("img.flag")).toBeTruthy();
   expect(rows[0].textContent).toContain("50 bad, 50 good");
   expect(rows[0].textContent).toContain("Not enough data"); // never a 0
   expect(rows[1].textContent).toContain("Tension 20High");
@@ -31,9 +31,9 @@ test("a row says how much news is bad and good, and names its tension level", ()
   expect(renderHook(useTracker).result.current.selected).toBe("A1");
 });
 
-test("says what the numbers are, and when there is nothing yet", () => {
+test("says where the numbers are explained, and when there is nothing yet", () => {
   const { rerender } = render(<CountryList countries={countries} />);
-  expect(screen.getByText(/not a risk rating/)).toBeTruthy();
+  expect(screen.getByRole("button", { name: "What do the numbers mean?" })).toBeTruthy();
   rerender(<CountryList countries={[]} />);
   expect(screen.getByText(/No news stored for this period yet/)).toBeTruthy();
 });

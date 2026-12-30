@@ -5,7 +5,7 @@ import { CATEGORIES } from "./categories";
 import type { Level } from "./learn/lessons";
 
 export type Section = "learn" | "monitor" | "countries" | "world" | "history" | "notebook";
-export type NotebookView = "forecasts" | "analyses";
+export type NotebookView = "forecasts" | "analyses" | "watchlist";
 export type WorldView = "overview" | "rankings" | "straits" | "pair" | "compare" | "sources";
 /** What the path shows: things to read, things to use, or both. */
 export type Kind = "all" | "lesson" | "tool";

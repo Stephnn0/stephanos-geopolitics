@@ -1,34 +1,28 @@
-import { type ReactNode, useState } from "react";
+import { useState } from "react";
 import type { CountryScore } from "../api";
 import { useTracker } from "../state";
 import { byContinent, type Continent } from "./continents";
 import { CountryRow } from "./CountryRow";
-import { WINDOW_LABEL } from "./labels";
 import { Loading } from "./Loading";
+import { TopCountries } from "./TopCountries";
 
 const TOP = 10;
 
-type Props = { countries: CountryScore[] | undefined; children?: ReactNode };
-
-/** `children` sit between the explanation and the list. */
-export function CountryList({ countries, children }: Props) {
-  const { window, setTodayView } = useTracker();
+/** The top five lists, then every country by continent. */
+export function CountryList({ countries }: { countries: CountryScore[] | undefined }) {
+  const { setTodayView } = useTracker();
   const groups = byContinent(countries ?? []);
   return (
     <main className="countries">
-      <header>
-        <h2>Most bad news, last {WINDOW_LABEL[window]}</h2>
-        <p className="muted">
-          Red is bad news and blue is good news. Tension, from 0 to 100, is how much of a country's news is bad. It is
-          not a risk rating.{" "}
-          <button className="learn-link" onClick={() => setTodayView("guide")}>
-            What do the numbers mean?
-          </button>
-        </p>
-      </header>
-      {children}
+      <TopCountries countries={countries ?? []} />
       {!countries && <Loading label="Loading countries" rows={10} />}
       {countries && groups.length === 0 && <p className="muted">No news stored for this period yet.</p>}
+      <div className="all-countries">
+        <h2>All countries</h2>
+        <button className="learn-link" onClick={() => setTodayView("guide")}>
+          What do the numbers mean?
+        </button>
+      </div>
       <div className="continents">
         {groups.map((g) => (
           <ContinentList key={g.continent} group={g} />

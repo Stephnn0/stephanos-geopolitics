@@ -16,7 +16,7 @@ afterEach(cleanup);
 test("each latest event shows the flags of the countries involved", async () => {
   render(<Sidebar feed={feed} />);
   expect(screen.getByText(/Niger → Unknown/)).toBeTruthy();
-  expect(screen.getByRole("button", { name: "Niger" }).textContent).toBe("🇳🇪 Niger");
+  expect(screen.getByRole("button", { name: "Niger" }).textContent).toBe(" Niger");
   await userEvent.click(screen.getByRole("button", { name: "France" }));
   expect(tracker().selected).toBe("FRA");
 });

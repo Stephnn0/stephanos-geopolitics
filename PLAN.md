@@ -439,6 +439,16 @@ The app is organised by what geopolitics is made of: geography, political power,
 - [x] Tension has four named levels, and each country shows its bad and good counts.
 - [x] Today has an Explained tab.
 
+## Sixth stage: a clearer Today, dark blue
+
+- [x] Today opens with the top five countries for good news, bad news and both. View and period are in one menu.
+- [x] The watchlist moved to the Notebook. Unusual today was removed from the page; its signpost stays.
+- [x] Dark blue and gray colours. Flags are drawings from the `flag-icons` package, stored in the app.
+
+## Next: predictions
+
+Designed in [docs/predictions.md](docs/predictions.md), not started.
+
 ## Later ideas
 
 1. A daily written brief per country from an LLM, citing the stored events.

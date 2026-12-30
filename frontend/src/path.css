@@ -23,7 +23,7 @@
 
 /* A block opens with its own banner. It is ink, because color says the level of a step. */
 .block { margin-bottom: 3.5rem; }
-.block > header { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--s3); align-items: center; padding: var(--s4); border-radius: 16px; background: var(--ink); color: var(--page); }
+.block > header { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--s3); align-items: center; padding: var(--s4); border-radius: 16px; background: var(--raised); }
 .block > header .icon { width: 1.75rem; height: 1.75rem; }
 .block > header h2 { margin: 0; font-size: var(--h2); font-weight: 800; line-height: 1.2; }
 .block > header h2:focus { outline: none; }
@@ -88,7 +88,6 @@
 .index h3 { padding-bottom: var(--s2); border-bottom: 1px solid var(--line); }
 .index ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr)); column-gap: var(--s6); }
 .index li button { display: flex; align-items: center; gap: var(--s3); width: 100%; min-height: 2.75rem; padding: 0 var(--s2); border-radius: 9px; }
-.index .flag { font-size: 1.375rem; line-height: 1; }
 
 .nation > .back { display: flex; width: 100%; }
 .page.nation > header { max-width: none; margin-bottom: var(--s6); }

@@ -1,8 +1,8 @@
 import type { Category } from "./api";
 
 export type Mood = "good" | "bad";
-const BLUE = "#1f78d6";
-const RED = "#d43d42";
+export const BLUE = "#5aa5f5";
+export const RED = "#f0686c";
 
 /** Countries working together is good news; everything else is one against another. Same split as GDELT's. */
 export const moodOf = (category: Category): Mood => (category === "cooperation" ? "good" : "bad");

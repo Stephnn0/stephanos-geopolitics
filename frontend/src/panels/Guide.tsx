@@ -39,7 +39,7 @@ export function Guide({ countries }: { countries: CountryScore[] }) {
         <h3>The numbers beside a country</h3>
         <MoodBar bad={EXAMPLE.words + EXAMPLE.actions} events={1000} />
         <p>
-          These count events in the period you chose at the top. Large countries are in the news more, so their counts are
+          These count events in the period you chose in the menu at the top. Large countries are in the news more, so their counts are
           always bigger. The list puts the most bad news first.
         </p>
       </section>

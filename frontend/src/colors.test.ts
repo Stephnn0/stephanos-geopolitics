@@ -22,8 +22,13 @@ test("the number on a level can always be read", () => {
     return 0.2126 * r + 0.7152 * g + 0.0722 * b;
   };
   for (const level of LEVELS) {
-    const text = needsDarkText(level.from) ? "#22313a" : "#ffffff"; // --ink and --page in styles.css
+    const text = needsDarkText(level.from) ? "#0d1826" : "#ffffff"; // as in .score, styles.css
     const [a, b] = [light(text), light(level.color)].sort((x, y) => y - x);
     expect((a + 0.05) / (b + 0.05), level.label).toBeGreaterThanOrEqual(4.5);
   }
+});
+
+test("more tension is brighter, so the worst stands out on the dark page", () => {
+  const brightness = LEVELS.map(({ color }) => [1, 3, 5].reduce((sum, i) => sum + parseInt(color.slice(i, i + 2), 16), 0));
+  expect(brightness).toEqual([...brightness].sort((a, b) => a - b));
 });

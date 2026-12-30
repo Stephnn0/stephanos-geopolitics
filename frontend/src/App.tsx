@@ -1,7 +1,6 @@
 import { type ReactNode, useEffect } from "react";
 import { ClockIcon, FlagsIcon, GlobeIcon, MapIcon, NoteIcon, BookIcon } from "./icons";
 import { notice } from "./panels/notice";
-import { PeriodBar } from "./panels/PeriodBar";
 import { TopBar } from "./panels/TopBar";
 import { useCountries, useLiveUpdates, useSignposts, useStatus } from "./queries";
 import { Countries } from "./sections/Countries";
@@ -21,14 +20,8 @@ const ICONS: Record<Section, () => ReactNode> = {
   learn: BookIcon,
 };
 
-const VIEWS = [
-  { key: "countries", label: "By country" },
-  { key: "latest", label: "Latest events" },
-  { key: "guide", label: "Explained" },
-] as const;
-
 export function App() {
-  const { section, setSection, select, selected, todayView, setTodayView } = useTracker();
+  const { section, setSection, select, selected } = useTracker();
   const today = section === "monitor";
   const open = today && selected !== null;
   const status = useStatus();
@@ -53,16 +46,6 @@ export function App() {
           countries={countries.data}
           met={signposts.data?.filter((s) => s.new).length}
         />
-        {today && (
-          <div className="views segments" role="group" aria-label="Show">
-            {VIEWS.map(({ key, label }) => (
-              <button key={key} aria-pressed={todayView === key} onClick={() => setTodayView(key)}>
-                {label}
-              </button>
-            ))}
-          </div>
-        )}
-        {today && todayView === "countries" && <PeriodBar />}
         {message && (
           <p className="notice" role="status">
             {message}

@@ -26,21 +26,21 @@ Without internet, the page still opens and shows the last data it stored, with i
 ## Using it
 
 - The app has one phone-style layout on every screen, with the six sections in a bar at the bottom.
-- **Today** is the start screen, with three tabs: the countries, the latest events, and **Explained**, which says what every number and colour means.
+- **Today** is the start screen. It opens with three top fives: most good news, most bad news and most news overall. The button beside the search box switches to the latest events or to **Explained**, which says what every number and colour means, and sets the period.
+- **An event** is something one side did or said to another, found in a news story by GDELT's computer. One story can hold several events, and several stories can report the same one.
 - **Blue is good news, red is bad news.** Diplomacy is good; accusations, threats, protests, sanctions, military moves and violence are bad. A computer decides by the kind of event, not by who is right.
 - **Learning** has 22 lessons and 21 tools on one trail, with a module for each building block. Filter it by Beginner, Medium or Advanced, and show only tools or only lessons. Nothing is locked. What you finish is remembered in this browser only, not in `data/geo.db`.
 - **Countries** has a page for each country: form of government, up to five top politicians, founding, history and all eight blocks. Neighbours are links to their own pages.
-- **The main list** on Today groups countries by continent. The most bad news comes first. Each row shows how many events were bad and good, and the tension.
-- **Time window** (24 hours, 3 days, 7 days) above the list, drives the list and the country panel.
+- **All countries**, below the top fives, groups countries by continent. The most bad news comes first. Each row shows how many events were bad and good, and the tension.
+- **The period** (24 hours, 3 days, 7 days) drives the top fives, the list and the country panel.
 - **Latest events** shows the newest reports, with the flags of the countries involved. Click a flag to open that country.
 - **Categories**, in the dropdown under Latest events, filter the event lists. They never change a count or a score.
 - **Click a country**, or type its name in the search box, for its score, headlines, top events, relations and key facts. Press Esc to close it.
 - A country opens over the page. The server only accepts connections from this computer, so another device such as a phone cannot open it.
-- **Unusual today** compares each country's bad news with its own normal day. It needs 7 nearly complete days before it says anything.
-- **Watch** in a country's panel keeps it at the top of Today. **Signposts** tell you when a country crosses a line you set, once, inside the app. They look at the last 24 hours.
+- **Watch** in a country's panel keeps it in your watchlist, in the Notebook. **Signposts** tell you when a country crosses a line you set, once, inside the app. They look at the last 24 hours.
 - **World** has the global risk index, rankings of all countries on 20 figures, conflict forecasts, straits and canals, the relationship between any two countries, a comparison of up to four, and the sources.
 - **Sources**, inside World, shows the news websites and reporters that appear most, with names, addresses and logos, and every dataset the app uses. Open a website or reporter to see their latest stories.
-- **Notebook** has two parts. Forecasts take a date and a chance, and get a score once you record the answer. Analyses test rival explanations against the same evidence. Any event has an "Add to analysis" link.
+- **Notebook** has three parts. The watchlist holds the countries you follow. Forecasts take a date and a chance, and get a score once you record the answer. Analyses test rival explanations against the same evidence. Any event has an "Add to analysis" link.
 - **Maps** shows 20 world maps from 3000 BC to 2019. Move the slider or press play, click a territory to see who held it, and click a leading power to follow its size through time.
 
 The change shown in the country panel compares a window with the one before it, so it needs twice the window in unbroken history: 2 days for the 24-hour view, 6 for 3 days, 14 for 7 days. A gap of more than 3 hours starts that count again.
@@ -68,6 +68,10 @@ score = 100 × (material conflict + 0.35 × verbal conflict) / (all events + 50)
 Each term is a sum of weights. Using a share keeps the score from simply measuring media attention. The order of the list does not have that protection: it is a plain count, so heavily covered countries such as the United States rank high. The cap stops one viral story from dominating, and the added 50 damps thinly covered countries. A country with fewer than 10 events in the window is gray, which means "not enough data", never "calm". The constants are in `backend/app/scoring.py`.
 
 Only some events count: root events that involve two countries or a political or armed actor, in a known country, dated within a week of being reported.
+
+## Predictions
+
+Not built yet. The plan is in [docs/predictions.md](docs/predictions.md).
 
 ## Limits
 
@@ -129,6 +133,7 @@ The design and build plan are in `PLAN.md`.
 - Country codes and continents: [GeoNames](https://www.geonames.org/), CC BY 4.0
 - History maps before 1900: [historical-basemaps](https://github.com/aourednik/historical-basemaps), GPL-3.0
 - History maps from 1914: [CShapes 2.0](https://icr.ethz.ch/data/cshapes/) (Schvitz et al.), CC BY-NC-SA 4.0 on its website, GPL in the R package used here
+- Flags: [flag-icons](https://github.com/lipis/flag-icons), MIT
 - Typeface: [Nunito](https://github.com/googlefonts/nunito), SIL Open Font License
 
 Check the two map licences before publishing or selling this app: one forbids commercial use.

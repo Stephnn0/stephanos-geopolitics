@@ -2,7 +2,6 @@ import { act, cleanup, render, renderHook, screen } from "@testing-library/react
 import userEvent from "@testing-library/user-event";
 import type { Status } from "../api";
 import { resetTracker, useTracker } from "../state";
-import { PeriodBar } from "./PeriodBar";
 import { TopBar } from "./TopBar";
 
 const minutesAgo = (n: number) => new Date(Date.now() - n * 60_000).toISOString();
@@ -27,16 +26,9 @@ test("signposts that came true show in every section", async () => {
   const { setSection } = renderHook(useTracker).result.current;
   act(() => setSection("history"));
   await userEvent.click(screen.getByRole("button", { name: "2 signposts met" }));
-  expect(renderHook(useTracker).result.current.section).toBe("monitor");
+  expect(renderHook(useTracker).result.current).toMatchObject({ section: "notebook", notebookView: "watchlist" });
   rerender(<TopBar status={status()} countries={[]} met={1} />);
   expect(screen.getByRole("button", { name: "1 signpost met" })).toBeTruthy();
   rerender(<TopBar status={status()} countries={[]} />);
   expect(screen.queryByRole("button", { name: /met$/ })).toBeNull();
-});
-
-test("the window buttons are one choice", async () => {
-  render(<PeriodBar />);
-  await userEvent.click(screen.getByRole("button", { name: "7 days" }));
-  expect(screen.getByRole("button", { name: "7 days" }).getAttribute("aria-pressed")).toBe("true");
-  expect(screen.getByRole("button", { name: "24 hours" }).getAttribute("aria-pressed")).toBe("false");
 });

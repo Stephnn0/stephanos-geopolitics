@@ -18,6 +18,14 @@ test("switches between forecasts and analyses, and says where notes are kept", a
   expect(await screen.findByRole("region", { name: "New analysis" })).toBeTruthy();
 });
 
+test("the watchlist is part of the notebook", async () => {
+  vi.stubGlobal("fetch", async () => new Response("[]"));
+  const { result } = renderHook(useTracker);
+  act(() => result.current.setNotebookView("watchlist"));
+  render(<QueryClientProvider client={new QueryClient()}><Notebook countries={[]} /></QueryClientProvider>);
+  expect(await screen.findByRole("region", { name: "Your watchlist" })).toBeTruthy();
+});
+
 test("any event can be added to an analysis", () => {
   const event = { id: 1, added_at: "2026-12-25T12:00:00Z", iso3: "EGY", category: "violence", actor1: "NAVY", actor2: "", place: "Suez", mentions: 3, url: "https://x.com/a", involved: [], outlets: 2 } as unknown as TrackerEvent;
   render(<EventList events={[event]} />);

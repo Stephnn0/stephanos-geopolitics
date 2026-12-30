@@ -94,7 +94,7 @@ test("event text names actors, category and place, with the source as a link", a
   render(panel("FRA", client()));
   const events = await section("Top events");
   expect(events.getByText("France → Unknown: Protest, Paris, France")).toBeTruthy();
-  expect(events.getByRole("button", { name: "France" }).textContent).toBe("🇫🇷 France");
+  expect(events.getByRole("button", { name: "France" }).querySelector("img.flag")).toBeTruthy();
   expect(events.getByRole("link", { name: "example.com" }).getAttribute("href")).toBe("https://www.example.com/a");
 });
 
