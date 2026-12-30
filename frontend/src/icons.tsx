@@ -6,6 +6,7 @@ const Icon = ({ d }: { d: string }) => (
 );
 
 export const CloseIcon = () => <Icon d="M5 5 15 15M15 5 5 15" />;
+export const RefreshIcon = () => <Icon d="M16.5 10A6.5 6.5 0 1 1 14.4 5.2L16.5 7.2M16.5 3V7.2H12.3" />;
 export const ChevronIcon = () => <Icon d="M5 7.5 10 12.5 15 7.5" />;
 export const SearchIcon = () => <Icon d="M9 3.5A5.5 5.5 0 1 1 9 14.5 5.5 5.5 0 0 1 9 3.5M13 13 17 17" />;
 export const ListIcon = () => <Icon d="M7.5 5H17M7.5 10H17M7.5 15H17M3 5H3.01M3 10H3.01M3 15H3.01" />;
@@ -41,3 +42,6 @@ export const BoltIcon = () => <Icon d="M6 6H14V14H6ZM8 3.25V6M12 3.25V6M8 14V16.
 export const HourglassIcon = () => <Icon d="M5 3H15M5 17H15M6 3C6 7 9 8.5 9 10S6 13 6 17M14 3C14 7 11 8.5 11 10S14 13 14 17" />;
 export const FlagsIcon = () => <Icon d="M4 17.5V3M4 3.5H11.5L10 6.25 11.5 9H4M10.5 11H17L15.5 13.25 17 15.5H10.5V11" />;
 export const RankIcon = () => <Icon d="M4 17V11H8V17M8 17V4H12V17M12 17V8H16V17M2.5 17H17.5" />;
+export const QuestionIcon = () => <Icon d="M10 2.75A7.25 7.25 0 1 1 10 17.25 7.25 7.25 0 0 1 10 2.75M7.75 8A2.25 2.25 0 1 1 10.75 10.1C10.2 10.35 10 10.75 10 11.25M10 13.75H10.01" />;
+export const SmileIcon = () => <Icon d="M10 2.75A7.25 7.25 0 1 1 10 17.25 7.25 7.25 0 0 1 10 2.75M7.5 8H7.51M12.5 8H12.51M6.75 11.5C7.5 13 8.7 13.75 10 13.75S12.5 13 13.25 11.5" />;
+export const FrownIcon = () => <Icon d="M10 2.75A7.25 7.25 0 1 1 10 17.25 7.25 7.25 0 0 1 10 2.75M7.5 8H7.51M12.5 8H12.51M6.75 13.75C7.5 12.25 8.7 11.5 10 11.5S12.5 12.25 13.25 13.75" />;

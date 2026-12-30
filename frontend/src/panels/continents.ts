@@ -2,12 +2,9 @@ import type { CountryScore } from "../api";
 
 export type Continent = { continent: string; conflicts: number; countries: CountryScore[] };
 
-/** Countries with any news, grouped by continent. Most conflict events first at both levels. */
+/** Countries grouped by continent. Most conflict events first at both levels. */
 export function byContinent(countries: CountryScore[]): Continent[] {
-  const groups = Map.groupBy(
-    countries.filter((c) => c.events > 0),
-    (c) => c.continent,
-  );
+  const groups = Map.groupBy(countries, (c) => c.continent);
   return [...groups]
     .map(([continent, members]) => ({
       continent,

@@ -21,7 +21,7 @@ test("every lesson is on the path once, at its own level", () => {
 
 test("every feature is on the path", () => {
   const places = STEPS.flatMap((s) => (s.kind === "tool" ? [Object.values(s.open).join(" ")] : []));
-  for (const place of ["countries", "history", "monitor latest", "monitor countries", "monitor guide", "world pair", "world compare", "world straits", "world overview", "world sources", "notebook watchlist", "notebook analyses", "notebook forecasts"]) {
+  for (const place of ["globe", "history", "globe latest", "globe countries", "globe guide", "world pair", "world compare", "world straits", "world overview", "world sources", "notebook watchlist", "notebook analyses", "notebook forecasts"]) {
     expect(places).toContain(place);
   }
   expect(places.filter((p) => p.startsWith("world rankings")).length).toBeGreaterThan(3);

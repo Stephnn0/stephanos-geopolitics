@@ -27,19 +27,22 @@ Without internet, the page still opens and shows the last data it stored, with i
 
 ## Using it
 
-- The app has one phone-style layout on every screen, with the six sections in a bar at the bottom.
-- **Today** is the start screen. It opens with three top fives: most good news, most bad news and most news overall. The button beside the search box switches to the latest events or to **Explained**, which says what every number and colour means, and sets the period.
+- The app has one phone-style layout on every screen, with the five sections in a bar at the bottom.
+- **Globe** is the start screen. Drag to turn it, scroll or pinch to zoom, or type a name to fly there. Pointing at a country shows its flag, capital and leaders; a click opens its page over the globe (on a touch screen, a second tap). A few areas without a page are gray. Borders are Natural Earth's, which show who controls an area, not who has a right to it.
+- **The news now**, on the left of the globe, shows when the app last checked for news, how many events there were, and the top 3 news of the last 24 hours: the most mentioned stories, each about something else. The round arrow checks for news at once; GDELT publishes every 15 minutes, so there is not always something new. On a phone, tap **News today** to open it.
+- **The buttons beside the globe** each open one window over it: good news, bad news and most news (the top 20 countries), all countries, the latest events, and **Explained**, which says what every number and colour means. Esc or a click beside it closes it.
 - **An event** is something one side did or said to another, found in a news story by GDELT's computer. One story can hold several events, and several stories can report the same one.
+- **The short description** under an event is what the story's own website says about it, not a summary by this app. It is fetched when the event is first shown and kept as long as the event. Some websites refuse or have none; then the headline is shown, or nothing.
 - **Blue is good news, red is bad news.** Diplomacy is good; accusations, threats, protests, sanctions, military moves and violence are bad. A computer decides by the kind of event, not by who is right.
 - **Learning** has 22 lessons and 21 tools on one trail, with a module for each building block. Filter it by Beginner, Medium or Advanced, and show only tools or only lessons. Nothing is locked. What you finish is remembered in this browser only, not in `data/geo.db`.
-- **Countries** has a page for each country: form of government, up to five top politicians, founding, history and all eight blocks. Neighbours are links to their own pages.
+- **Each country has a page**: form of government, up to five top politicians, founding, history and all eight blocks. Neighbours are links to their own pages.
 - **The news since 2020**, on each country's page, shows tension by month and one year at a time: up to 100 main events with their sources, the people named in the most weeks, and the websites behind the events. Counts come from one day a week, so they are about a seventh of all news.
 - **People in the news**, in the country panel, lists who the last 7 days of stories name. A computer finds the names. It can confuse two people, take a place for a person, or list someone who is only mentioned. People are ranked by how many separate weeks or days they appear, because that removes most mistakes. GDELT's archive never names Emmanuel Macron, Xi Jinping, Kim Jong Un, Mohammed bin Salman or Rishi Sunak, so they are missing from past years. News from now on includes them.
-- **All countries**, below the top fives, groups countries by continent. The most bad news comes first. Each row shows how many events were bad and good, and the tension.
-- **The period** (24 hours, 3 days, 7 days) drives the top fives, the list and the country panel.
+- **All countries** groups countries by continent. The most bad news comes first. Each row shows how many events were bad and good, and the tension.
+- **The period** (24 hours, 3 days, 7 days) is chosen above each list, and also drives the country panel.
 - **Latest events** shows the newest reports, with the flags of the countries involved. Click a flag to open that country.
 - **Categories**, in the dropdown under Latest events, filter the event lists. They never change a count or a score.
-- **Click a country**, or type its name in the search box, for its score, headlines, top events, relations and key facts. Press Esc to close it.
+- **Click a country in any list** for its score, headlines, top events, relations and key facts. Press Esc to close it.
 - A country opens over the page. The server only accepts connections from this computer, so another device such as a phone cannot open it.
 - **Watch** in a country's panel keeps it in your watchlist, in the Notebook. **Signposts** tell you when a country crosses a line you set, once, inside the app. They look at the last 24 hours.
 - **World** has the global risk index, rankings of all countries on 20 figures, conflict forecasts, straits and canals, the relationship between any two countries, a comparison of up to four, and the sources.
@@ -100,6 +103,7 @@ The server, never the page, downloads public data from these hosts. Nothing you 
 | Host | For | Checked |
 |---|---|---|
 | `data.gdeltproject.org`, `api.gdeltproject.org` | events, headlines, reporters | every 5 minutes; when you open a country |
+| the news websites themselves, on the public internet only | the short description of a story; the website sees your internet address, as if you had opened the story | for the top 3 and the 30 latest events after each check; for other events when they are first shown |
 | `api.worldbank.org` | key facts, comparison, rankings | when needed |
 | `query.wikidata.org`, `www.cia.gov` | current leaders; names of news websites | when you open a country page; Wikidata also every 5 minutes for new websites |
 | `icons.duckduckgo.com` | logos of news websites; it learns which websites the app lists | when a logo is first shown |

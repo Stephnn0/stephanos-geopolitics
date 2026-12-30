@@ -1,4 +1,4 @@
-import type { EventCore, TrackerEvent } from "../api";
+import type { EventCore, Summary, TrackerEvent } from "../api";
 import { CATEGORY, moodOf } from "../categories";
 import { titleCase } from "../format";
 import { domainOf } from "../links";
@@ -8,6 +8,12 @@ import { SourceLink } from "./SourceLink";
 
 export const eventText = (e: EventCore) =>
   `${titleCase(e.actor1)} → ${titleCase(e.actor2)}: ${CATEGORY[e.category].label}, ${e.place}`;
+
+/** What the story is about, in its website's own words; its headline if that is all there is. */
+export const Story = ({ summary }: { summary: Summary | undefined }) => {
+  const text = summary?.text ?? summary?.title;
+  return text ? <p className="gist">{text}</p> : null;
+};
 
 export const EventSource = ({ event }: { event: EventCore }) => (
   <SourceLink url={event.url}>

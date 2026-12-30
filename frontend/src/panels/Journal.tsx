@@ -28,7 +28,7 @@ export function Journal({ countries }: { countries: CountryScore[] }) {
       <NewForecast countries={countries} />
       <div>
         <h2>Open forecasts</h2>
-        {open.length === 0 && <p className="muted">None yet. Pick a story from Today and say how it ends.</p>}
+        {open.length === 0 && <p className="muted">None yet. Pick a story from the latest events and say how it ends.</p>}
         {open.map((f) => (
           <Item key={f.id} forecast={f} />
         ))}

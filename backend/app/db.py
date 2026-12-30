@@ -175,6 +175,9 @@ CREATE TABLE IF NOT EXISTS analyses (
     updated_at TEXT NOT NULL
 );
 
+-- What a story's own page says it is about, kept as long as its events. A NULL body means it says nothing.
+CREATE TABLE IF NOT EXISTS summaries (url TEXT PRIMARY KEY, title TEXT, body TEXT, fetched_at TEXT NOT NULL);
+
 CREATE TABLE IF NOT EXISTS cache (
     key        TEXT PRIMARY KEY,
     value      TEXT NOT NULL,

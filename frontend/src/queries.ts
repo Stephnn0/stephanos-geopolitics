@@ -25,6 +25,36 @@ export function useLiveUpdates() {
   }, [version, client]);
 }
 
+/** Checks for new events now. What it brings is fetched as after any other check. */
+export function useRefresh() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: api.refresh,
+    onSuccess: async (status) => {
+      await client.cancelQueries({ queryKey: ["status"] });
+      client.setQueryData(["status"], status);
+    },
+  });
+}
+
+export function useTop() {
+  return useQuery({ queryKey: ["live", "top"], queryFn: ({ signal }) => api.fetchTop(signal) });
+}
+
+const MOST = 40; // the server answers no more at once
+
+/** Short descriptions of the stories behind these events. The first time they can take some seconds. */
+export function useSummaries(events: { id: number }[] | undefined) {
+  const ids = (events ?? []).slice(0, MOST).map((e) => e.id);
+  return useQuery({
+    queryKey: ["summaries", ids],
+    queryFn: ({ signal }) => api.fetchSummaries(ids, signal),
+    enabled: ids.length > 0,
+    staleTime: 60 * 60_000,
+    placeholderData: (previous) => previous, // keyed by event, so an older answer is never wrong
+  });
+}
+
 export function useCountries() {
   const { window } = useTracker();
   return useQuery({

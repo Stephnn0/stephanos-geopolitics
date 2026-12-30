@@ -31,7 +31,7 @@ afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
 const client = () => new QueryClient({ defaultOptions: { queries: { retry: false } } });
 const panel = (iso3: string, c: QueryClient) => (
-  <QueryClientProvider client={c}><CountryPanel iso3={iso3} name={iso3 === "FRA" ? "France" : "Germany"} /></QueryClientProvider>
+  <QueryClientProvider client={c}><CountryPanel iso3={iso3} /></QueryClientProvider>
 );
 const section = async (name: string) => within(await screen.findByRole("region", { name }));
 
@@ -48,14 +48,13 @@ test("a null score says so instead of showing 0", async () => {
   expect(container.querySelector(".score")).toBeNull();
 });
 
-test("switching from A to B never shows A's data under B's name", async () => {
+test("switching from A to B never leaves A's data on screen", async () => {
   let arrive!: (d: CountryDetail) => void;
   replies["country/DEU"] = new Promise((r) => (arrive = r));
   const c = client();
   const { rerender } = render(panel("FRA", c));
   await screen.findByText("58");
   rerender(panel("DEU", c));
-  expect(screen.getByRole("heading", { name: "Germany" })).toBeTruthy();
   expect(screen.queryByText("58")).toBeNull();
   await act(async () => arrive(detail({ iso3: "DEU", name: "Germany", score: 12 })));
   expect(await screen.findByText("12")).toBeTruthy();
@@ -139,21 +138,6 @@ test("no facts and failed facts read differently", async () => {
   delete replies["country/FRA/facts"];
   render(panel("FRA", client()));
   expect(await screen.findByText("Key facts are unavailable right now.")).toBeTruthy();
-});
-
-test("takes focus when it opens and gives it back when it closes", async () => {
-  const opener = document.body.appendChild(document.createElement("button"));
-  opener.focus();
-  const { unmount } = render(panel("FRA", client()));
-  expect(document.activeElement).toBe(screen.getByRole("dialog", { name: "France" }));
-  unmount();
-  expect(document.activeElement).toBe(opener);
-  opener.remove();
-});
-
-test("it covers the page, so it is a modal dialog", () => {
-  render(panel("FRA", client()));
-  expect(screen.getByRole("dialog", { name: "France" }).getAttribute("aria-modal")).toBe("true");
 });
 
 test("the header names the level and counts good and bad news", async () => {

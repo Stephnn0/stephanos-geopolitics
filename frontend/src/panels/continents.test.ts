@@ -15,8 +15,7 @@ test("most conflict first, for continents and the countries in them", () => {
   ]);
 });
 
-test("ties go by events, then name; countries without any news are left out", () => {
+test("ties go by events, then name; countries without any news come last", () => {
   const [g] = byContinent([c("B", "Asia", 0, 5), c("A", "Asia", 0, 5), c("C", "Asia", 0, 9), c("D", "Asia", 0, 0), c("E", "Oceania", 0, 0)]);
-  expect(g.countries.map((x) => x.name)).toEqual(["C", "A", "B"]);
-  expect(byContinent([c("E", "Oceania", 0, 0)])).toEqual([]);
+  expect(g.countries.map((x) => x.name)).toEqual(["C", "A", "B", "D"]);
 });

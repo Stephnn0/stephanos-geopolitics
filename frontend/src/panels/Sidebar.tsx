@@ -3,17 +3,18 @@ import { moodOf } from "../categories";
 import { Involved } from "../flags";
 import { localTime } from "../format";
 import { LearnLink } from "../learn/LearnLink";
+import { useSummaries } from "../queries";
 import { useTracker } from "../state";
 import { CategoryFilter } from "./CategoryFilter";
 import { Loading } from "./Loading";
-import { AddToAnalysis, EventSource, eventText, MoodLabel, Outlets, Symbol } from "./EventText";
+import { AddToAnalysis, EventSource, eventText, MoodLabel, Outlets, Story, Symbol } from "./EventText";
 
 export function Sidebar({ feed }: { feed: TrackerEvent[] | undefined }) {
   const { categories, goTo } = useTracker();
+  const { data: summaries } = useSummaries(feed);
   return (
     <section aria-label="Latest events" className="sidebar">
       <header>
-        <h2>Latest events</h2>
         <CategoryFilter />
         <div className="links">
           <LearnLink id="reading-events">How far to trust these</LearnLink>
@@ -33,6 +34,7 @@ export function Sidebar({ feed }: { feed: TrackerEvent[] | undefined }) {
               <Symbol category={e.category} />
               <MoodLabel category={e.category} />
               <span>{eventText(e)}</span>
+              <Story summary={summaries?.[e.id]} />
               <Involved countries={e.involved} />
               <small>
                 <time dateTime={e.added_at}>{localTime(e.added_at)}</time>, <EventSource event={e} />, <Outlets count={e.outlets} />{" "}

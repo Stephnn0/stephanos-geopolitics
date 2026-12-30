@@ -1,13 +1,12 @@
-import { type ReactNode, useEffect, useRef } from "react";
+import type { ReactNode } from "react";
 import type { Pair } from "../api";
 import { CATEGORIES, moodOf } from "../categories";
 import { levelOf, needsDarkText } from "../colors";
 import { Flag, Involved } from "../flags";
 import { ago, amount, signed } from "../format";
-import { CloseIcon } from "../icons";
-import { useCountry, useFacts, useHeadlines, useNow } from "../queries";
+import { useCountry, useFacts, useHeadlines, useNow, useSummaries } from "../queries";
 import { useTracker } from "../state";
-import { AddToAnalysis, EventSource, eventText, MoodLabel, Outlets, Symbol } from "./EventText";
+import { AddToAnalysis, EventSource, eventText, MoodLabel, Outlets, Story, Symbol } from "./EventText";
 import { MoodBar } from "./MoodBar";
 import { Forecast } from "./Forecast";
 import { WINDOW_LABEL } from "./labels";
@@ -16,31 +15,22 @@ import { Sanctions } from "./Sanctions";
 import { CountrySignposts, WatchButton } from "./Signposts";
 import { SourceLink } from "./SourceLink";
 
-export function CountryPanel({ iso3, name }: { iso3: string; name: string }) {
-  const panel = useRef<HTMLElement>(null);
-
-  // On open, move focus in; on close, put it back where the person was.
-  useEffect(() => {
-    const opener = document.activeElement as HTMLElement | null;
-    return () => {
-      if (opener?.isConnected) opener.focus({ preventScroll: true });
-    };
-  }, []);
-  useEffect(() => {
-    panel.current?.focus({ preventScroll: true });
-    panel.current?.scrollTo?.(0, 0);
-  }, [iso3]);
-
+/** The latest news about one country, for inside a modal. */
+export function CountryPanel({ iso3 }: { iso3: string }) {
+  const { openPage } = useTracker();
+  const { data, isError } = useCountry(iso3);
   return (
-    <aside
-      ref={panel}
-      tabIndex={-1}
-      className="country"
-      aria-label={name}
-      role="dialog"
-      aria-modal="true"
-    >
-      <Header iso3={iso3} name={name} />
+    <div className="country">
+      <header>
+        <div className="actions">
+          <WatchButton iso3={iso3} />
+          <button className="secondary" onClick={() => openPage(iso3)}>
+            Full country page
+          </button>
+        </div>
+        {isError && !data && <p className="muted">Could not load this country. Retrying with the next update.</p>}
+        <Score iso3={iso3} />
+      </header>
       <Mix iso3={iso3} />
       <Forecast iso3={iso3} />
       <HeadlineList iso3={iso3} />
@@ -50,30 +40,7 @@ export function CountryPanel({ iso3, name }: { iso3: string; name: string }) {
       <CountrySignposts iso3={iso3} />
       <Sanctions iso3={iso3} />
       <KeyFacts iso3={iso3} />
-    </aside>
-  );
-}
-
-function Header({ iso3, name }: { iso3: string; name: string }) {
-  const { select, openPage } = useTracker();
-  const { data, isError } = useCountry(iso3);
-  return (
-    <header>
-      <button className="close" aria-label="Close country panel" onClick={() => select(null)}>
-        <CloseIcon />
-      </button>
-      <h2>
-        {data && <Flag iso2={data.iso2} />} {name}
-      </h2>
-      <div className="actions">
-        <WatchButton iso3={iso3} />
-        <button className="secondary" onClick={() => openPage(iso3)}>
-          Full country page
-        </button>
-      </div>
-      {isError && !data && <p className="muted">Could not load this country. Retrying with the next update.</p>}
-      <Score iso3={iso3} />
-    </header>
+    </div>
   );
 }
 
@@ -168,6 +135,7 @@ function HeadlineList({ iso3 }: { iso3: string }) {
 
 function TopEvents({ iso3 }: { iso3: string }) {
   const { data } = useCountry(iso3);
+  const { data: summaries } = useSummaries(data?.top_events);
   if (!data) return null;
   return (
     <Section title="Top events">
@@ -182,6 +150,7 @@ function TopEvents({ iso3 }: { iso3: string }) {
             <Symbol category={e.category} />
             <MoodLabel category={e.category} />
             <span>{eventText(e)}</span>
+            <Story summary={summaries?.[e.id]} />
             <Involved countries={e.involved} />
             <small>
               <EventSource event={e} />, <Outlets count={e.outlets} />, {e.mentions.toLocaleString()} mentions{" "}

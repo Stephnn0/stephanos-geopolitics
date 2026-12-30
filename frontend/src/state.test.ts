@@ -65,7 +65,21 @@ test("an event can be taken to the notebook as evidence", () => {
 test("a country page opens from anywhere, and its tab goes back to the list", () => {
   const { result } = renderHook(useTracker);
   act(() => result.current.openPage("KEN"));
-  expect([result.current.section, result.current.page]).toEqual(["countries", "KEN"]);
-  act(() => result.current.setSection("countries"));
+  expect([result.current.section, result.current.page]).toEqual(["globe", "KEN"]);
+  act(() => result.current.setSection("globe"));
   expect(result.current.page).toBeNull();
+});
+
+test("the globe opens one panel at a time, and leaving puts it away", () => {
+  const { result } = renderHook(useTracker);
+  expect([result.current.section, result.current.panel]).toEqual(["globe", null]); // nothing covers it at the start
+  act(() => result.current.setPanel("bad"));
+  act(() => result.current.select("FRA")); // a country opens over the list it was picked from
+  expect([result.current.panel, result.current.selected]).toEqual(["bad", "FRA"]);
+  act(() => result.current.openPage("FRA"));
+  expect([result.current.panel, result.current.selected, result.current.page]).toEqual([null, null, "FRA"]);
+  act(() => result.current.goTo({ section: "globe", panel: "latest" }));
+  expect([result.current.panel, result.current.page]).toEqual(["latest", null]);
+  act(() => result.current.setSection("globe"));
+  expect(result.current.panel).toBeNull();
 });

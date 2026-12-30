@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, cleanup, render, renderHook, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { BLOCKS } from "../blocks";
-import { Countries } from "../sections/Countries";
+import { Home } from "../sections/Home";
 import { resetTracker, useTracker } from "../state";
 
 const score = { score: 20, change: null, events: 50, conflicts: 9 };
@@ -39,26 +39,8 @@ const tracker = () => renderHook(useTracker).result.current;
 const show = (iso3?: string) => {
   const { openPage } = tracker();
   if (iso3) act(() => openPage(iso3));
-  return render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><Countries countries={[KEN, ETH, REU, FRA]} /></QueryClientProvider>);
+  return render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><Home countries={[KEN, ETH, REU, FRA]} /></QueryClientProvider>);
 };
-
-test("every country is listed by continent, with or without news, and opens its page", async () => {
-  show();
-  expect(within(screen.getByRole("region", { name: "Africa" })).getAllByRole("button").map((b) => b.textContent)).toEqual([
-    expect.stringContaining("Ethiopia"), expect.stringContaining("Kenya"), expect.stringContaining("Reunion"),
-  ]);
-  await userEvent.click(screen.getByRole("button", { name: /Kenya/ }));
-  expect(tracker().page).toBe("KEN");
-});
-
-test("typing narrows the list, ignoring accents", async () => {
-  show();
-  await userEvent.type(screen.getByRole("searchbox", { name: "Find a country" }), "réun");
-  expect(screen.getByRole("button", { name: /Reunion/ })).toBeTruthy();
-  expect(screen.queryByRole("region", { name: "Europe" })).toBeNull();
-  await userEvent.type(screen.getByRole("searchbox"), "zzz");
-  expect(screen.getByText("No country matches.")).toBeTruthy();
-});
 
 test("a page opens with the form of government, founding and capital", async () => {
   show("KEN");

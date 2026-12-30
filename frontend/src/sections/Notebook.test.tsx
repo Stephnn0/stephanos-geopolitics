@@ -3,6 +3,7 @@ import { act, cleanup, render, renderHook, screen, within } from "@testing-libra
 import type { TrackerEvent } from "../api";
 import { EventList } from "../panels/EventList";
 import { resetTracker, useTracker } from "../state";
+import { withQueries } from "../withQueries";
 import { Notebook } from "./Notebook";
 
 beforeEach(() => act(resetTracker));
@@ -28,7 +29,8 @@ test("the watchlist is part of the notebook", async () => {
 
 test("any event can be added to an analysis", () => {
   const event = { id: 1, added_at: "2026-12-25T12:00:00Z", iso3: "EGY", category: "violence", actor1: "NAVY", actor2: "", place: "Suez", mentions: 3, url: "https://x.com/a", involved: [], outlets: 2 } as unknown as TrackerEvent;
-  render(<EventList events={[event]} />);
+  vi.stubGlobal("fetch", async () => new Response("", { status: 503 }));
+  render(<EventList events={[event]} />, { wrapper: withQueries() });
   act(() => screen.getByRole("button", { name: /^Add to analysis/ }).click());
   const { section, draft } = renderHook(useTracker).result.current;
   expect([section, draft?.url]).toEqual(["notebook", "https://x.com/a"]);

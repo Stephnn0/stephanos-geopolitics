@@ -4,20 +4,19 @@ import type { Category, Window } from "./api";
 import { CATEGORIES } from "./categories";
 import type { Level } from "./learn/lessons";
 
-export type Section = "learn" | "monitor" | "countries" | "world" | "history" | "notebook";
+export type Section = "globe" | "learn" | "world" | "history" | "notebook";
 export type NotebookView = "forecasts" | "analyses" | "watchlist";
 export type WorldView = "overview" | "rankings" | "straits" | "pair" | "compare" | "sources";
 /** What the path shows: things to read, things to use, or both. */
 export type Kind = "all" | "lesson" | "tool";
-/** Today shows one of these at a time. */
-export type TodayView = "countries" | "latest" | "guide";
+/** What opens over the globe, one at a time. */
+export type Panel = "good" | "bad" | "most" | "countries" | "latest" | "guide";
 /** Where a step of the path leads. */
-export type Place = { section: Section; todayView?: TodayView; worldView?: WorldView; notebookView?: NotebookView; selected?: string; page?: string; metric?: string };
+export type Place = { section: Section; panel?: Panel; worldView?: WorldView; notebookView?: NotebookView; selected?: string; page?: string; metric?: string };
 
 /** Every screen, in the order the bottom bar shows them. */
 export const SECTIONS: { key: Section; label: string }[] = [
-  { key: "monitor", label: "Today" },
-  { key: "countries", label: "Countries" },
+  { key: "globe", label: "Globe" },
   { key: "world", label: "World" },
   { key: "history", label: "Maps" },
   { key: "learn", label: "Learning" },
@@ -29,13 +28,14 @@ type State = {
   window: Window;
   categories: Category[];
   selected: string | null;
-  todayView: TodayView;
+  /** The list open over the globe; null shows only the globe. */
+  panel: Panel | null;
   /** Which part of the path to show. */
   level: Level | "all";
   kind: Kind;
   /** The lesson being read; null shows the path. */
   lesson: string | null;
-  /** The country whose full page is open; null shows the list. */
+  /** The country whose full page is open over the globe. */
   page: string | null;
   worldView: WorldView;
   /** The figure countries are ranked by. */
@@ -51,11 +51,11 @@ type State = {
 
 const ALL = CATEGORIES.map((c) => c.key);
 const INITIAL: State = {
-  section: "monitor",
+  section: "globe",
   window: "24h",
   categories: ALL,
   selected: null,
-  todayView: "countries",
+  panel: null,
   level: "all",
   kind: "all",
   lesson: null,
@@ -88,15 +88,16 @@ const actions = {
       categories: ALL.filter((k) => (k === c ? !state.categories.includes(k) : state.categories.includes(k))),
     }),
   allCategories: () => update({ categories: ALL }),
-  setSection: (section: Section) => update({ section, lesson: null, page: null }),
+  setSection: (section: Section) => update({ section, lesson: null, page: null, panel: null, selected: null }),
   setLevel: (level: State["level"]) => update({ level }),
   setKind: (kind: Kind) => update({ kind }),
   setMetric: (metric: string) => update({ metric }),
   /** From anywhere: the full page of a country. */
-  openPage: (page: string) => update({ section: "countries", page }),
-  setTodayView: (todayView: TodayView) => update({ todayView }),
+  openPage: (page: string) => update({ section: "globe", page, panel: null, selected: null }),
+  closePage: () => update({ page: null }),
+  setPanel: (panel: Panel | null) => update({ panel }),
   /** Opens one screen of the app, with nothing left over from before. */
-  goTo: (place: Place) => update({ lesson: null, selected: null, page: null, ...place }),
+  goTo: (place: Place) => update({ lesson: null, selected: null, page: null, panel: null, ...place }),
   openLesson: (lesson: string) => update({ section: "learn", lesson }),
   setWorldView: (worldView: WorldView) => update({ worldView }),
   openPair: (a: string, b: string) => update({ section: "world", worldView: "pair", pair: [a, b] }),
@@ -104,8 +105,8 @@ const actions = {
   setNotebookView: (notebookView: NotebookView) => update({ notebookView }),
   draftEvidence: (draft: NonNullable<State["draft"]>) => update({ section: "notebook", notebookView: "analyses", draft }),
   clearDraft: () => update({ draft: null }),
-  /** From any section: show this country among today's news. */
-  openCountry: (selected: string) => update({ section: "monitor", selected }),
+  /** From any section: show the news about this country. */
+  openCountry: (selected: string) => update({ section: "globe", page: null, selected }),
   select: (selected: string | null) => update({ selected }),
 };
 

@@ -12,12 +12,11 @@ export const tensionOf = ({ good, words, actions }: News) => (100 * (actions + 0
 
 const EXAMPLE: News = { good: 500, words: 350, actions: 150 };
 
-/** What every number and colour on Today means. */
+/** What every number and colour in the news lists means. */
 export function Guide({ countries }: { countries: CountryScore[] }) {
   const result = Math.round(tensionOf(EXAMPLE));
   return (
-    <main className="guide">
-      <h2>What the numbers mean</h2>
+    <div className="guide">
       <p>
         Tension says <strong>how much of a country's news is bad</strong>, from 0 to 100. More tension means a bigger share
         of bad news. It does not mean more events.
@@ -39,7 +38,7 @@ export function Guide({ countries }: { countries: CountryScore[] }) {
         <h3>The numbers beside a country</h3>
         <MoodBar bad={EXAMPLE.words + EXAMPLE.actions} events={1000} />
         <p>
-          These count events in the period you chose in the menu at the top. Large countries are in the news more, so their counts are
+          These count events in the period you chose above the lists. Large countries are in the news more, so their counts are
           always bigger. The list puts the most bad news first.
         </p>
       </section>
@@ -88,7 +87,7 @@ export function Guide({ countries }: { countries: CountryScore[] }) {
           shows. <LearnLink id="tension-score">Read the full lesson</LearnLink>
         </p>
       </section>
-    </main>
+    </div>
   );
 }
 

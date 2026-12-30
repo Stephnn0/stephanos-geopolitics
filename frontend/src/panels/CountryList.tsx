@@ -4,31 +4,26 @@ import { useTracker } from "../state";
 import { byContinent, type Continent } from "./continents";
 import { CountryRow } from "./CountryRow";
 import { Loading } from "./Loading";
-import { TopCountries } from "./TopCountries";
 
 const TOP = 10;
 
-/** The top five lists, then every country by continent. */
+/** Every country by continent, the most bad news first. */
 export function CountryList({ countries }: { countries: CountryScore[] | undefined }) {
-  const { setTodayView } = useTracker();
+  const { setPanel } = useTracker();
   const groups = byContinent(countries ?? []);
   return (
-    <main className="countries">
-      <TopCountries countries={countries ?? []} />
+    <>
       {!countries && <Loading label="Loading countries" rows={10} />}
-      {countries && groups.length === 0 && <p className="muted">No news stored for this period yet.</p>}
-      <div className="all-countries">
-        <h2>All countries</h2>
-        <button className="learn-link" onClick={() => setTodayView("guide")}>
-          What do the numbers mean?
-        </button>
-      </div>
+      {countries && !countries.some((c) => c.events > 0) && <p className="muted">No news stored for this period yet.</p>}
+      <button className="learn-link" onClick={() => setPanel("guide")}>
+        What do the numbers mean?
+      </button>
       <div className="continents">
         {groups.map((g) => (
           <ContinentList key={g.continent} group={g} />
         ))}
       </div>
-    </main>
+    </>
   );
 }
 

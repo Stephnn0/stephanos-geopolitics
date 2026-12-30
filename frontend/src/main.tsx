@@ -1,6 +1,7 @@
 import "@fontsource-variable/nunito/wght.css";
 import "./styles.css";
 import "./history.css";
+import "./globe.css";
 import "./pages.css";
 import "./path.css";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";

@@ -49,7 +49,7 @@ export const LESSONS: Lesson[] = [
       "A useful habit is to ask four questions about any story. Who are the players? What does each one want? What does location allow or prevent? What can each side actually do about it?",
       "Geography is a limit, not a script. Two countries with similar maps can choose very different policies, and technology changes what distance means. Treat location as one cause among several.",
     ],
-    tryIt: { label: "Open a country and look at its eight blocks", section: "countries" },
+    tryIt: { label: "Open a country and look at its eight blocks", section: "globe" },
     sources: [{ label: "Britannica: geopolitics", url: "https://eb.com/summary/geopolitics" }],
   },
   {
@@ -91,7 +91,7 @@ export const LESSONS: Lesson[] = [
       "So treat each line as a lead. Open the source and ask three things. Does the article really say this? Is it reporting something new, or repeating an old story? Who else reports it?",
       "The outlet count helps with the last question. It shows how many different websites carry the same story. Many websites may repeat one news agency, so a high number means widely reported, not proven. A low number on a new story may only mean that it is new.",
     ],
-    tryIt: { label: "Open a source under Latest events and compare", section: "monitor" },
+    tryIt: { label: "Open a source under Latest events and compare", section: "globe", panel: "latest" },
     sources: [
       {
         label: "Northeastern University on event data errors",
@@ -110,7 +110,7 @@ export const LESSONS: Lesson[] = [
       "A second tool is the Goldstein scale, which rates kinds of events from about -10 to +10. In the original version a military attack scores -10, and a threat of force scores -7. It rates the type of event only. A clash that kills one person and a battle that kills a thousand get the same number.",
       "When tension rises, look at which kind rose. Growing threats without action can be bargaining. Quiet words during troop movements can be the more worrying sign.",
     ],
-    tryIt: { label: "Open a country and compare its event mix", section: "monitor" },
+    tryIt: { label: "Open a country and compare its event mix", section: "globe", panel: "bad" },
     sources: [
       { label: "The Goldstein scale (Portland State University)", url: "https://web.pdx.edu/~kinsella/jgscale.html" },
       CODEBOOK,
@@ -126,7 +126,7 @@ export const LESSONS: Lesson[] = [
       "It is a share, not an amount. A country with little coverage, most of it about a clash, can score higher than one with thousands of bad news events among many good ones. That is why the main list shows both.",
       "It is not a risk rating. A high score does not mean a place is dangerous to visit, and a low score does not mean it is safe. Wars that newspapers ignore barely appear. Countries often covered in English appear more. When there are fewer than ten events the app says there is not enough data, which is different from calm.",
     ],
-    tryIt: { label: "Compare the counts and the tension in the main list", section: "monitor" },
+    tryIt: { label: "Compare the counts and the tension in the list of all countries", section: "globe", panel: "countries" },
     sources: [CODEBOOK],
   },
   {
@@ -213,7 +213,7 @@ export const LESSONS: Lesson[] = [
       "A 2019 review by the US government's audit office found that American agencies do not generally measure whether their sanctions reach their broad goals. It also found that sanctions tend to have more effect when an international organisation backs them, and when the target already depends on the country imposing them.",
       "Sanctions can have other purposes too, such as showing disapproval or making a policy more costly. Judge them against their stated aim.",
     ],
-    tryIt: { label: "Filter the latest events to Sanctions & pressure", section: "monitor" },
+    tryIt: { label: "Filter the latest events to Sanctions & pressure", section: "globe", panel: "latest" },
     sources: [
       { label: "US Government Accountability Office, 2019", url: "https://www.gao.gov/products/gao-20-145" },
       { label: "National Academies: the sanctions debate", url: "https://www.nationalacademies.org/read/9897/chapter/5" },
@@ -302,7 +302,7 @@ export const LESSONS: Lesson[] = [
       "The list protects you in two ways. It is harder to explain away a sign that you wrote down yourself last month. And it stops you from treating every loud headline as an alarm.",
       "You also need to know what is normal. Ten conflict reports a day may be ordinary for one country and extraordinary for another. The signpost called Bad news is unusual does this: it measures each country against its own recent past. It still only measures news. A quiet build-up that nobody reports will not show.",
     ],
-    tryIt: { label: "Open a country and set a signpost", section: "monitor" },
+    tryIt: { label: "Open a country and set a signpost", section: "globe", panel: "countries" },
     sources: [PRIMER],
   },
   {
@@ -344,7 +344,7 @@ export const LESSONS: Lesson[] = [
       "The payment messaging service SWIFT shows both. After 2001 the United States used its data to trace money going to terrorist groups. In 2012 American and European pressure led it to disconnect Iranian banks.",
       "The question to ask is therefore not only how much two countries trade. Ask who controls the hub, and what the other side could use instead. Using the weapon has a cost too, since it gives others a reason to build their own routes.",
     ],
-    tryIt: { label: "Look for sanctions and pressure in the latest events", section: "monitor" },
+    tryIt: { label: "Look for sanctions and pressure in the latest events", section: "globe", panel: "latest" },
     sources: [
       {
         label: "Farrell and Newman: summary (Stanford)",

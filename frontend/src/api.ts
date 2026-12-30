@@ -46,6 +46,9 @@ export type TrackerEvent = {
   outlets: number;
 };
 
+/** What the page behind an event says of itself. Null where it says nothing. */
+export type Summary = { title: string | null; text: string | null };
+
 /** What an event says of itself; past events carry no more than this. */
 export type EventCore = Pick<TrackerEvent, "id" | "category" | "actor1" | "actor2" | "place" | "url">;
 
@@ -246,6 +249,13 @@ export const fetchStatus = (signal?: AbortSignal) => get<Status>("status", {}, s
 export const fetchCountries = (window: Window, signal?: AbortSignal) =>
   get<CountryScore[]>("countries", { window }, signal);
 
+
+export const fetchTop = (signal?: AbortSignal) => get<TrackerEvent[]>("top", {}, signal);
+
+export const fetchSummaries = (ids: number[], signal?: AbortSignal) =>
+  get<Record<number, Summary>>("summaries", { ids: ids.join() }, signal);
+
+export const refresh = () => send<Status>("POST", "refresh");
 
 export const fetchFeed = (categories: Category[], signal?: AbortSignal) =>
   get<TrackerEvent[]>("feed", { categories: categories.join() }, signal);

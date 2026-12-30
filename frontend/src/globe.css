@@ -1,0 +1,63 @@
+/* The globe fills the section; the search, the card and the zoom float over the space around it. */
+.globe { position: relative; min-height: 0; overflow: hidden; background: var(--page); }
+.globe canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+.globe canvas:focus-visible { outline-offset: -2px; }
+.globe-bar { position: absolute; inset: var(--s3) var(--edge) auto; display: flex; gap: var(--s3); pointer-events: none; }
+.globe-bar > * { pointer-events: auto; }
+.globe-bar .search { flex: 1 1 10rem; max-width: 24rem; }
+.globe-buttons { position: absolute; right: var(--edge); top: 4.25rem; display: grid; gap: var(--s2); }
+.globe-buttons button { display: grid; justify-items: center; align-content: center; gap: 2px; width: 4.25rem; min-height: 3.75rem; padding: var(--s1); background: var(--raised); border: 1px solid var(--line); border-radius: var(--radius); font-size: 0.75rem; font-weight: 650; line-height: 1.15; text-align: center; transition: background-color 150ms ease-out; }
+.globe-buttons .icon { color: var(--mood-text, var(--accent)); }
+/* The news now. A small bar on a phone, which opens; a column where there is room beside the globe. */
+.pulse { position: absolute; z-index: 1; left: var(--edge); top: 4.25rem; display: grid; width: min(20rem, calc(100% - 2 * var(--edge) - 5rem)); max-height: calc(100% - 5.25rem); grid-template-rows: auto auto minmax(0, 1fr); background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); }
+.freshness { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--s2); padding: var(--s1) var(--s1) var(--s1) var(--s3); }
+.freshness p { display: grid; line-height: 1.3; font-variant-numeric: tabular-nums; }
+.freshness strong { font-size: 0.9375rem; font-weight: 700; }
+.refresh { display: grid; place-items: center; width: var(--row); height: var(--row); border-radius: 9px; color: var(--accent); }
+.refresh[data-busy="true"] { cursor: default; }
+.refresh[data-busy="true"] .icon { animation: spin 900ms linear infinite; }
+@keyframes spin { to { rotate: 360deg; } }
+.pulse-toggle { display: flex; align-items: center; justify-content: space-between; min-height: var(--row); padding: 0 var(--s4) 0 var(--s3); border-top: 1px solid var(--line); font-weight: 650; }
+.pulse-toggle .icon { color: var(--muted); transition: rotate 150ms ease-out; }
+.pulse[data-open="true"] .pulse-toggle .icon { rotate: 180deg; }
+.pulse-more { display: none; overflow-y: auto; overscroll-behavior: contain; }
+.pulse[data-open="true"] .pulse-more { display: block; }
+.pulse-more section { padding: var(--s3); border-top: 1px solid var(--line); }
+.pulse-more .mood-bar { max-width: none; margin-top: var(--s1); }
+.pulse h3 { font-size: 1rem; font-weight: 750; }
+.pulse li { display: grid; gap: 2px; padding-block: var(--s3); }
+.pulse li + li { border-top: 1px solid var(--line); }
+.pulse li:last-child { padding-bottom: 0; }
+.pulse li > strong { font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
+.pulse .gist { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; color: #c3cedb; font-size: 0.875rem; line-height: 1.4; }
+.pulse .involved { font-size: var(--small); }
+.pulse .loading { margin-top: var(--s3); }
+.globe-message { position: absolute; inset: 50% var(--edge) auto; text-align: center; }
+.globe-card { position: absolute; left: var(--edge); bottom: var(--s4); display: grid; gap: var(--s3); width: min(18rem, calc(100% - 2 * var(--edge) - 4rem)); padding: var(--s4); background: var(--raised); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: 0 8px 24px #00000073; }
+.globe-card h3 { font-size: var(--h3); font-weight: 750; line-height: 1.25; }
+.globe-card dl { display: grid; gap: var(--s2); }
+.globe-card dt { color: var(--muted); font-size: var(--small); }
+.globe-card dd { font-weight: 650; line-height: 1.3; overflow-wrap: anywhere; }
+.globe-card p { font-size: var(--small); }
+.globe .atlas-zoom { right: var(--edge); bottom: var(--s4); }
+
+@media (hover: hover) { .globe-buttons button:hover, .refresh:hover { background: var(--line); } }
+/* Wide enough to put the words beside the pictures */
+@media (min-width: 768px) {
+  .globe-buttons { top: var(--s3); }
+  .globe-buttons button { display: flex; align-items: center; justify-content: start; gap: var(--s3); width: 10.5rem; min-height: var(--row); padding: 0 var(--s4); font-size: 1rem; text-align: left; }
+}
+/* Low screens: a tighter column, and two of them on a phone held sideways */
+@media (max-height: 640px) {
+  .globe-buttons { gap: var(--s1); }
+  .globe-buttons button { min-height: var(--row); }
+  .globe .atlas-zoom { grid-auto-flow: column; }
+}
+@media (max-height: 460px) { .globe-buttons { grid-template-columns: auto auto; } }
+/* Room beside the globe: the news stays open there, and the country card moves to the other side */
+@media (min-width: 1100px) {
+  .globe-bar .search { max-width: 20rem; }
+  .pulse-toggle { display: none; }
+  .pulse-more { display: block; }
+  .globe-card { left: auto; right: calc(var(--edge) + 10.5rem + var(--s3)); }
+}

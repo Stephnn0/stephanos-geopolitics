@@ -453,6 +453,18 @@ The app is organised by what geopolitics is made of: geography, political power,
 
 GDELT published nothing for some days in June 2025, so those weeks are empty.
 
+## Eighth stage: the globe
+
+- [x] The app opens on a 3D globe (`frontend/src/globe/`), drawn on a canvas with `d3-geo` from the bundled `countries.geojson`. Neighbours never share a color.
+- [x] Pointing shows the flag, capital and leaders; a click opens the country's page.
+- [x] Today and Countries became one section, Globe. Their lists open in a modal from the buttons on the right (`frontend/src/sections/Home.tsx`).
+
+## Ninth stage: the news beside the globe
+
+- [x] Down the left of the globe: the last refresh, a refresh button (`POST /api/refresh`), the amount of news, and the top 3 stories (`backend/app/top.py`).
+- [x] Each story keeps a short description, read from its own page (`backend/app/summaries.py`). Only public addresses are asked, a page that gives nothing is left alone for a day, and descriptions go when their events do.
+- [x] A country's page and its news open in a modal over the globe, like the lists.
+
 ## Next: predictions
 
 Designed in [docs/predictions.md](docs/predictions.md), not started.

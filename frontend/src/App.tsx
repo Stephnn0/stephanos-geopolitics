@@ -1,29 +1,27 @@
 import { type ReactNode, useEffect } from "react";
-import { ClockIcon, FlagsIcon, GlobeIcon, MapIcon, NoteIcon, BookIcon } from "./icons";
+import { BookIcon, GlobeIcon, MapIcon, NoteIcon, RankIcon } from "./icons";
 import { notice } from "./panels/notice";
 import { TopBar } from "./panels/TopBar";
 import { useCountries, useLiveUpdates, useSignposts, useStatus } from "./queries";
-import { Countries } from "./sections/Countries";
 import { History } from "./sections/History";
 import { Learn } from "./sections/Learn";
-import { Monitor } from "./sections/Monitor";
+import { Home } from "./sections/Home";
 import { Notebook } from "./sections/Notebook";
 import { World } from "./sections/World";
 import { SECTIONS, type Section, useTracker } from "./state";
 
 const ICONS: Record<Section, () => ReactNode> = {
-  monitor: ClockIcon,
-  countries: FlagsIcon,
-  world: GlobeIcon,
+  globe: GlobeIcon,
+  world: RankIcon,
   notebook: NoteIcon,
   history: MapIcon,
   learn: BookIcon,
 };
 
 export function App() {
-  const { section, setSection, select, selected } = useTracker();
-  const today = section === "monitor";
-  const open = today && selected !== null;
+  const { section, setSection, select, selected, panel, setPanel, page, closePage } = useTracker();
+  const home = section === "globe";
+  const open = home && (selected !== null || panel !== null || page !== null);
   const status = useStatus();
   const countries = useCountries();
   const signposts = useSignposts();
@@ -31,29 +29,28 @@ export function App() {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && !e.defaultPrevented) select(null);
+      if (e.key !== "Escape" || e.defaultPrevented) return;
+      // One layer at a time: the country first, then the list it was picked from.
+      if (page) closePage();
+      else if (selected) select(null);
+      else setPanel(null);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  }, [selected, page]);
 
-  const message = today && notice(status.data, status.isError);
+  const message = home && notice(status.data, status.isError);
   return (
     <div className="app">
       <div className="top" inert={open}>
-        <TopBar
-          status={status.data}
-          countries={countries.data}
-          met={signposts.data?.filter((s) => s.new).length}
-        />
+        <TopBar met={signposts.data?.filter((s) => s.new).length} />
         {message && (
           <p className="notice" role="status">
             {message}
           </p>
         )}
       </div>
-      {today && <Monitor countries={countries.data} covered={open} />}
-      {section === "countries" && <Countries countries={countries.data ?? []} />}
+      {section === "globe" && <Home countries={countries.data} status={status.data} />}
       {section === "world" && <World countries={countries.data ?? []} />}
       {section === "notebook" && <Notebook countries={countries.data ?? []} />}
       {section === "history" && <History />}

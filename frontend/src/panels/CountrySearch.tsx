@@ -16,7 +16,10 @@ function matches(countries: CountryScore[], query: string): CountryScore[] {
     .slice(0, 8);
 }
 
-export function CountrySearch({ countries }: { countries: CountryScore[] }) {
+type Props = { countries: CountryScore[]; onPick?: (iso3: string) => void };
+
+/** Opens the country in today's news, unless told to do something else with it. */
+export function CountrySearch({ countries, onPick }: Props) {
   const { select } = useTracker();
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
@@ -27,7 +30,7 @@ export function CountrySearch({ countries }: { countries: CountryScore[] }) {
     setActive(0);
   };
   const go = (iso3: string) => {
-    select(iso3);
+    (onPick ?? select)(iso3);
     type("");
   };
   const onKeyDown = (e: KeyboardEvent) => {

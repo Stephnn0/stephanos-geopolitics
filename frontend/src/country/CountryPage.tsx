@@ -1,9 +1,8 @@
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { type ReactNode, useState } from "react";
 import type { About, CountryRef } from "../api";
 import { type Block, type BlockKey, BLOCKS } from "../blocks";
 import { Flag } from "../flags";
 import { fullDay } from "../format";
-import { BackIcon } from "../icons";
 import { KeyFacts, Relations, Score } from "../panels/CountryPanel";
 import { Forecast } from "../panels/Forecast";
 import { Loading } from "../panels/Loading";
@@ -17,27 +16,19 @@ import { Past } from "./Past";
 
 type Props = { iso3: string; countries: CountryRef[] };
 
-/** One country: who runs it, how it began, and the eight building blocks. */
+/** For inside a modal. One country: who runs it, how it began, and the eight building blocks. */
 export function CountryPage({ iso3, countries }: Props) {
-  const { setSection, goTo } = useTracker();
+  const { goTo } = useTracker();
   const { data: about, isPending, isError } = useAbout(iso3);
   const country = countries.find((c) => c.iso3 === iso3) ?? about;
-  const title = useRef<HTMLHeadingElement>(null);
-  useEffect(() => title.current?.focus({ preventScroll: true }), []);
   return (
-    <main className="page nation">
-      <button className="back" onClick={() => setSection("countries")}>
-        <BackIcon /> All countries
-      </button>
+    <div className="nation">
       <header>
-        <h2 ref={title} tabIndex={-1}>
-          {country && <Flag iso2={country.iso2} />} {country?.name ?? iso3}
-        </h2>
         {about?.long_name && about.long_name !== country?.name && <p className="muted">{about.long_name}</p>}
         <Score iso3={iso3} />
         <div className="actions">
           <WatchButton iso3={iso3} />
-          <button className="secondary" onClick={() => goTo({ section: "monitor", selected: iso3 })}>
+          <button className="secondary" onClick={() => goTo({ section: "globe", selected: iso3 })}>
             Latest news
           </button>
         </div>
@@ -58,7 +49,7 @@ export function CountryPage({ iso3, countries }: Props) {
           they are no longer updated. The people, the forecast and the news come from sources that are.
         </p>
       )}
-    </main>
+    </div>
   );
 }
 

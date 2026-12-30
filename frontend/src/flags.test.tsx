@@ -33,5 +33,5 @@ test("a flag opens its country from any section", () => {
   render(<Involved countries={[{ iso3: "FRA", iso2: "FR", name: "France" }]} />);
   act(() => screen.getByRole("button", { name: "France" }).click());
   const { section, selected } = renderHook(useTracker).result.current;
-  expect([section, selected]).toEqual(["monitor", "FRA"]);
+  expect([section, selected]).toEqual(["globe", "FRA"]);
 });

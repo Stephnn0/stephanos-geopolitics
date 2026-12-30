@@ -32,9 +32,11 @@ from app.evidence import with_outlets
 from app.facts import FactsClient, FactsUnavailable
 from app.gdelt import CATEGORY_LABELS
 from app.headlines import HeadlineClient
-from app.ingest import SyncStatus, run_forever
+from app.ingest import SyncStatus, refresh, run_forever
 from app.routes import notes, past, sources, world
 from app.routes.deps import Db, KnownCountry, Window
+from app.summaries import MOST, add_summaries, summaries, urls_of
+from app.top import top_news
 
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_DB_PATH = ROOT / "data" / "geo.db"
@@ -134,6 +136,12 @@ def create_app(
             "data_through": iso_utc(through) if through else None,
         }
 
+    @app.post("/api/refresh")
+    async def refresh_now(conn: Db) -> dict:
+        """Look for new events now, not at the next round. Answers with the new status."""
+        await refresh(app.state.db_path, app.state.http, app.state.status)
+        return status(conn)
+
     @app.get("/api/countries")
     def countries(window: Window, conn: Db) -> list[dict]:
         scores = country_scores(conn, window)
@@ -159,6 +167,17 @@ def create_app(
         conn: Db, categories: Categories, limit: Annotated[int, Query(ge=1, le=200)] = 30
     ) -> list[dict]:
         return with_outlets(conn, latest_events(conn, categories, limit))
+
+    @app.get("/api/top")
+    def top(conn: Db) -> list[dict]:
+        return with_outlets(conn, top_news(conn))
+
+    @app.get("/api/summaries")
+    async def event_summaries(conn: Db, ids: Annotated[str, Query(pattern=r"^\d{1,18}(,\d{1,18})*$")]) -> dict[int, dict]:
+        """What the stories behind some events say of themselves. Only events in the app are looked up."""
+        wanted = [int(i) for i in ids.split(",")][:MOST]
+        await add_summaries(conn, app.state.http, urls_of(conn, wanted))
+        return summaries(conn, wanted)
 
     @app.get("/api/country/{iso3}")
     def country(iso3: KnownCountry, window: Window, conn: Db, categories: Categories) -> dict:

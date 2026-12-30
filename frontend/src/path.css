@@ -83,16 +83,10 @@
 }
 
 /* Country pages: the same trail, laid on its side */
-.index .search { max-width: 24rem; margin-bottom: var(--s6); }
-.index section { margin-bottom: var(--s8); }
-.index h3 { padding-bottom: var(--s2); border-bottom: 1px solid var(--line); }
-.index ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr)); column-gap: var(--s6); }
-.index li button { display: flex; align-items: center; gap: var(--s3); width: 100%; min-height: 2.75rem; padding: 0 var(--s2); border-radius: 9px; }
 
-.nation > .back { display: flex; width: 100%; }
-.page.nation > header { max-width: none; margin-bottom: var(--s6); }
-.nation > header h2 { font-size: 2.25rem; font-weight: 850; }
-.nation > header h2:focus { outline: none; }
+.nation > header { margin-bottom: var(--s6); }
+.nation > header .score { margin-top: var(--s2); }
+.nation h3 { margin-bottom: var(--s1); font-size: var(--h3); font-weight: 700; line-height: 1.25; }
 .nation .watch { margin-top: 0; }
 .nation > header .mood-bar { margin-top: var(--s4); }
 .glance { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr)); gap: var(--s4) var(--s6); padding: var(--s4) 0; border-block: 2px solid var(--line); }
@@ -126,7 +120,6 @@
 .ranking .place { flex: none; min-width: 2rem; color: var(--muted); }
 
 @media (hover: hover) {
-  .index li button:hover { background: var(--panel); }
   .neighbours button:hover, .block-trail button:hover { text-decoration: underline; text-underline-offset: 3px; }
 }
 
@@ -138,7 +131,7 @@
 /* Past news on a country page */
 .past { display: grid; gap: var(--s3); margin-block: var(--s8); }
 .past > * { min-width: 0; }
-.past h3 { font-size: var(--h2); font-weight: 750; line-height: 1.2; }
+.nation .past h3 { font-size: var(--h2); font-weight: 750; line-height: 1.2; }
 .past > .segments { display: grid; grid-auto-flow: row; grid-template-columns: repeat(auto-fit, minmax(4rem, 1fr)); margin-top: var(--s4); }
 .past-charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: var(--s6) var(--s8); align-items: end; }
 .past-charts > div { min-width: 0; }

@@ -7,18 +7,21 @@ import logging
 import re
 import sqlite3
 import zipfile
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
 
 import httpx
 
 from app.articles import prune_articles, sync_articles, trim_people
 from app.daily import prune_daily, roll_up
-from app.db import give_up, processed_stamps, prune, save_file
-from app.gdelt import Event, parse_zip
+from app.db import connect, give_up, latest_events, processed_stamps, prune, save_file
+from app.gdelt import CATEGORY_LABELS, Event, parse_zip
 from app.notes import check_signposts
 from app.outlets import name_outlets
 from app.past import load_past
+from app.summaries import add_summaries, prune_summaries
+from app.top import top_news
 
 log = logging.getLogger(__name__)
 
@@ -29,6 +32,7 @@ GIVE_UP_HOURS = 24  # a file still 404 this long after it was due is marked done
 MAX_PARALLEL = 4
 POLL_SECONDS = 300
 RETENTION_DAYS = 14
+SHOWN = 30  # events in the latest list
 STAMP_FORMAT = "%Y%m%d%H%M%S"
 
 _EXPORT_URL = re.compile(r"/(\d{14})\.export\.CSV\.zip$")
@@ -42,6 +46,7 @@ class SyncStatus:
     files_total: int = 0
     offline: bool = False  # the last attempt could not reach GDELT at all
     syncing: bool = False  # files are being downloaded right now
+    busy: asyncio.Lock = field(default_factory=asyncio.Lock)  # held by whichever check is under way
 
 
 async def latest_stamp(client: httpx.AsyncClient) -> str:
@@ -136,6 +141,18 @@ async def sync(
     return status
 
 
+async def refresh(path: Path, client: httpx.AsyncClient, status: SyncStatus) -> None:
+    """Check for new files now. Does nothing if a check is already under way."""
+    if status.busy.locked():
+        return
+    async with status.busy:
+        conn = await asyncio.to_thread(connect, path)  # its own: the loop may be using the other one
+        try:
+            await sync(conn, client, status)
+        finally:
+            conn.close()
+
+
 async def run_forever(
     conn: sqlite3.Connection, client: httpx.AsyncClient, status: SyncStatus | None = None
 ) -> None:
@@ -146,7 +163,8 @@ async def run_forever(
     status = status if status is not None else SyncStatus()
     while True:
         try:
-            await sync(conn, client, status)
+            async with status.busy:
+                await sync(conn, client, status)
         except Exception as exc:  # sync never raises by design; this is a last resort
             status.last_error = f"Unexpected error: {exc}"
             log.exception("sync failed")
@@ -155,6 +173,7 @@ async def run_forever(
             await asyncio.to_thread(roll_up, conn)  # first: pruning removes what it reads
             await asyncio.to_thread(prune, conn, now, RETENTION_DAYS)
             await asyncio.to_thread(prune_articles, conn, now, RETENTION_DAYS)
+            await asyncio.to_thread(prune_summaries, conn)
             await asyncio.to_thread(prune_daily, conn, now)
             await asyncio.to_thread(trim_people, conn, now)
         except Exception:
@@ -163,6 +182,11 @@ async def run_forever(
             await asyncio.to_thread(check_signposts, conn, datetime.now(UTC))
         except Exception:
             log.exception("checking signposts failed")
+        try:  # what the page shows first, so its descriptions are ready before anyone looks
+            shown = await asyncio.to_thread(lambda: [*top_news(conn), *latest_events(conn, list(CATEGORY_LABELS), SHOWN)])
+            await add_summaries(conn, client, [e["url"] for e in shown])
+        except Exception:
+            log.exception("loading descriptions failed")
         try:  # last, because the first round downloads the most
             await name_outlets(conn, client)
             await sync_articles(conn, client)

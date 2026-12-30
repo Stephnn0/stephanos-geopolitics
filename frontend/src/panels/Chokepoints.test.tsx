@@ -1,14 +1,16 @@
 import { act, cleanup, render, screen } from "@testing-library/react";
 import type { Chokepoint, Chokepoints as Reply, TrackerEvent } from "../api";
+import { withQueries } from "../withQueries";
 import { Chokepoints } from "./Chokepoints";
 
-afterEach(cleanup);
+afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 const event = { id: 1, added_at: "2026-12-25T12:00:00Z", iso3: "EGY", category: "violence", actor1: "NAVY", actor2: "", place: "Suez", mentions: 3, url: "https://x.com/a", involved: [], outlets: 2 } as unknown as TrackerEvent;
 const point = (i: number, change: Partial<Chokepoint> = {}): Chokepoint => ({ id: `c${i}`, name: `Strait ${i}`, lat: 0, lon: 0, ships_per_day: 54.2, tankers_per_day: 17.6, nearby_conflicts: 0, events: [], ...change });
 const reply = (...points: Chokepoint[]): Reply => ({ fetched_at: "2026-12-29T10:00:00Z", stale: false, chokepoints: points });
 
 test("shows traffic as typical, never live, and the news nearby", () => {
-  render(<Chokepoints data={reply(point(1, { nearby_conflicts: 4, events: [event] }))} failed={false} />);
+  vi.stubGlobal("fetch", async () => new Response("", { status: 503 }));
+  render(<Chokepoints data={reply(point(1, { nearby_conflicts: 4, events: [event] }))} failed={false} />, { wrapper: withQueries() });
   expect(screen.getByText(/Typical traffic, not live/)).toBeTruthy();
   expect(screen.getByText("54 ships a day, 18 of them tankers")).toBeTruthy();
   expect(screen.getByText("4 bad news events nearby")).toBeTruthy();
