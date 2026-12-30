@@ -14,7 +14,7 @@ PLAN.md is the source of truth. Work one task at a time.
 - Server binds to `127.0.0.1:8765` only.
 - All times are stored and sent as UTC ISO 8601 (`2026-12-25T12:15:00Z`). The browser converts to local time.
 - Countries are identified by ISO 3166 alpha-3 everywhere after parsing. Kosovo is `XKX`.
-- Raw events are kept 14 days; daily summaries (counts only) 400 days. First-run backfill is 2 days (192 files).
+- Raw events are kept 14 days; daily summaries (counts only) 400 days. Headlines and bylines follow the raw events; GDELT article files are filled in for the last 12 hours only. First-run backfill is 2 days (192 files).
 - At most 4 parallel GDELT file downloads. DOC API calls are serialized, at least 6 seconds apart.
 - External links render only for `http:` and `https:` URLs, with `rel="noopener noreferrer"`.
 - The backend contacts only the hosts listed in README.md. Nothing the person writes leaves the computer.

@@ -15,7 +15,9 @@ make run
 
 `make run` builds the page if it has changed, starts the server and opens <http://127.0.0.1:8765>. Stop it with Ctrl-C.
 
-The first launch downloads two days of history (192 files), and the list fills in as they arrive. After that the app checks for new data every 5 minutes while it runs. When it has been off, it fills in what it missed, up to the last 48 hours. Events are kept for 14 days and daily counts for 400 days, in `data/geo.db`.
+The first launch downloads two days of history (192 files), and the list fills in as they arrive. After that the app checks for new data every 5 minutes while it runs. When it has been off, it fills in what it missed, up to the last 48 hours. Events, headlines and who wrote them are kept for 14 days, and daily counts per country, website and reporter for 400 days, in `data/geo.db`.
+
+Reporter names come from a second set of GDELT files, about 5 MB every 15 minutes. That is up to 200 MB at first launch and 400 MB for a full day of running. After a pause, these are filled in for the last 12 hours only.
 
 **Your notes are in that file too.** The watchlist, signposts, forecasts and analyses exist nowhere else. Copy `data/geo.db` to back them up while the app is stopped. Deleting it deletes them.
 
@@ -23,7 +25,7 @@ Without internet, the page still opens and shows the last data it stored, with i
 
 ## Using it
 
-- **Path** is the start screen: 22 lessons and 19 tools on one trail, with a module for each building block. Filter it by Beginner, Medium or Advanced, and show only tools or only lessons. Nothing is locked. What you finish is remembered in this browser only, not in `data/geo.db`.
+- **Path** is the start screen: 22 lessons and 20 tools on one trail, with a module for each building block. Filter it by Beginner, Medium or Advanced, and show only tools or only lessons. Nothing is locked. What you finish is remembered in this browser only, not in `data/geo.db`.
 - **Today** is the live news: the country list, latest events and your watchlist.
 - **Countries** has a page for each country: form of government, up to five top politicians, founding, history and all eight blocks. Neighbours are links to their own pages.
 - **The main list** on Today groups countries by continent. Continents and countries with the most conflict events come first, and the number beside each is that count.
@@ -34,7 +36,8 @@ Without internet, the page still opens and shows the last data it stored, with i
 - **On a narrow screen**, the sections move to tabs at the bottom, and a country opens over the page. The server only accepts connections from this computer, so another device such as a phone cannot open it.
 - **Unusual today** compares each country's conflict news with its own normal day. It needs 7 nearly complete days before it says anything.
 - **Watch** in a country's panel keeps it at the top of Today. **Signposts** tell you when a country crosses a line you set, once, inside the app. They look at the last 24 hours.
-- **World** has the global risk index, rankings of all countries on 20 figures, conflict forecasts, straits and canals, the relationship between any two countries, and a comparison of up to four.
+- **World** has the global risk index, rankings of all countries on 20 figures, conflict forecasts, straits and canals, the relationship between any two countries, a comparison of up to four, and the sources.
+- **Sources**, inside World, shows the news websites and reporters that appear most, with names, addresses and logos, and every dataset the app uses. Open a website or reporter to see their latest stories.
 - **Notebook** has two parts. Forecasts take a date and a chance, and get a score once you record the answer. Analyses test rival explanations against the same evidence. Any event has an "Add to analysis" link.
 - **Maps** shows 20 world maps from 3000 BC to 2019. Move the slider or press play, click a territory to see who held it, and click a leading power to follow its size through time.
 
@@ -66,6 +69,7 @@ Only some events count: root events that involve two countries or a political or
 - An analysis shows what your own marks add up to. It is not proof.
 - The stored country facts are from the CIA World Factbook as of 22 January 2026. It closed soon after, so they will slowly go out of date.
 - The list of top politicians joins two public sources and can miss a recent change. Some countries, mostly small ones, show fewer than five people. A date is shown beside each.
+- Only about 3 in 10 stories name a person, because many websites do not publish it in a readable way. The reporter list favours those that do. Two people with the same name count as one, and now and then an organisation slips in.
 - History maps are simplified. Ancient borders are estimates, and some labels from the source are corrected in `backend/scripts/atlas_data.py`. The last map is from 2019.
 
 ## What it contacts
@@ -74,9 +78,10 @@ The server, never the page, downloads public data from these hosts. Nothing you 
 
 | Host | For | Checked |
 |---|---|---|
-| `data.gdeltproject.org`, `api.gdeltproject.org` | events, headlines | every 5 minutes; when you open a country |
+| `data.gdeltproject.org`, `api.gdeltproject.org` | events, headlines, reporters | every 5 minutes; when you open a country |
 | `api.worldbank.org` | key facts, comparison, rankings | when needed |
-| `query.wikidata.org`, `www.cia.gov` | current leaders | when you open a country page |
+| `query.wikidata.org`, `www.cia.gov` | current leaders; names of news websites | when you open a country page; Wikidata also every 5 minutes for new websites |
+| `icons.duckduckgo.com` | logos of news websites; it learns which websites the app lists | when a logo is first shown |
 | `api.unhcr.org` | displaced people | when needed |
 | `api.viewsforecasting.org` | conflict forecasts | when needed |
 | `www.matteoiacoviello.com` | risk index | when needed |
@@ -101,6 +106,7 @@ The design and build plan are in `PLAN.md`.
 - Key facts: [World Bank Open Data](https://data.worldbank.org/), CC BY 4.0
 - Country facts: CIA World Factbook, public domain, from the [factbook.json](https://github.com/factbook/factbook.json) copy, CC0
 - Current leaders: [Wikidata](https://www.wikidata.org/), CC0, and [CIA World Leaders](https://www.cia.gov/resources/world-leaders/)
+- Website names: Wikidata; logos through DuckDuckGo, and they belong to their owners
 - Displaced people: [UNHCR Refugee Data Finder](https://www.unhcr.org/refugee-statistics/)
 - Conflict forecasts: [VIEWS](https://viewsforecasting.org/), CC BY-SA 4.0
 - Risk index: [Caldara and Iacoviello](https://www.matteoiacoviello.com/gpr.htm), CC BY

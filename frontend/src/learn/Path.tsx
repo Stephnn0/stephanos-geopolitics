@@ -18,6 +18,7 @@ const ICONS: Record<string, () => ReactNode> = {
   "tool:watch": BellIcon,
   "tool:forecasts": TargetIcon,
   "tool:pages": FlagsIcon,
+  "tool:sources": NewsIcon,
 };
 /** How far each step swings from the middle, as a share of the trail's half width. Never 0, so a title always fits beside it. */
 const SWING = [-1, -0.5, 0.5, 1, 0.5, -0.5];

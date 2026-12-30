@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 import sqlite3
+from collections import Counter
 from datetime import UTC, date, datetime, timedelta
 from statistics import median
 
 from app.countries import country_info
 from app.db import country_scores, window_start
+from app.evidence import outlet
 
 KEEP_DAYS = 400
 FULL_DAY = 90  # of 96 files; a day with fewer is not used to say what is normal
@@ -48,7 +50,23 @@ def roll_up(conn: sqlite3.Connection) -> None:
                    GROUP BY a, b""",
                 span,
             )
+            _count_outlets(conn, day)
             conn.execute("INSERT OR REPLACE INTO daily_coverage VALUES (?, ?)", (day, files))
+    uncounted = conn.execute(  # days summarised before websites were counted
+        "SELECT DISTINCT substr(added_at, 1, 10) FROM totals EXCEPT SELECT day FROM daily_outlet"
+    ).fetchall()
+    for (day,) in uncounted:
+        with conn:
+            _count_outlets(conn, day)
+
+
+def _count_outlets(conn: sqlite3.Connection, day: str) -> None:
+    """Articles per website on one day. An article behind several events counts once."""
+    end = (date.fromisoformat(day) + timedelta(days=1)).isoformat()
+    urls = conn.execute("SELECT DISTINCT url FROM events WHERE added_at >= ? AND added_at < ?", (day, end))
+    counts = Counter(outlet(r[0]) for r in urls)
+    conn.execute("DELETE FROM daily_outlet WHERE day = ?", (day,))
+    conn.executemany("INSERT INTO daily_outlet VALUES (?, ?, ?)", [(day, d, n) for d, n in counts.items()])
 
 
 def prune_daily(conn: sqlite3.Connection, now: datetime, days: int = KEEP_DAYS) -> int:
@@ -57,6 +75,8 @@ def prune_daily(conn: sqlite3.Connection, now: datetime, days: int = KEEP_DAYS) 
     with conn:
         conn.execute("DELETE FROM daily_country WHERE day < ?", (cutoff,))
         conn.execute("DELETE FROM daily_pair WHERE day < ?", (cutoff,))
+        conn.execute("DELETE FROM daily_outlet WHERE day < ?", (cutoff,))
+        conn.execute("DELETE FROM daily_reporter WHERE day < ?", (cutoff,))
         return conn.execute("DELETE FROM daily_coverage WHERE day < ?", (cutoff,)).rowcount
 
 

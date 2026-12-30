@@ -154,4 +154,23 @@
 .saved strong { color: var(--accent); font-size: var(--small); }
 /* Five choices do not fit in one row on a phone, so they take two */
 @media (max-width: 767px) { .world > .segments { display: flex; flex-wrap: wrap; } .world > .segments button { flex: 1 1 30%; padding: 0 var(--s2); } }
-@media (max-width: 359px) { .tabs button { font-size: 0.6875rem; } }
+@media (max-width: 359px) { .world > .segments button { padding: 0 2px; font-size: 0.875rem; } .tabs button { font-size: 0.6875rem; } }
+
+/* Sources */
+.logo { display: inline-grid; flex: none; place-items: center; width: 2rem; height: 2rem; overflow: hidden; border: 1px solid var(--line); border-radius: 8px; background: var(--page); color: var(--muted); font-size: 0.875rem; font-weight: 750; line-height: 1; }
+.logo img { width: 1.375rem; height: 1.375rem; object-fit: contain; }
+a > .logo { width: 1rem; height: 1rem; border: 0; border-radius: 3px; font-size: 0.6875rem; vertical-align: -0.2em; }
+a > .logo img { width: 100%; height: 100%; }
+.links { display: flex; flex-wrap: wrap; gap: 0 var(--s4); }
+.sources > .segments { max-width: 24rem; margin: var(--s4) 0; }
+.sources .columns { margin: var(--s6) 0 var(--s8); }
+.ranked { margin-top: var(--s2); }
+.ranked li { border-bottom: 1px solid var(--line); }
+.ranked li > div:first-child, .datasets li { display: flex; align-items: center; gap: var(--s3); min-height: 3.5rem; padding: var(--s1) 0; }
+.ranked li > div:first-child > span:nth-child(2), .datasets li > span:last-child { display: grid; flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.ranked button { min-height: 1.75rem; font-weight: 700; }
+.ranked .number { font-weight: 650; }
+.latest { display: grid; gap: var(--s2); padding: 0 0 var(--s4) 2.75rem; overflow-wrap: anywhere; }
+.datasets { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(20rem, 100%), 1fr)); gap: 0 var(--s8); margin-top: var(--s2); }
+.datasets a { font-weight: 700; }
+@media (hover: hover) { .ranked button:hover { text-decoration: underline; text-underline-offset: 3px; } }

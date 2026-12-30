@@ -12,10 +12,12 @@ from datetime import UTC, datetime, timedelta
 
 import httpx
 
+from app.articles import prune_articles, sync_articles
 from app.daily import prune_daily, roll_up
 from app.db import give_up, processed_stamps, prune, save_file
 from app.gdelt import Event, parse_zip
 from app.notes import check_signposts
+from app.outlets import name_outlets
 
 log = logging.getLogger(__name__)
 
@@ -151,6 +153,7 @@ async def run_forever(
             now = datetime.now(UTC)
             await asyncio.to_thread(roll_up, conn)  # first: pruning removes what it reads
             await asyncio.to_thread(prune, conn, now, RETENTION_DAYS)
+            await asyncio.to_thread(prune_articles, conn, now, RETENTION_DAYS)
             await asyncio.to_thread(prune_daily, conn, now)
         except Exception:
             log.exception("summarising or pruning failed")
@@ -158,4 +161,9 @@ async def run_forever(
             await asyncio.to_thread(check_signposts, conn, datetime.now(UTC))
         except Exception:
             log.exception("checking signposts failed")
+        try:  # last, because the first round downloads the most
+            await name_outlets(conn, client)
+            await sync_articles(conn, client)
+        except Exception:
+            log.exception("loading articles failed")
         await asyncio.sleep(POLL_SECONDS)

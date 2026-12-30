@@ -122,6 +122,22 @@ export type Ranking = Age & {
   countries: (CountryRef & { value: number; year: number; rank: number })[];
 };
 
+export type SourceDays = 7 | 30 | 400;
+export type Outlet = { domain: string; name: string; stories: number; reporters: number };
+export type Reporter = { name: string; stories: number; outlets: { domain: string; name: string }[] };
+export type AllSources = {
+  stories: number;
+  outlet_count: number;
+  reporter_count: number;
+  /** Share of stored stories that name a person, 0 to 1. */
+  named: number | null;
+  reporters_since: string | null;
+  outlets: Outlet[];
+  reporters: Reporter[];
+  data: { name: string; domain: string; url: string; gives: string }[];
+};
+export type Story = { url: string; title: string; domain: string; added_at: string };
+
 /** `chance` is 0 to 1, of 25 or more battle deaths that month. */
 export type ForecastMonth = { month: string; deaths: number; chance: number };
 export type CountryForecast = Age & { months: ForecastMonth[] };
@@ -251,6 +267,12 @@ export const fetchLeaders = (iso3: string, signal?: AbortSignal) =>
   get<Leaders>(`country/${iso3}/leaders`, {}, signal);
 
 export const fetchRanking = (key: string, signal?: AbortSignal) => get<Ranking>(`rankings/${key}`, {}, signal);
+
+export const fetchSources = (days: SourceDays, signal?: AbortSignal) =>
+  get<AllSources>("sources", { days: String(days) }, signal);
+
+export const fetchStories = (by: { outlet: string } | { reporter: string }, signal?: AbortSignal) =>
+  get<Story[]>("stories", { ...by }, signal);
 
 export const fetchPair = (a: string, b: string, signal?: AbortSignal) =>
   get<PairDetail>(`pair/${a}/${b}`, {}, signal);

@@ -3,13 +3,16 @@ import { CATEGORY } from "../categories";
 import { titleCase } from "../format";
 import { domainOf } from "../links";
 import { useTracker } from "../state";
+import { Logo } from "./Logo";
 import { SourceLink } from "./SourceLink";
 
 export const eventText = (e: TrackerEvent) =>
   `${titleCase(e.actor1)} → ${titleCase(e.actor2)}: ${CATEGORY[e.category].label}, ${e.place}`;
 
 export const EventSource = ({ event }: { event: TrackerEvent }) => (
-  <SourceLink url={event.url}>{domainOf(event.url)}</SourceLink>
+  <SourceLink url={event.url}>
+    <Logo domain={domainOf(event.url)} name={domainOf(event.url)} /> {domainOf(event.url)}
+  </SourceLink>
 );
 
 export function Symbol({ category }: { category: TrackerEvent["category"] }) {

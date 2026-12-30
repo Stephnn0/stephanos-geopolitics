@@ -8,13 +8,18 @@ import { Loading } from "./Loading";
 import { AddToAnalysis, EventSource, eventText, Outlets, Symbol } from "./EventText";
 
 export function Sidebar({ feed }: { feed: TrackerEvent[] | undefined }) {
-  const { categories } = useTracker();
+  const { categories, goTo } = useTracker();
   return (
     <section aria-label="Latest events" className="sidebar">
       <header>
         <h2>Latest events</h2>
         <CategoryFilter />
-        <LearnLink id="reading-events">How far to trust these</LearnLink>
+        <div className="links">
+          <LearnLink id="reading-events">How far to trust these</LearnLink>
+          <button className="learn-link" onClick={() => goTo({ section: "world", worldView: "sources" })}>
+            Who reports them
+          </button>
+        </div>
       </header>
       {categories.length === 0 ? (
         <p className="muted">No categories selected.</p>

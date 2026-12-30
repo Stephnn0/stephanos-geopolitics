@@ -107,6 +107,18 @@ export function useRanking(key: string) {
   });
 }
 
+export function useSources(days: api.SourceDays) {
+  return useQuery({
+    queryKey: ["live", "sources", days],
+    queryFn: ({ signal }) => api.fetchSources(days, signal),
+    placeholderData: (previous) => previous,
+  });
+}
+
+export function useStories(by: { outlet: string } | { reporter: string }) {
+  return useQuery({ queryKey: ["live", "stories", by], queryFn: ({ signal }) => api.fetchStories(by, signal) });
+}
+
 export function useForecast(iso3: string) {
   return useQuery({ ...OUTSIDE, queryKey: ["forecast", iso3], queryFn: ({ signal }) => api.fetchForecast(iso3, signal) });
 }

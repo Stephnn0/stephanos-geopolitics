@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 import sqlite3
 from collections import defaultdict
 from urllib.parse import urlsplit
@@ -19,9 +20,13 @@ WHERE e.id IN ({ids})
 """
 
 
+_FRONT = re.compile(r"^(www\d?|m|amp|mobile)\.(?=.*\.)")  # versions of one website
+
+
 def outlet(url: str) -> str:
+    """The website an address belongs to."""
     try:
-        return (urlsplit(url).hostname or url).removeprefix("www.")
+        return _FRONT.sub("", urlsplit(url).hostname or url)
     except ValueError:  # a malformed address still counts as its own source
         return url
 

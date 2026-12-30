@@ -73,6 +73,7 @@ const STEPS_OF: Record<BlockKey, Step[]> = {
   relations: [
     lesson("reading-events"),
     tool("beginner", "latest", "See the latest events", "What was just reported, who was involved, and a link to the source.", { section: "monitor", todayView: "latest" }),
+    tool("beginner", "sources", "See who reports the news", "The websites and reporters behind the events, and who appears most.", { section: "world", worldView: "sources" }),
     lesson("talk-and-action"),
     tool("intermediate", "pair", "Put two countries together", "See how any two countries get along, from the news and from their UN votes.", { section: "world", worldView: "pair" }),
   ],

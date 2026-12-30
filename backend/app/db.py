@@ -81,6 +81,29 @@ CREATE TABLE IF NOT EXISTS daily_pair (
     goldstein_sum REAL NOT NULL,
     PRIMARY KEY (a, b, day)
 ) WITHOUT ROWID;
+CREATE TABLE IF NOT EXISTS daily_outlet (
+    day TEXT NOT NULL, domain TEXT NOT NULL, n INTEGER NOT NULL,   -- n: articles
+    PRIMARY KEY (day, domain)
+) WITHOUT ROWID;
+CREATE TABLE IF NOT EXISTS daily_reporter (
+    day TEXT NOT NULL, name TEXT NOT NULL, domain TEXT NOT NULL, n INTEGER NOT NULL,
+    PRIMARY KEY (day, name, domain)
+) WITHOUT ROWID;
+
+-- Who wrote the stories behind the events, from GDELT's article files. Pruned with the events.
+CREATE TABLE IF NOT EXISTS article_files (stamp TEXT PRIMARY KEY) WITHOUT ROWID;
+CREATE TABLE IF NOT EXISTS articles (
+    url TEXT PRIMARY KEY, added_at TEXT NOT NULL, domain TEXT NOT NULL, title TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS articles_domain ON articles (domain, added_at);
+CREATE TABLE IF NOT EXISTS bylines (
+    url TEXT NOT NULL, name TEXT NOT NULL, PRIMARY KEY (url, name)
+) WITHOUT ROWID;
+CREATE INDEX IF NOT EXISTS bylines_name ON bylines (name);
+
+-- Looked up once per website. A NULL name or logo means there is none.
+CREATE TABLE IF NOT EXISTS outlet_names (domain TEXT PRIMARY KEY, name TEXT, checked_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS logos (domain TEXT PRIMARY KEY, body BLOB, fetched_at TEXT NOT NULL);
 
 -- Written by the person using the app. Never pruned.
 CREATE TABLE IF NOT EXISTS watch (iso3 TEXT PRIMARY KEY, added_at TEXT NOT NULL);

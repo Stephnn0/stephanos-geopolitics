@@ -33,7 +33,7 @@ from app.facts import FactsClient, FactsUnavailable
 from app.gdelt import CATEGORY_LABELS
 from app.headlines import HeadlineClient
 from app.ingest import SyncStatus, run_forever
-from app.routes import notes, world
+from app.routes import notes, sources, world
 from app.routes.deps import Db, KnownCountry, Window
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -88,6 +88,7 @@ def create_app(
         client = httpx.AsyncClient(
             transport=transport, timeout=60, follow_redirects=True, headers={"User-Agent": USER_AGENT}
         )
+        app.state.http = client
         app.state.headlines = HeadlineClient(client, db_path or DEFAULT_DB_PATH)
         app.state.facts = FactsClient(client, db_path or DEFAULT_DB_PATH)
         app.state.datasets = DatasetClient(client, db_path or DEFAULT_DB_PATH)
@@ -191,6 +192,7 @@ def create_app(
 
     app.include_router(world.router)
     app.include_router(notes.router)
+    app.include_router(sources.router)
 
     if frontend.is_dir():  # last, so it never shadows an API route
         app.mount("/", Frontend(directory=frontend, html=True))

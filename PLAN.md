@@ -423,6 +423,14 @@ The app is organised by what geopolitics is made of: geography, political power,
 - [x] Leaders come from Wikidata and CIA World Leaders. The newer wins for each post. Never from the Factbook, which is frozen.
 - [x] Rankings: all countries on one figure at a time. No total score.
 
+## Fourth stage: sources and reporters
+
+- [x] GDELT's article files (GKG) give the headline and authors of each story in the app. No news website is contacted.
+- [x] `app/bylines.py` turns the author field into people; agencies, desks and logins are dropped.
+- [x] Daily counts per website and per reporter, kept 400 days.
+- [x] Names from Wikidata, logos through DuckDuckGo, both looked up once by the server and stored.
+- [x] The Sources panel in World: websites, reporters and datasets.
+
 ## Later ideas
 
 1. A daily written brief per country from an LLM, citing the stored events.
