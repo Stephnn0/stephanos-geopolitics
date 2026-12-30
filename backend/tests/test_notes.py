@@ -120,3 +120,175 @@ def test_signpost_routes(client, seed):
 ])
 def test_signposts_that_make_no_sense_are_refused(client, rule, status):
     assert client.post("/api/signposts", json=rule).status_code == status
+
+
+# --- Forecast journal ----------------------------------------------------------------
+
+DAY0 = datetime(2026, 1, 1, tzinfo=UTC)
+
+
+def at(days: float) -> str:
+    return (DAY0 + timedelta(days=days)).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def test_brier_one_estimate():
+    assert notes.brier([(at(0), 80)], 1, at(10)) == pytest.approx(0.04)
+    assert notes.brier([(at(0), 80)], 0, at(10)) == pytest.approx(0.64)
+
+
+def test_brier_weighs_each_estimate_by_the_time_it_stood():
+    assert notes.brier([(at(0), 50), (at(5), 90)], 1, at(10)) == pytest.approx(0.13)
+    assert notes.brier([(at(0), 50), (at(1), 90)], 1, at(10)) == pytest.approx(0.034)
+
+
+def test_brier_when_answered_at_once():
+    assert notes.brier([(at(0), 80)], 1, at(0)) == pytest.approx(0.04)
+
+
+def ask(conn, chance=80, due="2026-01-11", when=DAY0):
+    return notes.add_forecast(conn, "Will talks resume?", "FRA", due, chance, "They did twice before", when)
+
+
+def test_a_new_forecast_keeps_its_first_estimate(seed):
+    i = ask(seed.conn)
+    [f] = notes.forecasts(seed.conn)
+    assert (f["id"], f["question"], f["country"]["name"], f["due"], f["outcome"]) == (i, "Will talks resume?", "France", "2026-01-11", None)
+    assert f["updates"] == [{"chance": 80, "reason": "They did twice before", "made_at": at(0)}]
+    assert f["score"] is None
+
+
+def test_updating_adds_to_the_history(seed):
+    i = ask(seed.conn, chance=50)
+    notes.update_forecast(seed.conn, i, 90, "Date announced", DAY0 + timedelta(days=5))
+    assert [u["chance"] for u in notes.forecasts(seed.conn)[0]["updates"]] == [50, 90]
+
+
+def test_no_updates_after_the_due_date_or_the_answer(seed):
+    """Changing a chance once the answer is known would only flatter the score."""
+    i = ask(seed.conn)
+    with pytest.raises(notes.Closed):
+        notes.update_forecast(seed.conn, i, 99, "It happened", DAY0 + timedelta(days=12))
+    notes.update_forecast(seed.conn, i, 85, "Still the due date in Hawaii", DAY0 + timedelta(days=11, hours=11))
+    notes.resolve_forecast(seed.conn, i, 1, DAY0 + timedelta(days=11, hours=11))
+    with pytest.raises(notes.Closed):
+        notes.update_forecast(seed.conn, i, 99, "x", DAY0 + timedelta(days=11, hours=11))
+    with pytest.raises(LookupError):
+        notes.update_forecast(seed.conn, 99, 50, "x", DAY0)
+
+
+def test_resolving_scores_it_once(seed):
+    i = ask(seed.conn, chance=50)
+    notes.update_forecast(seed.conn, i, 90, "Date announced", DAY0 + timedelta(days=5))
+    notes.resolve_forecast(seed.conn, i, 1, DAY0 + timedelta(days=10))
+    assert notes.forecasts(seed.conn)[0]["score"] == 0.13
+    with pytest.raises(notes.Closed):
+        notes.resolve_forecast(seed.conn, i, 0, DAY0 + timedelta(days=10))
+    with pytest.raises(LookupError):
+        notes.resolve_forecast(seed.conn, 99, 0, DAY0)
+
+
+def test_answering_late_does_not_change_the_score(seed):
+    scores = []
+    for late in (0, 300):
+        i = ask(seed.conn, chance=50, due="2026-01-10")
+        notes.update_forecast(seed.conn, i, 90, "x", DAY0 + timedelta(days=5.25))
+        notes.resolve_forecast(seed.conn, i, 1, DAY0 + timedelta(days=10.5 + late))
+        scores.append(notes.forecasts(seed.conn)[0]["score"])
+    assert scores == [0.13, 0.13]
+
+
+def test_only_open_forecasts_can_be_deleted(seed):
+    """Deleting the misses would make anyone look like a good forecaster."""
+    i, j = ask(seed.conn), ask(seed.conn)
+    notes.delete_forecast(seed.conn, i)
+    notes.resolve_forecast(seed.conn, j, 0, DAY0 + timedelta(days=1))
+    with pytest.raises(notes.Closed):
+        notes.delete_forecast(seed.conn, j)
+    assert [f["id"] for f in notes.forecasts(seed.conn)] == [j]
+    assert seed.conn.execute("SELECT COUNT(*) FROM forecast_updates").fetchone()[0] == 1
+
+
+def test_calibration_waits_for_ten_answers(seed):
+    for k in range(10):
+        assert notes.calibration(seed.conn)["bands"] is None
+        i = ask(seed.conn, chance=90 if k < 5 else 10)
+        notes.resolve_forecast(seed.conn, i, int(k < 4), DAY0 + timedelta(days=1))
+    result = notes.calibration(seed.conn)
+    assert (result["resolved"], result["needed"], result["score"]) == (10, 10, 0.09)
+    assert result["bands"] == [
+        {"from": 1, "to": 20, "count": 5, "average_chance": 10, "happened": 0},
+        {"from": 81, "to": 99, "count": 5, "average_chance": 90, "happened": 80},
+    ]
+
+
+def new_forecast(**changes):
+    due = (datetime.now(UTC) + timedelta(days=5)).date().isoformat()
+    return {"question": "Will talks resume?", "iso3": None, "due": due, "chance": 80, "reason": "", **changes}
+
+
+def test_journal_routes(client):
+    reply = client.post("/api/journal", json=new_forecast())
+    assert reply.status_code == 201
+    i = reply.json()["forecasts"][0]["id"]
+    updated = client.post(f"/api/journal/{i}/updates", json={"chance": 60, "reason": "Delay"}).json()
+    assert [u["chance"] for u in updated["forecasts"][0]["updates"]] == [80, 60]
+    resolved = client.post(f"/api/journal/{i}/resolve", json={"happened": True}).json()
+    assert resolved["forecasts"][0]["outcome"] == 1 and resolved["calibration"]["resolved"] == 1
+    assert client.post(f"/api/journal/{i}/updates", json={"chance": 60, "reason": ""}).status_code == 409
+    assert client.post(f"/api/journal/{i}/resolve", json={"happened": False}).status_code == 409
+    assert client.delete(f"/api/journal/{i}").status_code == 409
+    assert client.delete("/api/journal/99").status_code == 404
+    assert client.get("/api/journal").json() == resolved
+
+
+@pytest.mark.parametrize("changes, status", [
+    ({"chance": 0}, 422), ({"chance": 100}, 422), ({"question": "  "}, 422), ({"due": "2020-01-01"}, 422),
+    ({"due": "soon"}, 422), ({"iso3": "ZZZ"}, 404), ({"iso3": "FRA"}, 201),
+])
+def test_forecasts_that_make_no_sense_are_refused(client, changes, status):
+    assert client.post("/api/journal", json=new_forecast(**changes)).status_code == status
+
+
+# --- Analyses ------------------------------------------------------------------------
+
+BODY = {
+    "hypotheses": ["It is a bluff", "It is preparation"],
+    "evidence": [{"text": "Field hospitals moved", "url": "", "credibility": 3, "marks": ["II", "C"]}],
+    "assumptions": [{"text": "The photos are recent", "confidence": "caveated"}],
+}
+
+
+def test_two_tabs_saving_the_same_analysis(seed):
+    """The second tab still shows version 1, so its save would wipe the first tab's work."""
+    i = notes.save_analysis(seed.conn, None, "Border build-up", BODY, 0, NOW)
+    notes.save_analysis(seed.conn, i, "First tab", BODY, 1, NOW)
+    with pytest.raises(notes.Outdated):
+        notes.save_analysis(seed.conn, i, "Second tab", BODY, 1, NOW)
+    [a] = notes.analyses(seed.conn)
+    assert (a["title"], a["version"], a["body"]) == ("First tab", 2, BODY)
+    with pytest.raises(LookupError):
+        notes.save_analysis(seed.conn, 99, "Deleted meanwhile", BODY, 1, NOW)
+
+
+def test_analysis_routes(client):
+    made = client.post("/api/analyses", json={"title": "Build-up", **BODY})
+    assert made.status_code == 201
+    a = made.json()
+    assert (a["title"], a["version"], a["evidence"]) == ("Build-up", 1, BODY["evidence"])
+    saved = client.put(f"/api/analyses/{a['id']}", json={**BODY, "title": "New", "version": 1})
+    assert saved.json()["version"] == 2
+    assert client.put(f"/api/analyses/{a['id']}", json={**BODY, "title": "Old", "version": 1}).status_code == 409
+    assert [x["title"] for x in client.get("/api/analyses").json()] == ["New"]
+    assert client.delete(f"/api/analyses/{a['id']}").json() == []
+    assert client.put(f"/api/analyses/{a['id']}", json={**BODY, "title": "x", "version": 2}).status_code == 404
+
+
+@pytest.mark.parametrize("change", [
+    {"hypotheses": ["Only one"]},  # marks no longer match either
+    {"evidence": [{**BODY["evidence"][0], "marks": ["C"]}]},
+    {"evidence": [{**BODY["evidence"][0], "marks": ["C", "maybe"]}]},
+    {"evidence": [{**BODY["evidence"][0], "credibility": 4}]},
+    {"title": ""},
+])
+def test_malformed_analyses_are_refused(client, change):
+    assert client.post("/api/analyses", json={"title": "T", **BODY, **change}).status_code == 422

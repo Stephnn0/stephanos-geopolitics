@@ -2,13 +2,18 @@
 
 from __future__ import annotations
 
+import json
 import sqlite3
-from datetime import datetime
+from datetime import UTC, datetime, timedelta
+from statistics import mean
 from typing import Literal
 
 from app.countries import country_info
 from app.daily import unusual
 from app.db import country_scores, iso_utc
+
+ENOUGH_ANSWERS = 10
+BANDS = ((1, 20), (21, 40), (41, 60), (61, 80), (81, 99))  # percent
 
 
 def watch(conn: sqlite3.Connection, iso3: str, now: datetime) -> None:
@@ -33,7 +38,7 @@ def signposts(conn: sqlite3.Connection) -> list[dict]:
     rows = conn.execute("SELECT * FROM signposts ORDER BY id DESC")
     return [
         {
-            **{k: country_info(r["iso3"])[k] for k in ("iso3", "iso2", "name")},
+            **_ref(r["iso3"]),
             **{k: r[k] for k in ("id", "metric", "threshold", "created_at", "met_at")},
             "above": bool(r["above"]),
             "new": r["met_at"] is not None and r["seen_at"] is None,
@@ -101,3 +106,179 @@ def remove(conn: sqlite3.Connection, table: Literal["signposts", "analyses"], id
     """Delete one row the person asked to delete. False if there was none."""
     with conn:
         return conn.execute(f"DELETE FROM {table} WHERE id = ?", (id,)).rowcount > 0
+
+
+def brier(updates: list[tuple[str, int]], outcome: int, resolved_at: str) -> float:
+    """Mean squared gap between chance and outcome, each estimate weighed by the time it stood.
+
+    `updates` are (made_at, percent), oldest first. 0 is perfect; always saying 50% scores 0.25.
+    """
+    times = [datetime.fromisoformat(made_at) for made_at, _ in updates]
+    ends = [*times[1:], datetime.fromisoformat(resolved_at)]
+    stood = [(end - start).total_seconds() for start, end in zip(times, ends, strict=True)]
+    gaps = [(chance / 100 - outcome) ** 2 for _, chance in updates]
+    if sum(stood) == 0:  # answered the moment it was written
+        return gaps[-1]
+    return sum(g * s for g, s in zip(gaps, stood, strict=True)) / sum(stood)
+
+
+class Closed(Exception):
+    """The forecast has its answer, or its due date has passed."""
+
+
+def add_forecast(
+    conn: sqlite3.Connection,
+    question: str,
+    iso3: str | None,
+    due: str,
+    chance: int,
+    reason: str,
+    now: datetime,
+) -> int:
+    """Write down a question and a first estimate."""
+    with conn:
+        id = conn.execute(
+            "INSERT INTO forecasts (question, iso3, due, created_at) VALUES (?, ?, ?, ?)",
+            (question, iso3, due, iso_utc(now)),
+        ).lastrowid
+        _estimate(conn, id, chance, reason, now)
+    return id
+
+
+def _estimate(conn: sqlite3.Connection, id: int, chance: int, reason: str, now: datetime) -> None:
+    conn.execute(
+        "INSERT INTO forecast_updates (forecast_id, chance, reason, made_at) VALUES (?, ?, ?, ?)",
+        (id, chance, reason, iso_utc(now)),
+    )
+
+
+def forecasts(conn: sqlite3.Connection) -> list[dict]:
+    """Every forecast, newest first, with its estimates and, once answered, its score."""
+    updates: dict[int, list[dict]] = {}
+    for u in conn.execute("SELECT * FROM forecast_updates ORDER BY id"):
+        updates.setdefault(u["forecast_id"], []).append(
+            {k: u[k] for k in ("chance", "reason", "made_at")}
+        )
+
+    def score(row: sqlite3.Row) -> float | None:
+        if row["outcome"] is None:
+            return None
+        # An answer recorded late must not give the last estimate extra weight.
+        end = min(row["resolved_at"], iso_utc(due_end(row["due"])))
+        made = [(u["made_at"], u["chance"]) for u in updates[row["id"]]]
+        return round(brier(made, row["outcome"], end), 3)
+
+    return [
+        {
+            **{k: r[k] for k in ("id", "question", "due", "created_at", "outcome", "resolved_at")},
+            "country": _ref(r["iso3"]) if r["iso3"] else None,
+            "updates": updates[r["id"]],
+            "score": score(r),
+        }
+        for r in conn.execute("SELECT * FROM forecasts ORDER BY id DESC")
+    ]
+
+
+def _ref(iso3: str) -> dict:
+    return {k: country_info(iso3)[k] for k in ("iso3", "iso2", "name")}
+
+
+def due_end(due: str) -> datetime:
+    """When the due date is over everywhere on Earth."""
+    return datetime.fromisoformat(due).replace(tzinfo=UTC) + timedelta(days=1, hours=12)
+
+
+def update_forecast(conn: sqlite3.Connection, id: int, chance: int, reason: str, now: datetime) -> None:
+    """Add a new estimate. Raises LookupError or Closed."""
+    if now >= due_end(_open_forecast(conn, id)["due"]):
+        raise Closed("the due date has passed")
+    with conn:
+        _estimate(conn, id, chance, reason, now)
+
+
+def _open_forecast(conn: sqlite3.Connection, id: int) -> sqlite3.Row:
+    row = conn.execute("SELECT * FROM forecasts WHERE id = ?", (id,)).fetchone()
+    if row is None:
+        raise LookupError("no such forecast")
+    if row["outcome"] is not None:
+        raise Closed("this forecast has its answer")
+    return row
+
+
+def resolve_forecast(conn: sqlite3.Connection, id: int, outcome: int, now: datetime) -> None:
+    """Record what happened. Raises LookupError, or Closed if it has an answer."""
+    _open_forecast(conn, id)
+    with conn:
+        conn.execute(
+            "UPDATE forecasts SET outcome = ?, resolved_at = ? WHERE id = ?",
+            (outcome, iso_utc(now), id),
+        )
+
+
+def delete_forecast(conn: sqlite3.Connection, id: int) -> None:
+    """Delete an unanswered forecast. Raises LookupError or Closed."""
+    _open_forecast(conn, id)
+    with conn:
+        conn.execute("DELETE FROM forecast_updates WHERE forecast_id = ?", (id,))
+        conn.execute("DELETE FROM forecasts WHERE id = ?", (id,))
+
+
+def calibration(conn: sqlite3.Connection) -> dict:
+    """Of the things given 80%, did about 80% happen? None until there are enough answers."""
+    done = [f for f in forecasts(conn) if f["outcome"] is not None]
+    result = {
+        "resolved": len(done),
+        "needed": ENOUGH_ANSWERS,
+        "score": round(mean(f["score"] for f in done), 3) if done else None,
+        "bands": None,
+    }
+    if len(done) < ENOUGH_ANSWERS:
+        return result
+    result["bands"] = []
+    for low, high in BANDS:
+        group = [f for f in done if low <= f["updates"][-1]["chance"] <= high]
+        if group:
+            result["bands"].append({
+                "from": low,
+                "to": high,
+                "count": len(group),
+                "average_chance": round(mean(f["updates"][-1]["chance"] for f in group)),
+                "happened": round(100 * mean(f["outcome"] for f in group)),
+            })
+    return result
+
+
+class Outdated(Exception):
+    """Someone saved a newer version, such as another tab."""
+
+
+def analyses(conn: sqlite3.Connection) -> list[dict]:
+    """Every saved analysis, last edited first."""
+    rows = conn.execute("SELECT * FROM analyses ORDER BY updated_at DESC, id DESC")
+    return [{**dict(r), "body": json.loads(r["body"])} for r in rows]
+
+
+def save_analysis(
+    conn: sqlite3.Connection, id: int | None, title: str, body: dict, version: int, now: datetime
+) -> int:
+    """Create (id None) or replace. `version` is the one being replaced.
+
+    Raises LookupError or Outdated.
+    """
+    text, at = json.dumps(body), iso_utc(now)
+    with conn:
+        if id is None:
+            return conn.execute(
+                "INSERT INTO analyses (title, body, version, updated_at) VALUES (?, ?, 1, ?)",
+                (title, text, at),
+            ).lastrowid
+        saved = conn.execute(
+            """UPDATE analyses SET title = ?, body = ?, version = version + 1, updated_at = ?
+               WHERE id = ? AND version = ?""",
+            (title, text, at, id, version),
+        )
+        if saved.rowcount == 0:
+            if conn.execute("SELECT 1 FROM analyses WHERE id = ?", (id,)).fetchone():
+                raise Outdated("a newer version was saved in another tab")
+            raise LookupError("no such analysis")
+    return id
