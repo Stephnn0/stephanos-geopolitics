@@ -55,7 +55,7 @@ test("a signpost is set, listed and removed", async () => {
   await userEvent.clear(screen.getByLabelText("reaches"));
   await userEvent.type(screen.getByLabelText("reaches"), "500");
   await userEvent.click(screen.getByRole("button", { name: "Add signpost" }));
-  expect(await screen.findByText("Conflict events in 24 hours reach 500")).toBeTruthy();
+  expect(await screen.findByText("Bad news events in 24 hours reach 500")).toBeTruthy();
   expect(sent[0]).toEqual(["POST", "signposts", { iso3: "FRA", metric: "conflicts", threshold: 500 }]);
   await userEvent.click(screen.getByRole("button", { name: /Remove/ }));
   await waitFor(() => expect(screen.queryByText(/reach 500/)).toBeNull());
@@ -82,7 +82,7 @@ test("watched countries show their numbers, and signposts that came true can be 
   show(<Watchlist countries={countries} />);
   expect((await screen.findByRole("button", { name: /^France(?!:)/ })).textContent).toContain("1,200");
   expect(screen.getByRole("button", { name: /^Germany/ }).textContent).toContain("Not enough data");
-  expect(screen.getByText(/France: Conflict events in 24 hours reach 500/)).toBeTruthy();
+  expect(screen.getByText(/France: Bad news events in 24 hours reach 500/)).toBeTruthy();
   expect(screen.queryByText(/reach 900/)).toBeNull(); // not true yet
   await userEvent.click(screen.getByRole("button", { name: "Mark as seen" }));
   await waitFor(() => expect(screen.queryByText(/reach 500/)).toBeNull());

@@ -1,5 +1,5 @@
 import { act, cleanup, render, renderHook } from "@testing-library/react";
-import { CountryList } from "../panels/CountryList";
+import { Guide } from "../panels/Guide";
 import { Sidebar } from "../panels/Sidebar";
 import { UnusualToday } from "../panels/UnusualToday";
 import { resetTracker, useTracker } from "../state";
@@ -8,7 +8,7 @@ import { LESSONS } from "./lessons";
 afterEach(() => { cleanup(); act(resetTracker); });
 
 test.each([
-  ["the main list", <CountryList countries={[]} />, "tension-score"],
+  ["the guide", <Guide countries={[]} />, "tension-score"],
   ["latest events", <Sidebar feed={[]} />, "reading-events"],
   ["unusual today", <UnusualToday data={{ ready: true, days: 9, needed: 7, countries: [] }} />, "indicators"],
 ])("%s links to the lesson that explains it", (_, screenPart, id) => {

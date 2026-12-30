@@ -23,7 +23,7 @@ test("a flagged country shows its count against its own normal, and opens", () =
   show({ countries: [china] });
   const row = screen.getByRole("button", { name: /China/ });
   expect(row.textContent).toContain("3× normal");
-  expect(row.textContent).toContain("60 conflict events, usually 20");
+  expect(row.textContent).toContain("60 bad news events, usually 20");
   act(() => row.click());
   expect(renderHook(useTracker).result.current.selected).toBe("CHN");
 });

@@ -42,26 +42,12 @@
 .growth .bar { height: 0.625rem; }
 .growth i { display: block; min-width: 2px; height: 100%; border-radius: 0 3px 3px 0; }
 
-/* On a phone the tabs at the bottom do this job */
-.sections { display: none; }
 
-@media (min-width: 768px) {
-  .sections { display: flex; gap: var(--s1); }
-  .sections button { min-height: var(--row); padding: 0 var(--s3); border-radius: var(--radius); color: var(--muted); white-space: nowrap; }
-  .sections button[aria-current] { background: var(--raised); color: var(--accent); font-weight: 750; }
-}
 
-@media (min-width: 1180px) {
-  .history { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) 24rem; overflow: hidden; }
-  .timeline { grid-column: 1 / -1; }
-  .atlas { display: grid; align-items: center; overflow: hidden; }
-  .atlas-frame { max-height: 100%; }
-  .story { align-content: start; overflow-y: auto; background: var(--panel); border-left: 1px solid var(--line); }
-  .chosen-power { background: var(--page); }
-}
+
+
 
 @media (hover: hover) {
   .atlas-sheet path:hover { stroke: var(--ink); }
   .powers button:hover, .growth button:hover, .timeline button:not(:disabled):hover, .atlas-zoom button:not(:disabled):hover { background: var(--line); }
-  .sections button:not([aria-current]):hover { color: var(--ink); }
 }

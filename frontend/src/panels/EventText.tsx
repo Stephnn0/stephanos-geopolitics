@@ -1,5 +1,5 @@
 import type { TrackerEvent } from "../api";
-import { CATEGORY } from "../categories";
+import { CATEGORY, moodOf } from "../categories";
 import { titleCase } from "../format";
 import { domainOf } from "../links";
 import { useTracker } from "../state";
@@ -23,6 +23,11 @@ export function Symbol({ category }: { category: TrackerEvent["category"] }) {
     </svg>
   );
 }
+
+/** The colour of an event, in words. */
+export const MoodLabel = ({ category }: { category: TrackerEvent["category"] }) => (
+  <strong className="mood">{moodOf(category) === "good" ? "Good news" : "Bad news"}</strong>
+);
 
 /** How many websites carry the story. Repeats of one agency report count too, so this is not proof. */
 export const Outlets = ({ count }: { count: number }) => (

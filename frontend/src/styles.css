@@ -26,7 +26,7 @@
   font: 500 var(--body)/1.45 "Nunito Variable", system-ui, sans-serif;
   -webkit-text-size-adjust: 100%;
   color: var(--ink);
-  background: var(--page);
+  background: var(--raised); /* beside the app on a wide screen */
 }
 * { box-sizing: border-box; }
 body { margin: 0; }
@@ -46,10 +46,9 @@ small { color: var(--muted); font-size: var(--small); }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* Frame */
-.app { display: grid; height: 100vh; height: 100dvh; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); }
+.app { position: relative; max-width: 40rem; margin-inline: auto; background: var(--page); display: grid; height: 100vh; height: 100dvh; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); }
 .content { display: grid; min-height: 0; grid-template: minmax(0, 1fr) / minmax(0, 1fr); background: var(--page); }
 .countries, .sidebar { overflow-y: auto; overscroll-behavior: contain; }
-.app[data-view="countries"] .sidebar, .app[data-view="latest"] .countries, .app[data-view="latest"] .period { display: none; }
 
 .topbar { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: var(--s2) var(--s4); padding: max(var(--s3), env(safe-area-inset-top)) var(--edge) var(--s3); }
 .topbar h1 { font-size: 1.25rem; font-weight: 850; letter-spacing: -0.01em; }
@@ -88,13 +87,43 @@ small { color: var(--muted); font-size: var(--small); }
 .countries h2 { margin-bottom: var(--s1); font-size: var(--h2); font-weight: 750; line-height: 1.2; letter-spacing: -0.015em; }
 .continents { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(20.5rem, 100%), 1fr)); gap: var(--s8); align-items: start; }
 .continents h3 { display: grid; padding-bottom: var(--s2); border-bottom: 1px solid var(--line); font-size: var(--h3); font-weight: 700; }
-.continents h3, .continents li button { --tension: 7.25rem; grid-template-columns: minmax(0, 1fr) auto var(--tension); column-gap: var(--s2); padding-inline: var(--s2); }
-.continents li button { display: grid; grid-template-columns: 1.625rem minmax(0, 1fr) auto var(--tension); align-items: center; width: 100%; min-height: var(--row); border-radius: 9px; }
+.continents h3 { grid-template-columns: minmax(0, 1fr) auto; }
+.continents li button { display: grid; grid-template-columns: 1.625rem minmax(0, 1fr) 6.5rem; column-gap: var(--s3); align-items: center; width: 100%; min-height: 4rem; padding: var(--s1) 0; border-radius: 9px; }
 .continents li button[aria-current="true"] { background: var(--raised); }
 .continents li .number { font-weight: 650; }
 .continents .flag { font-size: 1.25rem; line-height: 1; }
-.tension { display: flex; align-items: center; gap: var(--s2); color: var(--muted); font-size: var(--small); white-space: nowrap; }
-.tension i { flex: none; width: 0.625rem; height: 0.625rem; border-radius: 3px; box-shadow: inset 0 0 0 1px #22313a40; }
+.tension { display: grid; grid-template-columns: auto 1fr; column-gap: var(--s2); align-items: center; font-weight: 700; white-space: nowrap; }
+.tension i { width: 0.75rem; height: 0.75rem; border-radius: 4px; box-shadow: inset 0 0 0 1px #22313a40; }
+.tension small { grid-column: 2; white-space: normal; line-height: 1.2; }
+
+/* Blue is good news and red is bad news, everywhere. Always with the word beside it. */
+[data-mood="good"] { --mood: #1f78d6; --mood-text: #1759a3; --mood-tint: #e8f2fd; }
+[data-mood="bad"] { --mood: #d43d42; --mood-text: #b3261e; --mood-tint: #fdeceb; }
+.mood { color: var(--mood-text); font-size: var(--small); font-weight: 800; }
+.mood-bar { display: grid; gap: 2px; max-width: 16rem; }
+.country > header .mood-bar { margin-top: var(--s4); }
+.country .actions .watch { margin-top: 0; }
+.mood-bar > span { display: flex; gap: 2px; height: 0.375rem; }
+.mood-bar i { flex: 0 1 0; min-width: 2px; border-radius: 3px; background: var(--mood); }
+.mood-bar small { font-variant-numeric: tabular-nums; }
+.items li[data-mood]:has(> .symbol) { padding: var(--s3) var(--s3) var(--s3) 2.25rem; border-radius: var(--radius); background: var(--mood-tint); }
+.items li[data-mood] .symbol { left: var(--s3); top: 0.95rem; }
+.items li[data-mood] :is(small, .learn-link) { color: #4b5b63; }
+.guide { overflow-y: auto; padding: var(--s6) var(--edge) var(--s8); }
+.guide h2 { margin-bottom: var(--s2); font-size: var(--h2); font-weight: 800; line-height: 1.2; }
+.guide h3 { margin-bottom: var(--s2); font-size: var(--h3); font-weight: 750; }
+.guide section { margin-top: var(--s8); }
+.guide section > p + p { margin-top: var(--s2); }
+.guide .mood-bar { max-width: none; margin-bottom: var(--s3); }
+.kinds { margin-top: var(--s3); padding: var(--s3) var(--s4); border-radius: var(--radius); background: var(--mood-tint); }
+.kinds .mood { font-size: 1rem; }
+.kinds ul { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s4); margin-top: var(--s2); }
+.levels li { display: grid; grid-template-columns: 1.25rem 5.5rem minmax(0, 1fr); gap: var(--s3); align-items: center; padding: var(--s3) 0; border-bottom: 1px solid var(--line); }
+.levels i { height: 1.25rem; border-radius: 6px; }
+.levels li > span { display: grid; }
+.steps-list li { position: relative; padding: 3px 0 3px var(--s4); }
+.steps-list li::before { content: ""; position: absolute; left: 2px; top: 0.75em; width: 6px; height: 6px; border-radius: 50%; background: var(--muted); }
+.example { margin-top: var(--s3); padding: var(--s3) var(--s4); border-radius: var(--radius); background: var(--panel); }
 .more { min-height: var(--row); padding: 0 var(--s2); color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
 
 /* Latest events */
@@ -119,7 +148,7 @@ small { color: var(--muted); font-size: var(--small); }
 .involved .flag { font-size: 1.125rem; }
 
 /* Country panel: covers the page until there is room for a third column */
-.country { position: fixed; z-index: var(--cover); inset: 0 0 0 auto; width: 100%; overflow-y: auto; overscroll-behavior: contain; padding: 0 var(--edge) max(var(--s8), env(safe-area-inset-bottom)); background: var(--panel); }
+.country { position: absolute; z-index: var(--cover); inset: 0 0 0 auto; width: 100%; overflow-y: auto; overscroll-behavior: contain; padding: 0 var(--edge) max(var(--s8), env(safe-area-inset-bottom)); background: var(--panel); }
 .country:focus { outline: none; }
 .country > header { position: relative; padding-top: max(var(--s4), env(safe-area-inset-top)); }
 .country h2 { padding-right: 3.25rem; font-size: 1.625rem; font-weight: 750; line-height: 1.2; letter-spacing: -0.015em; }
@@ -146,41 +175,14 @@ small { color: var(--muted); font-size: var(--small); }
 
 /* The narrowest phones: give the names the room */
 @media (max-width: 359px) {
-  .continents h3, .continents li button { --tension: 5.25rem; }
-  .tension { white-space: normal; line-height: 1.2; }
+  .continents li button { grid-template-columns: 1.625rem minmax(0, 1fr) 5.75rem; column-gap: var(--s2); }
 }
 
-/* Tablet: both views side by side, the country panel as a drawer */
-@media (min-width: 768px) {
-  :root { --edge: 1.25rem; }
-  .content { grid-template-columns: 18.5rem minmax(0, 1fr); }
-  .app[data-view] .sidebar, .app[data-view] .countries { display: block; }
-  .app[data-view] .period { display: flex; }
-  .sidebar { border-right: 1px solid var(--line); }
-  .tabs { display: none; }
-  .topbar { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s6); }
-  .search { flex: 0 1 18rem; }
-  .updated { margin-left: auto; }
-  .segments { flex: none; }
-  .segments button { padding: 0 var(--s4); }
-  .country { width: 25rem; border-left: 1px solid var(--line); box-shadow: -12px 0 32px #22313a26; }
-}
 
-/* Desktop: room for all three. Same width as in useOverlay.ts */
-@media (min-width: 1180px) {
-  .app.with-country { grid-template-columns: minmax(0, 1fr) 23rem; }
-  .top { grid-column: 1 / -1; }
-  .country { position: static; width: auto; box-shadow: none; }
-  .countries { padding-inline: var(--s8); }
-}
 
-/* A mouse is precise: tighten rows so more fits */
-@media (min-width: 768px) and (pointer: fine) {
-  :root { --body: 0.9375rem; --row: 2.125rem; }
-  .segments button { min-height: 1.75rem; }
-  .involved button { min-height: 1.625rem; }
-  .pairs button { min-height: 1.75rem; }
-}
+
+
+
 
 @media (hover: hover) {
   a:hover { text-decoration-color: var(--accent); }

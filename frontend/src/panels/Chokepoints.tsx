@@ -10,7 +10,7 @@ import { Stale } from "./Stale";
 
 const TOP = 6;
 
-/** Narrow sea passages much of world trade depends on, and the conflict news around them. */
+/** Narrow sea passages much of world trade depends on, and the bad news around them. */
 export function Chokepoints({ data, failed }: { data: Reply | undefined; failed: boolean }) {
   const { window } = useTracker();
   const [all, setAll] = useState(false);
@@ -19,7 +19,7 @@ export function Chokepoints({ data, failed }: { data: Reply | undefined; failed:
     <section aria-label="Straits and canals">
       <h2>Straits and canals</h2>
       <p className="muted">
-        Conflict events within 300 km in the last {WINDOW_LABEL[window]}. Typical traffic, not live.{" "}
+        Bad news events within 300 km in the last {WINDOW_LABEL[window]}. Typical traffic, not live.{" "}
         <LearnLink id="energy-chokepoints">Why these matter</LearnLink>
       </p>
       {!data ? (
@@ -53,7 +53,7 @@ function Point({ point }: { point: Chokepoint }) {
   return (
     <li>
       <h3>{name}</h3>
-      <p>{nearby === 0 ? "No conflict events nearby" : `${count} conflict ${nearby === 1 ? "event" : "events"} nearby`}</p>
+      <p>{nearby === 0 ? "No bad news events nearby" : `${count} bad news ${nearby === 1 ? "event" : "events"} nearby`}</p>
       {ships !== null && (
         <p className="muted">
           {`${ships.toFixed(0)} ships a day${tankers === null ? "" : `, ${tankers.toFixed(0)} of them tankers`}`}

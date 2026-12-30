@@ -145,16 +145,29 @@ test("takes focus when it opens and gives it back when it closes", async () => {
   const opener = document.body.appendChild(document.createElement("button"));
   opener.focus();
   const { unmount } = render(panel("FRA", client()));
-  expect(document.activeElement).toBe(screen.getByRole("complementary", { name: "France" }));
+  expect(document.activeElement).toBe(screen.getByRole("dialog", { name: "France" }));
   unmount();
   expect(document.activeElement).toBe(opener);
   opener.remove();
 });
 
-test("covering the page makes it a modal dialog", () => {
-  vi.stubGlobal("matchMedia", () => ({ matches: true, addEventListener() {}, removeEventListener() {} }));
+test("it covers the page, so it is a modal dialog", () => {
   render(panel("FRA", client()));
   expect(screen.getByRole("dialog", { name: "France" }).getAttribute("aria-modal")).toBe("true");
+});
+
+test("the header names the level and counts good and bad news", async () => {
+  render(panel("FRA", client()));
+  expect((await screen.findByText("58")).closest("header")!.textContent).toMatch(/Very high tension.*15 bad, 25 good/);
+});
+
+test("an event is marked as good or bad news, in words too", async () => {
+  replies["country/FRA"] = detail({ top_events: [event(), event({ id: 2, category: "cooperation" })] });
+  render(panel("FRA", client()));
+  const rows = (await section("Top events")).getAllByRole("listitem");
+  expect(rows.map((r) => r.getAttribute("data-mood"))).toEqual(["bad", "good"]);
+  expect(rows[0].textContent).toContain("Bad news");
+  expect(rows[1].textContent).toContain("Good news");
 });
 
 test("a top event carried by one outlet says so", async () => {

@@ -1,14 +1,14 @@
 import { type ReactNode, useEffect, useRef } from "react";
 import type { Pair } from "../api";
-import { CATEGORIES } from "../categories";
-import { colorFor, needsDarkText } from "../colors";
+import { CATEGORIES, moodOf } from "../categories";
+import { levelOf, needsDarkText } from "../colors";
 import { Flag, Involved } from "../flags";
 import { ago, amount, signed } from "../format";
 import { CloseIcon } from "../icons";
 import { useCountry, useFacts, useHeadlines, useNow } from "../queries";
 import { useTracker } from "../state";
-import { useOverlay } from "../useOverlay";
-import { AddToAnalysis, EventSource, eventText, Outlets, Symbol } from "./EventText";
+import { AddToAnalysis, EventSource, eventText, MoodLabel, Outlets, Symbol } from "./EventText";
+import { MoodBar } from "./MoodBar";
 import { Forecast } from "./Forecast";
 import { WINDOW_LABEL } from "./labels";
 import { Sanctions } from "./Sanctions";
@@ -16,7 +16,6 @@ import { CountrySignposts, WatchButton } from "./Signposts";
 import { SourceLink } from "./SourceLink";
 
 export function CountryPanel({ iso3, name }: { iso3: string; name: string }) {
-  const overlay = useOverlay();
   const panel = useRef<HTMLElement>(null);
 
   // On open, move focus in; on close, put it back where the person was.
@@ -37,8 +36,8 @@ export function CountryPanel({ iso3, name }: { iso3: string; name: string }) {
       tabIndex={-1}
       className="country"
       aria-label={name}
-      role={overlay ? "dialog" : undefined}
-      aria-modal={overlay || undefined}
+      role="dialog"
+      aria-modal="true"
     >
       <Header iso3={iso3} name={name} />
       <Mix iso3={iso3} />
@@ -91,11 +90,11 @@ export function Score({ iso3 }: { iso3: string }) {
       )}
       {data && data.score !== null && (
         <p className="score">
-          <strong className={needsDarkText(data.score) ? "dark-text" : ""} style={{ background: colorFor(data.score) }}>
+          <strong className={needsDarkText(Math.round(data.score)) ? "dark-text" : ""} style={{ background: levelOf(Math.round(data.score)).color }}>
             {data.score.toFixed(0)}
           </strong>
           <span>
-            tension, from {data.events.toLocaleString()} events
+            <b>{levelOf(Math.round(data.score)).label} tension</b>
             <br />
             {data.change === null
               ? "Not enough history to show a change"
@@ -103,6 +102,7 @@ export function Score({ iso3 }: { iso3: string }) {
           </span>
         </p>
       )}
+      {data && data.events > 0 && <MoodBar bad={data.conflicts} events={data.events} />}
     </>
   );
 }
@@ -176,8 +176,9 @@ function TopEvents({ iso3 }: { iso3: string }) {
       )}
       <ul className="items">
         {data.top_events.map((e) => (
-          <li key={e.id}>
+          <li key={e.id} data-mood={moodOf(e.category)}>
             <Symbol category={e.category} />
+            <MoodLabel category={e.category} />
             <span>{eventText(e)}</span>
             <Involved countries={e.involved} />
             <small>

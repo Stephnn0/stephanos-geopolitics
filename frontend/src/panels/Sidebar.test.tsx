@@ -32,3 +32,8 @@ test("each latest event says how many outlets carry it", () => {
   render(<Sidebar feed={feed} />);
   expect(screen.getByRole("listitem").textContent).toContain("3 outlets");
 });
+
+test("each event is red or blue, and says which", () => {
+  render(<Sidebar feed={[feed[0], { ...feed[0], id: 2, category: "cooperation" }]} />);
+  expect(screen.getAllByRole("listitem").map((r) => [r.getAttribute("data-mood"), /Good news|Bad news/.exec(r.textContent!)![0]])).toEqual([["bad", "Bad news"], ["good", "Good news"]]);
+});

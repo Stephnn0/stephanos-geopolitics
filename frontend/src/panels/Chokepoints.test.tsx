@@ -11,7 +11,7 @@ test("shows traffic as typical, never live, and the news nearby", () => {
   render(<Chokepoints data={reply(point(1, { nearby_conflicts: 4, events: [event] }))} failed={false} />);
   expect(screen.getByText(/Typical traffic, not live/)).toBeTruthy();
   expect(screen.getByText("54 ships a day, 18 of them tankers")).toBeTruthy();
-  expect(screen.getByText("4 conflict events nearby")).toBeTruthy();
+  expect(screen.getByText("4 bad news events nearby")).toBeTruthy();
   expect(screen.getByText(/Navy → Unknown/)).toBeTruthy();
 });
 
@@ -20,7 +20,7 @@ test("quiet ones are counted and can be shown", () => {
   expect(screen.getAllByText(/^Strait \d/)).toHaveLength(6);
   act(() => screen.getByRole("button", { name: "Show all 9" }).click());
   expect(screen.getAllByText(/^Strait \d/)).toHaveLength(9);
-  expect(screen.getAllByText("No conflict events nearby")).toHaveLength(9);
+  expect(screen.getAllByText("No bad news events nearby")).toHaveLength(9);
 });
 
 test("unknown tankers and an unavailable source", () => {

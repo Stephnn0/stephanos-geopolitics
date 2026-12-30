@@ -20,7 +20,7 @@ export function UnusualToday({ data }: { data: Unusual | undefined }) {
         <p className="muted">Nothing unusual today.</p>
       ) : (
         <>
-          <p className="muted">Far more conflict news in the last 24 hours than on that country's normal day.</p>
+          <p className="muted">Far more bad news in the last 24 hours than on that country's normal day.</p>
           <ul>
             {data.countries.map((c) => (
               <li key={c.iso3}>
@@ -29,7 +29,7 @@ export function UnusualToday({ data }: { data: Unusual | undefined }) {
                   <span className="name">{c.name}</span>
                   <strong>{c.times === null ? "Usually none" : `${c.times}× normal`}</strong>
                   <small>
-                    {c.conflicts.toLocaleString()} conflict events, usually {c.normal.toLocaleString()}
+                    {c.conflicts.toLocaleString()} bad news events, usually {c.normal.toLocaleString()}
                   </small>
                 </button>
               </li>

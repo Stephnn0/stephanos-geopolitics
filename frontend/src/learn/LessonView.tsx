@@ -16,7 +16,7 @@ export function LessonView({ lesson }: { lesson: Lesson }) {
     <main className="page lesson" data-level={lesson.level}>
       <article>
         <button className="back" onClick={() => setSection("learn")}>
-          <BackIcon /> Back to the path
+          <BackIcon /> Back to learning
         </button>
         <h2 ref={title} tabIndex={-1}>
           {lesson.title}

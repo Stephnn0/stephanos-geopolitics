@@ -431,6 +431,14 @@ The app is organised by what geopolitics is made of: geography, political power,
 - [x] Names from Wikidata, logos through DuckDuckGo, both looked up once by the server and stored.
 - [x] The Sources panel in World: websites, reporters and datasets.
 
+## Fifth stage: one phone layout, and clear numbers
+
+- [x] One centred, phone-style column at every width, with the sections always in a bottom bar. Today comes first.
+- [x] Path is now called Learning.
+- [x] Every event is blue (good news, cooperation) or red (bad news, conflict), and says so in words.
+- [x] Tension has four named levels, and each country shows its bad and good counts.
+- [x] Today has an Explained tab.
+
 ## Later ideas
 
 1. A daily written brief per country from an LLM, citing the stored events.

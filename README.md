@@ -25,16 +25,18 @@ Without internet, the page still opens and shows the last data it stored, with i
 
 ## Using it
 
-- **Path** is the start screen: 22 lessons and 20 tools on one trail, with a module for each building block. Filter it by Beginner, Medium or Advanced, and show only tools or only lessons. Nothing is locked. What you finish is remembered in this browser only, not in `data/geo.db`.
-- **Today** is the live news: the country list, latest events and your watchlist.
+- The app has one phone-style layout on every screen, with the six sections in a bar at the bottom.
+- **Today** is the start screen, with three tabs: the countries, the latest events, and **Explained**, which says what every number and colour means.
+- **Blue is good news, red is bad news.** Diplomacy is good; accusations, threats, protests, sanctions, military moves and violence are bad. A computer decides by the kind of event, not by who is right.
+- **Learning** has 22 lessons and 21 tools on one trail, with a module for each building block. Filter it by Beginner, Medium or Advanced, and show only tools or only lessons. Nothing is locked. What you finish is remembered in this browser only, not in `data/geo.db`.
 - **Countries** has a page for each country: form of government, up to five top politicians, founding, history and all eight blocks. Neighbours are links to their own pages.
-- **The main list** on Today groups countries by continent. Continents and countries with the most conflict events come first, and the number beside each is that count.
-- **Time window** (24 hours, 3 days, 7 days), below the top bar, drives the list and the country panel.
+- **The main list** on Today groups countries by continent. The most bad news comes first. Each row shows how many events were bad and good, and the tension.
+- **Time window** (24 hours, 3 days, 7 days) above the list, drives the list and the country panel.
 - **Latest events** shows the newest reports, with the flags of the countries involved. Click a flag to open that country.
 - **Categories**, in the dropdown under Latest events, filter the event lists. They never change a count or a score.
 - **Click a country**, or type its name in the search box, for its score, headlines, top events, relations and key facts. Press Esc to close it.
-- **On a narrow screen**, the sections move to tabs at the bottom, and a country opens over the page. The server only accepts connections from this computer, so another device such as a phone cannot open it.
-- **Unusual today** compares each country's conflict news with its own normal day. It needs 7 nearly complete days before it says anything.
+- A country opens over the page. The server only accepts connections from this computer, so another device such as a phone cannot open it.
+- **Unusual today** compares each country's bad news with its own normal day. It needs 7 nearly complete days before it says anything.
 - **Watch** in a country's panel keeps it at the top of Today. **Signposts** tell you when a country crosses a line you set, once, inside the app. They look at the last 24 hours.
 - **World** has the global risk index, rankings of all countries on 20 figures, conflict forecasts, straits and canals, the relationship between any two countries, a comparison of up to four, and the sources.
 - **Sources**, inside World, shows the news websites and reporters that appear most, with names, addresses and logos, and every dataset the app uses. Open a website or reporter to see their latest stories.
@@ -43,9 +45,20 @@ Without internet, the page still opens and shows the last data it stored, with i
 
 The change shown in the country panel compares a window with the one before it, so it needs twice the window in unbroken history: 2 days for the 24-hour view, 6 for 3 days, 14 for 7 days. A gap of more than 3 hours starts that count again.
 
-## How the score works
+## How tension works
 
-The score, from 0 to 100, is the share of a country's recent geopolitical coverage that is about conflict.
+Tension, from 0 to 100, is how much of a country's recent news is bad. More tension means a bigger share of bad news, not more events.
+
+| Tension | Level |
+|---|---|
+| 0 to 9 | Low |
+| 10 to 19 | Moderate |
+| 20 to 34 | High |
+| 35 to 100 | Very high |
+
+The levels follow how countries were spread in December 2026: half were under 12, a quarter over 20, and about one in twenty over 35. They are in `frontend/src/colors.ts`.
+
+"Material conflict" below means bad actions, such as attacks, protests and sanctions. "Verbal conflict" means bad words, such as threats and accusations.
 
 ```
 weight of an event = its number of mentions, at most 100

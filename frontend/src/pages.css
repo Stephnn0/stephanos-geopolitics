@@ -24,7 +24,7 @@
 .lesson footer { display: flex; flex-wrap: wrap; gap: var(--s3); margin-top: var(--s8); }
 
 .views { margin: 0 var(--edge) var(--s3); background: var(--page); }
-@media (min-width: 768px) { .views { display: none; } }
+
 
 /* Charts and tables */
 .chart { margin: var(--s3) 0 0; }
@@ -57,7 +57,7 @@
 .world > .segments { width: fit-content; max-width: 100%; margin-bottom: var(--s6); }
 .world section { max-width: 80rem; }
 .world section > p { max-width: 68ch; }
-@media (max-width: 767px) { .world > .segments { width: auto; } }
+.world > .segments { width: auto; }
 
 .next-months { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s2); margin-top: var(--s3); }
 .next-months li { display: grid; }
@@ -111,7 +111,7 @@
 .notebook > .segments { width: fit-content; margin-bottom: var(--s6); }
 .notebook > .note { margin-top: var(--s8); }
 .notebook .columns div > section, .notebook .columns div > h2:not(:first-child) { margin-top: var(--s8); }
-@media (max-width: 767px) { .notebook > .segments { width: auto; } }
+.notebook > .segments { width: auto; }
 .stack { display: grid; gap: var(--s4); max-width: 32rem; margin-top: var(--s4); }
 .stack .field { max-width: none; }
 .stack > button { justify-self: start; }
@@ -138,8 +138,7 @@
 .grid th small { display: block; font-weight: 400; }
 .grid select[data-mark="I"] { border-color: #b0620f; }
 .grid select[data-mark="II"] { border-color: #d43d42; }
-@media (max-width: 767px) {
-  .field select, .rules select, .grid select { font-size: 1rem; }
+.field select, .rules select, .grid select { font-size: 1rem; }
   .grid, .grid tbody, .grid tr, .grid :is(th, td) { display: block; }
   .grid thead { display: none; }
   .scroll .grid :is(th, td) { height: auto; min-width: 0; padding: var(--s2) 0; border: 0; }
@@ -148,13 +147,12 @@
   .grid td select { width: 100%; min-height: 2.75rem; }
   .rules li { flex-wrap: wrap; }
   .rules li > span { flex-basis: 60%; }
-}
 .unsaved { position: sticky; top: 0; z-index: var(--above); justify-content: start; border: 1px solid var(--accent); }
 .unsaved p { flex-basis: 100%; }
 .saved strong { color: var(--accent); font-size: var(--small); }
 /* Five choices do not fit in one row on a phone, so they take two */
-@media (max-width: 767px) { .world > .segments { display: flex; flex-wrap: wrap; } .world > .segments button { flex: 1 1 30%; padding: 0 var(--s2); } }
-@media (max-width: 359px) { .world > .segments button { padding: 0 2px; font-size: 0.875rem; } .tabs button { font-size: 0.6875rem; } }
+.world > .segments { display: flex; flex-wrap: wrap; } .world > .segments button { flex: 1 1 30%; padding: 0 var(--s2); }
+@media (max-width: 359px) { .views button { padding: 0 2px; font-size: 0.9375rem; } .world > .segments button { padding: 0 2px; font-size: 0.875rem; } .tabs button { font-size: 0.6875rem; } }
 
 /* Sources */
 .logo { display: inline-grid; flex: none; place-items: center; width: 2rem; height: 2rem; overflow: hidden; border: 1px solid var(--line); border-radius: 8px; background: var(--page); color: var(--muted); font-size: 0.875rem; font-weight: 750; line-height: 1; }

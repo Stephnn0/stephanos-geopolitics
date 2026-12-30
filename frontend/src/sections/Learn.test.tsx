@@ -109,6 +109,6 @@ test("a reader can leave a lesson without finishing it", () => {
   const { openLesson } = tracker();
   act(() => openLesson("states"));
   render(<Learn />);
-  click("Back to the path");
+  click("Back to learning");
   expect(step(/States and sovereignty/).textContent).not.toContain("Done");
 });

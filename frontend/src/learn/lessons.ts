@@ -121,12 +121,12 @@ export const LESSONS: Lesson[] = [
     level: "beginner",
     title: "What the tension score means",
     body: [
-      "The tension score runs from 0 to 100. It answers one narrow question: of the recent geopolitical news about this country, how much is about conflict?",
+      "The tension score runs from 0 to 100. It answers one narrow question: of the recent geopolitical news about this country, how much is bad? Bad news is countries accusing, threatening, punishing or fighting. Good news is countries talking, agreeing or helping. Under 10 is low, 10 to 19 moderate, 20 to 34 high, and 35 or more very high.",
       "Actions count fully and hostile words count for about a third. Stories mentioned more often weigh more, up to a limit, so that one viral story cannot decide the score.",
-      "It is a share, not an amount. A country with little coverage, most of it about a clash, can score higher than one with thousands of conflict reports among many other stories. That is why the main list shows both numbers.",
+      "It is a share, not an amount. A country with little coverage, most of it about a clash, can score higher than one with thousands of bad news events among many good ones. That is why the main list shows both.",
       "It is not a risk rating. A high score does not mean a place is dangerous to visit, and a low score does not mean it is safe. Wars that newspapers ignore barely appear. Countries often covered in English appear more. When there are fewer than ten events the app says there is not enough data, which is different from calm.",
     ],
-    tryIt: { label: "Compare the count and the score in the main list", section: "monitor" },
+    tryIt: { label: "Compare the counts and the tension in the main list", section: "monitor" },
     sources: [CODEBOOK],
   },
   {

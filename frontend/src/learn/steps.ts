@@ -46,7 +46,8 @@ const STEPS_OF: Record<BlockKey, Step[]> = {
   ],
   security: [
     lesson("tension-score"),
-    tool("beginner", "countries", "Find the busiest countries", "Every country by continent, with the most conflict news first. Tap one for its details.", { section: "monitor", todayView: "countries" }),
+    tool("beginner", "guide", "See what the numbers mean", "Good and bad news, the counts, and the four levels of tension.", { section: "monitor", todayView: "guide" }),
+    tool("beginner", "countries", "Find the busiest countries", "Every country by continent, with the most bad news first. Tap one for its details.", { section: "monitor", todayView: "countries" }),
     lesson("alliances-deterrence"),
     lesson("country-risk"),
     tool("intermediate", "risk", "See where fighting is likely", "A monthly conflict forecast, and an index of global risk since 1985.", { section: "world", worldView: "overview" }),
@@ -57,7 +58,7 @@ const STEPS_OF: Record<BlockKey, Step[]> = {
     tool("beginner", "rank-rents", "See who lives off resources", "How much of each economy comes from oil, gas, minerals and forests.", ranking("rents")),
     lesson("critical-minerals"),
     lesson("energy-chokepoints"),
-    tool("intermediate", "straits", "Check straits and canals", "How many ships usually pass, and what conflict news there is close by.", { section: "world", worldView: "straits" }),
+    tool("intermediate", "straits", "Check straits and canals", "How many ships usually pass, and what bad news there is close by.", { section: "world", worldView: "straits" }),
     tool("intermediate", "rank-energy", "See who must buy energy", "The share of its energy each country buys from abroad. Below zero, it sells.", ranking("energy-imports")),
   ],
   technology: [

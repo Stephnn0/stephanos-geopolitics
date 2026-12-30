@@ -1,19 +1,22 @@
-/** Tension bands: one amber hue, light to dark, so order survives any colour vision. */
-export const BANDS = [
-  { from: 0, label: "0 to 15", color: "#f6e3b8" },
-  { from: 15, label: "15 to 30", color: "#eec06a" },
-  { from: 30, label: "30 to 45", color: "#d9942a" },
-  { from: 45, label: "45 to 60", color: "#b0620f" },
-  { from: 60, label: "60 and over", color: "#7f3509" },
+/**
+ * Tension levels. The bounds follow how countries really spread out (December 2026): half are
+ * under 12, a quarter are over 20, and about one in twenty is over 35.
+ * One amber hue, light to dark, so order survives any colour vision.
+ */
+export const LEVELS = [
+  { from: 0, to: 9, label: "Low", color: "#f6e3b8", means: "Mostly good news: talks, visits, agreements, help." },
+  { from: 10, to: 19, label: "Moderate", color: "#eec06a", means: "The usual mix. Most countries are here or below." },
+  { from: 20, to: 34, label: "High", color: "#b0620f", means: "Much more bad news than most countries." },
+  { from: 35, to: 100, label: "Very high", color: "#7f3509", means: "Bad news dominates. Only about 1 in 20 countries." },
 ];
 
-/** Below this a band is light enough to need dark text on it. */
-export const needsDarkText = (score: number) => score < 45;
+/** Give it the rounded score, so the level always matches the number on screen. */
+export const levelOf = (score: number) => LEVELS.findLast((l) => score >= l.from) ?? LEVELS[0];
+
+/** Below this a level is light enough to need dark text on it. */
+export const needsDarkText = (score: number) => score < 20;
 
 /** Cool gray, off the ramp: "not enough data" must never read as "calm". */
 export const NO_DATA = "#c9d4da";
 
-export function colorFor(score: number | null): string {
-  if (score === null) return NO_DATA;
-  return (BANDS.findLast((b) => score >= b.from) ?? BANDS[0]).color;
-}
+export const colorFor = (score: number | null): string => (score === null ? NO_DATA : levelOf(score).color);

@@ -1,11 +1,12 @@
 import type { TrackerEvent } from "../api";
+import { moodOf } from "../categories";
 import { Involved } from "../flags";
 import { localTime } from "../format";
 import { LearnLink } from "../learn/LearnLink";
 import { useTracker } from "../state";
 import { CategoryFilter } from "./CategoryFilter";
 import { Loading } from "./Loading";
-import { AddToAnalysis, EventSource, eventText, Outlets, Symbol } from "./EventText";
+import { AddToAnalysis, EventSource, eventText, MoodLabel, Outlets, Symbol } from "./EventText";
 
 export function Sidebar({ feed }: { feed: TrackerEvent[] | undefined }) {
   const { categories, goTo } = useTracker();
@@ -28,8 +29,9 @@ export function Sidebar({ feed }: { feed: TrackerEvent[] | undefined }) {
       ) : (
         <ul className="items">
           {feed.map((e) => (
-            <li key={e.id}>
+            <li key={e.id} data-mood={moodOf(e.category)}>
               <Symbol category={e.category} />
+              <MoodLabel category={e.category} />
               <span>{eventText(e)}</span>
               <Involved countries={e.involved} />
               <small>

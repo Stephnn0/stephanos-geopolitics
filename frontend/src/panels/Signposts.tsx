@@ -26,16 +26,16 @@ export const NotSaved = () => (
 );
 
 const METRICS: { key: Metric24h; label: string; start: number | null; most: number }[] = [
-  { key: "conflicts", label: "Conflict events in 24 hours", start: 100, most: 1_000_000 },
-  { key: "score", label: "Tension", start: 60, most: 100 },
-  { key: "unusual", label: "Conflict news is unusual", start: null, most: 0 },
+  { key: "conflicts", label: "Bad news events in 24 hours", start: 100, most: 1_000_000 },
+  { key: "score", label: "Tension", start: 35, most: 100 },
+  { key: "unusual", label: "Bad news is unusual", start: null, most: 0 },
 ];
 
 /** "Tension reaches 60" */
 export function ruleText({ metric, threshold }: Pick<Signpost, "metric" | "threshold">): string {
-  if (metric === "unusual") return "Conflict news far above normal";
+  if (metric === "unusual") return "Bad news far above normal";
   const number = threshold?.toLocaleString();
-  return metric === "score" ? `Tension reaches ${number}` : `Conflict events in 24 hours reach ${number}`;
+  return metric === "score" ? `Tension reaches ${number}` : `Bad news events in 24 hours reach ${number}`;
 }
 
 /** Rules the person sets before the news arrives, so hindsight cannot move the line. */

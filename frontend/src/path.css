@@ -70,20 +70,9 @@
 .lesson { --accent: var(--level); --accent-deep: var(--deep); }
 .lesson .back { display: flex; margin-bottom: var(--s3); }
 
-@media (min-width: 768px) {
-  .path { --reach: 6.5rem; --half: 2.25rem; }
-  .step-title { font-size: 1.0625rem; }
-}
+
 /* Desktop: the filter stands beside the path */
-@media (min-width: 1180px) {
-  .path { display: grid; grid-template-columns: 13rem minmax(0, 36rem) 13rem; justify-content: center; align-content: start; column-gap: 3rem; scroll-padding-top: var(--s6); }
-  .path > header, .path > section { grid-column: 2; width: 100%; max-width: none; }
-  .path > header { padding-top: var(--s8); }
-  .block-map { grid-area: 1 / 3 / span 12; position: sticky; top: var(--s8); grid-template-columns: 1fr; align-self: start; width: 100%; margin: var(--s8) 0 0; }
-  .path-filter { grid-area: 1 / 1 / span 12; align-self: start; margin: 0; padding: var(--s8) 0 0; border: 0; }
-  .path-filter [role="group"] { grid-template-columns: 1fr; gap: var(--s2); }
-  .path-filter button { display: flex; align-items: baseline; justify-content: space-between; min-height: 3rem; padding: 0 var(--s4); align-items: center; font-size: 1rem; text-align: left; }
-}
+
 @media (hover: hover) {
   .path-filter button:not([aria-pressed="true"]):hover { background: var(--panel); }
   .block-map button:hover span { text-decoration: underline; text-underline-offset: 3px; }
@@ -104,6 +93,7 @@
 .nation > header h2 { font-size: 2.25rem; font-weight: 850; }
 .nation > header h2:focus { outline: none; }
 .nation .watch { margin-top: 0; }
+.nation > header .mood-bar { margin-top: var(--s4); }
 .glance { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr)); gap: var(--s4) var(--s6); padding: var(--s4) 0; border-block: 2px solid var(--line); }
 .glance dt, .fact-list dt { color: var(--muted); font-size: var(--small); }
 .glance dd { font-size: 1.0625rem; font-weight: 700; line-height: 1.3; }
@@ -134,12 +124,7 @@
 .ranking { max-width: 44rem; }
 .ranking th > div { display: flex; align-items: center; }
 .ranking .place { flex: none; min-width: 2rem; color: var(--muted); }
-@media (min-width: 768px) {
-  .block-trail { display: grid; grid-template-columns: 1fr 1fr; }
-  .leaders ol { display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--s8); }
-  .fact-list > div { display: grid; grid-template-columns: 12rem minmax(0, 1fr); gap: var(--s4); }
-  .fact-list dt { padding-top: 2px; }
-}
+
 @media (hover: hover) {
   .index li button:hover { background: var(--panel); }
   .neighbours button:hover, .block-trail button:hover { text-decoration: underline; text-underline-offset: 3px; }

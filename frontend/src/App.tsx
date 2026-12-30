@@ -1,5 +1,5 @@
 import { type ReactNode, useEffect } from "react";
-import { ClockIcon, FlagsIcon, GlobeIcon, MapIcon, NoteIcon, PathIcon } from "./icons";
+import { ClockIcon, FlagsIcon, GlobeIcon, MapIcon, NoteIcon, BookIcon } from "./icons";
 import { notice } from "./panels/notice";
 import { PeriodBar } from "./panels/PeriodBar";
 import { TopBar } from "./panels/TopBar";
@@ -11,7 +11,6 @@ import { Monitor } from "./sections/Monitor";
 import { Notebook } from "./sections/Notebook";
 import { World } from "./sections/World";
 import { SECTIONS, type Section, useTracker } from "./state";
-import { useOverlay } from "./useOverlay";
 
 const ICONS: Record<Section, () => ReactNode> = {
   monitor: ClockIcon,
@@ -19,20 +18,19 @@ const ICONS: Record<Section, () => ReactNode> = {
   world: GlobeIcon,
   notebook: NoteIcon,
   history: MapIcon,
-  learn: PathIcon,
+  learn: BookIcon,
 };
 
-/** On a phone only one of these fits at a time; wider screens show both. */
 const VIEWS = [
   { key: "countries", label: "By country" },
   { key: "latest", label: "Latest events" },
+  { key: "guide", label: "Explained" },
 ] as const;
 
 export function App() {
   const { section, setSection, select, selected, todayView, setTodayView } = useTracker();
   const today = section === "monitor";
   const open = today && selected !== null;
-  const covered = useOverlay() && open;
   const status = useStatus();
   const countries = useCountries();
   const signposts = useSignposts();
@@ -48,8 +46,8 @@ export function App() {
 
   const message = today && notice(status.data, status.isError);
   return (
-    <div className={open ? "app with-country" : "app"} data-view={todayView} data-section={section}>
-      <div className="top" inert={covered}>
+    <div className="app">
+      <div className="top" inert={open}>
         <TopBar
           status={status.data}
           countries={countries.data}
@@ -64,20 +62,20 @@ export function App() {
             ))}
           </div>
         )}
-        {today && <PeriodBar />}
+        {today && todayView === "countries" && <PeriodBar />}
         {message && (
           <p className="notice" role="status">
             {message}
           </p>
         )}
       </div>
-      {today && <Monitor countries={countries.data} covered={covered} />}
+      {today && <Monitor countries={countries.data} covered={open} />}
       {section === "countries" && <Countries countries={countries.data ?? []} />}
       {section === "world" && <World countries={countries.data ?? []} />}
       {section === "notebook" && <Notebook countries={countries.data ?? []} />}
       {section === "history" && <History />}
       {section === "learn" && <Learn />}
-      <nav className="tabs" aria-label="Sections, bottom" inert={covered}>
+      <nav className="tabs" aria-label="Sections" inert={open}>
         {SECTIONS.map(({ key, label }) => {
           const SectionIcon = ICONS[key];
           return (

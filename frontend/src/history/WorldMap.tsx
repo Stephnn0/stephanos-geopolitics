@@ -7,14 +7,13 @@ export type Chosen = { name: string | null; ruler: string | null; line: string |
 type Props = { map: LoadedMap; viewBox: number[]; chosen: Chosen | null; onChoose: (c: Chosen) => void };
 
 const ZOOMS = [1, 2, 4, 7];
-const small = () => globalThis.matchMedia?.("(max-width: 767px)").matches ?? false;
 
 export const describe = (s: { name: string | null; ruler: string | null }) =>
   !s.name ? "Not named in the source" : s.ruler && s.ruler !== s.name ? `${s.name}, ruled by ${s.ruler}` : s.name;
 
 /** Scrolls natively when zoomed, so a finger or trackpad pans it; a mouse can also drag it. */
 export function WorldMap({ map, viewBox, chosen, onChoose }: Props) {
-  const [zoom, setZoom] = useState(() => (small() ? 1 : 0));
+  const [zoom, setZoom] = useState(1);
   const [pointed, setPointed] = useState<string | null>(null);
   const frame = useRef<HTMLDivElement>(null);
   const center = useRef({ x: 0.52, y: 0.4 }); // the Mediterranean to India, where most early states are

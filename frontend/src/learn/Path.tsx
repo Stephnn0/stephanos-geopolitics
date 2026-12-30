@@ -18,6 +18,7 @@ const ICONS: Record<string, () => ReactNode> = {
   "tool:watch": BellIcon,
   "tool:forecasts": TargetIcon,
   "tool:pages": FlagsIcon,
+  "tool:guide": GaugeIcon,
   "tool:sources": NewsIcon,
 };
 /** How far each step swings from the middle, as a share of the trail's half width. Never 0, so a title always fits beside it. */
@@ -63,7 +64,7 @@ export function Path() {
         </div>
       </div>
       <header>
-        <h2>Your path</h2>
+        <h2>Learning</h2>
         <p className="muted">
           Geopolitics is how eight things act on each other. Each block has lessons, which are round, and tools, which are
           square. Start anywhere, nothing is locked.

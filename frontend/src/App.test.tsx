@@ -11,13 +11,14 @@ beforeEach(() => {
 });
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
-test("within today, a phone switches between countries and latest events", () => {
-  const { container } = render(<QueryClientProvider client={new QueryClient()}><App /></QueryClientProvider>);
-  const app = container.querySelector(".app")!;
+test("today has three tabs: by country, latest events, and what the numbers mean", () => {
+  render(<QueryClientProvider client={new QueryClient()}><App /></QueryClientProvider>);
   const tab = (name: string) => screen.getByRole("button", { name });
   expect(tab("By country").getAttribute("aria-pressed")).toBe("true");
-  expect(app.getAttribute("data-view")).toBe("countries");
+  expect(screen.queryByRole("region", { name: "Latest events" })).toBeNull();
   act(() => tab("Latest events").click());
-  expect(app.getAttribute("data-view")).toBe("latest");
-  expect(tab("Latest events").getAttribute("aria-pressed")).toBe("true");
+  expect(screen.getByRole("region", { name: "Latest events" })).toBeTruthy();
+  expect(screen.queryByText("News from the last")).toBeNull(); // the period does not apply here
+  act(() => tab("Explained").click());
+  expect(screen.getByRole("region", { name: "The levels" })).toBeTruthy();
 });

@@ -9,18 +9,18 @@ export type NotebookView = "forecasts" | "analyses";
 export type WorldView = "overview" | "rankings" | "straits" | "pair" | "compare" | "sources";
 /** What the path shows: things to read, things to use, or both. */
 export type Kind = "all" | "lesson" | "tool";
-/** On a phone, Today shows one of these at a time. */
-export type TodayView = "countries" | "latest";
+/** Today shows one of these at a time. */
+export type TodayView = "countries" | "latest" | "guide";
 /** Where a step of the path leads. */
 export type Place = { section: Section; todayView?: TodayView; worldView?: WorldView; notebookView?: NotebookView; selected?: string; page?: string; metric?: string };
 
-/** Every screen, in the order the top bar shows them. */
+/** Every screen, in the order the bottom bar shows them. */
 export const SECTIONS: { key: Section; label: string }[] = [
-  { key: "learn", label: "Path" },
   { key: "monitor", label: "Today" },
   { key: "countries", label: "Countries" },
   { key: "world", label: "World" },
   { key: "history", label: "Maps" },
+  { key: "learn", label: "Learning" },
   { key: "notebook", label: "Notebook" },
 ];
 
@@ -51,7 +51,7 @@ type State = {
 
 const ALL = CATEGORIES.map((c) => c.key);
 const INITIAL: State = {
-  section: "learn",
+  section: "monitor",
   window: "24h",
   categories: ALL,
   selected: null,

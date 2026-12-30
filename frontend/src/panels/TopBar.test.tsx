@@ -24,9 +24,10 @@ test("shows how old the data is", () => {
 
 test("signposts that came true show in every section", async () => {
   const { rerender } = render(<TopBar status={status()} countries={[]} met={2} />);
-  await userEvent.click(screen.getByRole("button", { name: "Maps" }));
+  const { setSection } = renderHook(useTracker).result.current;
+  act(() => setSection("history"));
   await userEvent.click(screen.getByRole("button", { name: "2 signposts met" }));
-  expect(screen.getByRole("button", { name: "Today" }).getAttribute("aria-current")).toBe("page");
+  expect(renderHook(useTracker).result.current.section).toBe("monitor");
   rerender(<TopBar status={status()} countries={[]} met={1} />);
   expect(screen.getByRole("button", { name: "1 signpost met" })).toBeTruthy();
   rerender(<TopBar status={status()} countries={[]} />);
