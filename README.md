@@ -17,6 +17,8 @@ make run
 
 The first launch downloads two days of history (192 files), and the list fills in as they arrive. After that the app checks for new data every 5 minutes while it runs. When it has been off, it fills in what it missed, up to the last 48 hours. Events, headlines and who wrote them are kept for 14 days, and daily counts per country, website and reporter for 400 days, in `data/geo.db`.
 
+**Past years are a separate step.** `make past` fetches one day a week since January 2020 from GDELT's daily files. It downloads about 15 GB and keeps about 170 MB of it. It takes about 10 to 40 minutes, can be stopped and started again, and can run while the app is open. After that, the app adds each new week by itself.
+
 Reporter names come from a second set of GDELT files, about 5 MB every 15 minutes. That is up to 200 MB at first launch and 400 MB for a full day of running. After a pause, these are filled in for the last 12 hours only.
 
 **Your notes are in that file too.** The watchlist, signposts, forecasts and analyses exist nowhere else. Copy `data/geo.db` to back them up while the app is stopped. Deleting it deletes them.
@@ -31,6 +33,8 @@ Without internet, the page still opens and shows the last data it stored, with i
 - **Blue is good news, red is bad news.** Diplomacy is good; accusations, threats, protests, sanctions, military moves and violence are bad. A computer decides by the kind of event, not by who is right.
 - **Learning** has 22 lessons and 21 tools on one trail, with a module for each building block. Filter it by Beginner, Medium or Advanced, and show only tools or only lessons. Nothing is locked. What you finish is remembered in this browser only, not in `data/geo.db`.
 - **Countries** has a page for each country: form of government, up to five top politicians, founding, history and all eight blocks. Neighbours are links to their own pages.
+- **The news since 2020**, on each country's page, shows tension by month and one year at a time: up to 100 main events with their sources, the people named in the most weeks, and the websites behind the events. Counts come from one day a week, so they are about a seventh of all news.
+- **People in the news**, in the country panel, lists who the last 7 days of stories name. A computer finds the names. It can confuse two people, take a place for a person, or list someone who is only mentioned. People are ranked by how many separate weeks or days they appear, because that removes most mistakes. GDELT's archive never names Emmanuel Macron, Xi Jinping, Kim Jong Un, Mohammed bin Salman or Rishi Sunak, so they are missing from past years. News from now on includes them.
 - **All countries**, below the top fives, groups countries by continent. The most bad news comes first. Each row shows how many events were bad and good, and the tension.
 - **The period** (24 hours, 3 days, 7 days) drives the top fives, the list and the country panel.
 - **Latest events** shows the newest reports, with the flags of the countries involved. Click a flag to open that country.

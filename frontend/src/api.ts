@@ -46,6 +46,20 @@ export type TrackerEvent = {
   outlets: number;
 };
 
+/** What an event says of itself; past events carry no more than this. */
+export type EventCore = Pick<TrackerEvent, "id" | "category" | "actor1" | "actor2" | "place" | "url">;
+
+export type PastEvent = EventCore & { day: string; iso3: string; mentions: number; involved: CountryRef[]; people: string[] };
+/** Counts are from one day a week. `score` is null when there is too little news. */
+export type PastYear = { year: number; events: number; conflicts: number; score: number | null };
+export type Past = { years: PastYear[]; months: { month: string; score: number | null; bad: number | null; good: number | null }[] };
+export type PastDetail = {
+  events: PastEvent[];
+  people: { name: string; weeks: number; stories: number }[];
+  websites: { domain: string; events: number }[];
+};
+export type NamedPerson = { name: string; days: number; stories: number };
+
 export type Pair = CountryRef & { events: number; avg_goldstein: number };
 
 export type CountryDetail = CountryScore & {
@@ -255,6 +269,11 @@ export async function fetchAbout(iso3: string, signal?: AbortSignal): Promise<Ab
 
 export const fetchLeaders = (iso3: string, signal?: AbortSignal) =>
   get<Leaders>(`country/${iso3}/leaders`, {}, signal);
+
+export const fetchPast = (iso3: string, signal?: AbortSignal) => get<Past>(`country/${iso3}/past`, {}, signal);
+export const fetchPastYear = (iso3: string, year: number, signal?: AbortSignal) =>
+  get<PastDetail>(`country/${iso3}/past/${year}`, {}, signal);
+export const fetchPeople = (iso3: string, signal?: AbortSignal) => get<NamedPerson[]>(`country/${iso3}/people`, {}, signal);
 
 export const fetchRanking = (key: string, signal?: AbortSignal) => get<Ranking>(`rankings/${key}`, {}, signal);
 

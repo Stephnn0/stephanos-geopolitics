@@ -1,4 +1,4 @@
-import type { TrackerEvent } from "../api";
+import type { EventCore, TrackerEvent } from "../api";
 import { CATEGORY, moodOf } from "../categories";
 import { titleCase } from "../format";
 import { domainOf } from "../links";
@@ -6,10 +6,10 @@ import { useTracker } from "../state";
 import { Logo } from "./Logo";
 import { SourceLink } from "./SourceLink";
 
-export const eventText = (e: TrackerEvent) =>
+export const eventText = (e: EventCore) =>
   `${titleCase(e.actor1)} → ${titleCase(e.actor2)}: ${CATEGORY[e.category].label}, ${e.place}`;
 
-export const EventSource = ({ event }: { event: TrackerEvent }) => (
+export const EventSource = ({ event }: { event: EventCore }) => (
   <SourceLink url={event.url}>
     <Logo domain={domainOf(event.url)} name={domainOf(event.url)} /> {domainOf(event.url)}
   </SourceLink>
@@ -35,7 +35,7 @@ export const Outlets = ({ count }: { count: number }) => (
 );
 
 /** Takes the event to the notebook as evidence. */
-export function AddToAnalysis({ event }: { event: TrackerEvent }) {
+export function AddToAnalysis({ event }: { event: EventCore }) {
   const { draftEvidence } = useTracker();
   const text = eventText(event);
   return (

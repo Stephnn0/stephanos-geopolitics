@@ -445,6 +445,14 @@ The app is organised by what geopolitics is made of: geography, political power,
 - [x] The watchlist moved to the Notebook. Unusual today was removed from the page; its signpost stays.
 - [x] Dark blue and gray colours. Flags are drawings from the `flag-icons` package, stored in the app.
 
+## Seventh stage: the past since 2020
+
+- [x] One day a week since January 2020, with every event counted and each country's 100 main events a year kept with their source.
+- [x] People named in the news, per country: by week in the archive, by day from now on.
+- [x] Each country page shows tension by month, and a year at a time.
+
+GDELT published nothing for some days in June 2025, so those weeks are empty.
+
 ## Next: predictions
 
 Designed in [docs/predictions.md](docs/predictions.md), not started.

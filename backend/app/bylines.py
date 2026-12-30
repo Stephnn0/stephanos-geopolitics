@@ -24,7 +24,7 @@ _NOT_PEOPLE = re.compile(
     r"|supplied|team|television|times|tribune|trust|tv|university|web|website|wire|writers?|xinhua|your)\b",
     re.I,
 )
-_SMALL = {"de", "del", "della", "der", "den", "di", "da", "do", "dos", "das", "du", "van", "von", "la", "le", "el",
+SMALL = {"de", "del", "della", "der", "den", "di", "da", "do", "dos", "das", "du", "van", "von", "la", "le", "el",
           "al", "bin", "bint", "ibn", "abu", "ten", "ter", "y", "e", "zu", "af"}
 _WORD = re.compile(r"[^\W\d_]+(?:['’\-.][^\W\d_]+)*\.?")
 MOST_WORDS = 5
@@ -35,11 +35,11 @@ def _spelled(name: str) -> str:
     return re.sub(r"[^\W\d_]+", lambda m: m[0].capitalize(), name) if name.isupper() else name
 
 
-def _is_person(name: str, domain: str) -> bool:
+def is_person(name: str, domain: str) -> bool:
     words = name.split()
     if not 2 <= len(words) <= MOST_WORDS or words[0].lower() == "the" or _NOT_PEOPLE.search(name):
         return False
-    if not all(_WORD.fullmatch(w) and (w.lower() in _SMALL or not w[0].islower()) for w in words):
+    if not all(_WORD.fullmatch(w) and (w.lower() in SMALL or not w[0].islower()) for w in words):
         return False
     return re.sub(r"\W", "", name).lower() not in re.sub(r"\W", "", domain)  # "Al Jazeera" on aljazeera.com
 
@@ -52,6 +52,6 @@ def reporters(raw: str, domain: str) -> list[str]:
         while (shorter := _AFTER.sub("", _BEFORE.sub("", name))) != name:
             name = shorter
         name = _spelled(name)
-        if _is_person(name, domain):
+        if is_person(name, domain):
             found.setdefault(name.casefold(), name)
     return list(found.values())

@@ -90,6 +90,39 @@ CREATE TABLE IF NOT EXISTS daily_reporter (
     PRIMARY KEY (day, name, domain)
 ) WITHOUT ROWID;
 
+-- People named in the stories about a country. A finished day keeps the main ones only.
+CREATE TABLE IF NOT EXISTS daily_person (
+    iso3 TEXT NOT NULL, day TEXT NOT NULL, name TEXT NOT NULL, n INTEGER NOT NULL,   -- n: stories
+    PRIMARY KEY (iso3, day, name)
+) WITHOUT ROWID;
+
+-- The archive: one day a week since 2020, filled by `make past`. Never pruned.
+CREATE TABLE IF NOT EXISTS past_days (
+    day        TEXT PRIMARY KEY,    -- the day of the weekly series
+    file_day   TEXT,                -- the day really read, up to 3 later; NULL if GDELT has none
+    has_people INTEGER NOT NULL,
+    loaded_at  TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS past_totals (   -- every event of the day, not only those kept
+    iso3 TEXT NOT NULL, day TEXT NOT NULL, category TEXT NOT NULL,
+    n INTEGER NOT NULL, m3 INTEGER NOT NULL, m4 INTEGER NOT NULL, total INTEGER NOT NULL,  -- as in totals
+    PRIMARY KEY (iso3, day, category)
+) WITHOUT ROWID;
+CREATE TABLE IF NOT EXISTS past_people (
+    iso3 TEXT NOT NULL, day TEXT NOT NULL, name TEXT NOT NULL, n INTEGER NOT NULL,   -- n: stories
+    PRIMARY KEY (iso3, day, name)
+) WITHOUT ROWID;
+CREATE TABLE IF NOT EXISTS past_events (   -- each country's main events, at most 100 a year
+    id INTEGER PRIMARY KEY, day TEXT NOT NULL, iso3 TEXT NOT NULL, category TEXT NOT NULL,
+    actor1 TEXT NOT NULL, actor2 TEXT NOT NULL, actor1_iso3 TEXT, actor2_iso3 TEXT,
+    quad_class INTEGER NOT NULL, goldstein REAL NOT NULL, mentions INTEGER NOT NULL,
+    place TEXT NOT NULL, url TEXT NOT NULL, domain TEXT NOT NULL,
+    people TEXT NOT NULL,           -- JSON list of names
+    place_in_day INTEGER NOT NULL   -- 1 is the country's most mentioned event of that day
+);
+CREATE INDEX IF NOT EXISTS past_events_country ON past_events (iso3, day);
+CREATE INDEX IF NOT EXISTS past_events_domain ON past_events (domain);
+
 -- Who wrote the stories behind the events, from GDELT's article files. Pruned with the events.
 CREATE TABLE IF NOT EXISTS article_files (stamp TEXT PRIMARY KEY) WITHOUT ROWID;
 CREATE TABLE IF NOT EXISTS articles (

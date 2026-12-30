@@ -9,6 +9,7 @@ import logging
 import re
 import sqlite3
 import zipfile
+from collections.abc import Container
 from datetime import UTC, date, datetime, timedelta
 
 import httpx
@@ -16,23 +17,25 @@ import httpx
 from app.bylines import reporters
 from app.db import iso_utc
 from app.evidence import outlet
+from app.people import missed, people
 
 log = logging.getLogger(__name__)
 
 URL = "https://data.gdeltproject.org/gdeltv2/{}.gkg.csv.zip"
 LOOKBACK = timedelta(hours=12)  # these files are about 5 MB each, so gaps are filled only this far back
 MAX_PARALLEL = 4
-N_COLUMNS, ADDRESS, EXTRAS = 27, 4, 26
+N_COLUMNS, ADDRESS, PLACES, PEOPLE, ALL_NAMES, EXTRAS = 27, 4, 9, 11, 23, 26
+PEOPLE_A_DAY = 20  # per country, once the day is over
 MOST = 100
 # Sites credit each other in the author field: "Al Jazeera" is not a person.
 _PEOPLE = "name COLLATE NOCASE NOT IN (SELECT name FROM outlet_names WHERE name IS NOT NULL)"
 _AUTHORS = re.compile(r"<PAGE_AUTHORS>(.*?)</PAGE_AUTHORS>")
 _TITLE = re.compile(r"<PAGE_TITLE>(.*?)</PAGE_TITLE>")
 
-Article = tuple[str, str, list[str]]  # address, headline, reporters
+Article = tuple[str, str, list[str], list[str]]  # address, headline, reporters, people in the story
 
 
-def parse_articles_zip(data: bytes, wanted: set[str]) -> list[Article]:
+def parse_articles_zip(data: bytes, wanted: Container[str]) -> list[Article]:
     """The wanted addresses in one file. Raises zipfile.BadZipFile for a corrupt archive."""
     with zipfile.ZipFile(io.BytesIO(data)) as zf, zf.open(zf.namelist()[0]) as f:
         found = []
@@ -41,8 +44,9 @@ def parse_articles_zip(data: bytes, wanted: set[str]) -> list[Article]:
             if len(row) != N_COLUMNS or row[ADDRESS] not in wanted:
                 continue
             authors, title = _AUTHORS.search(row[EXTRAS]), _TITLE.search(row[EXTRAS])
-            people = reporters(authors[1], outlet(row[ADDRESS])) if authors else []
-            found.append((row[ADDRESS], html.unescape(title[1]).strip() if title else "", people))
+            writers = reporters(authors[1], outlet(row[ADDRESS])) if authors else []
+            headline = html.unescape(title[1]).strip() if title else ""
+            found.append((row[ADDRESS], headline, writers, [*people(row[PEOPLE], row[PLACES]), *missed(row[ALL_NAMES])]))
         return found
 
 
@@ -58,22 +62,33 @@ def _waiting(conn: sqlite3.Connection) -> list[str]:
     )]
 
 
-def _addresses(conn: sqlite3.Connection, added_at: str) -> set[str]:
-    return {r[0] for r in conn.execute("SELECT url FROM events WHERE added_at = ?", (added_at,))}
+def _addresses(conn: sqlite3.Connection, added_at: str) -> dict[str, set[str]]:
+    """Address -> the countries its events are in."""
+    found: dict[str, set[str]] = {}
+    for url, iso3 in conn.execute("SELECT DISTINCT url, iso3 FROM events WHERE added_at = ?", (added_at,)):
+        found.setdefault(url, set()).add(iso3)
+    return found
 
 
 def save_articles(conn: sqlite3.Connection, stamp: str, added_at: str, articles: list[Article]) -> None:
     """Store a file's articles and add them to the daily counts, in one transaction."""
+    countries = _addresses(conn, added_at)
     with conn:
-        for url, title, people in articles:
+        for url, title, writers, named in articles:
             new = conn.execute(
                 "INSERT OR IGNORE INTO articles VALUES (?, ?, ?, ?)", (url, added_at, outlet(url), title)
             ).rowcount
-            for name in people if new else ():
+            for name in writers if new else ():
                 conn.execute("INSERT INTO bylines VALUES (?, ?)", (url, name))
                 conn.execute(
                     """INSERT INTO daily_reporter VALUES (?, ?, ?, 1)
                        ON CONFLICT DO UPDATE SET n = n + 1""", (added_at[:10], name, outlet(url)),
+                )
+            if new:
+                conn.executemany(
+                    """INSERT INTO daily_person VALUES (?, ?, ?, 1)
+                       ON CONFLICT DO UPDATE SET n = n + 1""",
+                    [(iso3, added_at[:10], name) for iso3 in countries.get(url, ()) for name in named],
                 )
         conn.execute("INSERT INTO article_files VALUES (?)", (stamp,))
 
@@ -109,6 +124,30 @@ def prune_articles(conn: sqlite3.Connection, now: datetime, days: int) -> None:
         conn.execute("DELETE FROM bylines WHERE url IN (SELECT url FROM articles WHERE added_at < ?)", (iso_utc(cutoff),))
         conn.execute("DELETE FROM articles WHERE added_at < ?", (iso_utc(cutoff),))
         conn.execute("DELETE FROM article_files WHERE stamp < ?", (cutoff.strftime("%Y%m%d%H%M%S"),))
+
+
+def trim_people(conn: sqlite3.Connection, now: datetime) -> None:
+    """Of each finished day, keep the people named most in each country."""
+    with conn:
+        conn.execute(
+            """DELETE FROM daily_person WHERE (iso3, day, name) IN (
+                   SELECT iso3, day, name FROM (
+                       SELECT iso3, day, name, ROW_NUMBER() OVER (PARTITION BY iso3, day ORDER BY n DESC, name) AS place
+                       FROM daily_person WHERE day < ?
+                   ) WHERE place > ?)""", (now.astimezone(UTC).date().isoformat(), PEOPLE_A_DAY),
+        )
+
+
+def people_now(conn: sqlite3.Connection, iso3: str, days: int = 7, limit: int = 10) -> list[dict]:
+    """People named in the newest stories about a country: on the most days, then the most often."""
+    newest = conn.execute("SELECT MAX(day) FROM daily_person").fetchone()[0]
+    if newest is None:
+        return []
+    since = (date.fromisoformat(newest) - timedelta(days=days - 1)).isoformat()
+    return [dict(r) for r in conn.execute(
+        """SELECT name, COUNT(*) AS days, SUM(n) AS stories FROM daily_person
+           WHERE iso3 = ? AND day >= ? GROUP BY name ORDER BY days DESC, stories DESC, name LIMIT ?""", (iso3, since, limit),
+    )]
 
 
 def first_day(conn: sqlite3.Connection, days: int) -> str:

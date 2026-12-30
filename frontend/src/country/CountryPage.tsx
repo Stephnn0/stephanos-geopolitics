@@ -13,6 +13,7 @@ import { useAbout } from "../queries";
 import { useTracker } from "../state";
 import { goToBlock, neighbours, short } from "./facts";
 import { Leaders } from "./Leaders";
+import { Past } from "./Past";
 
 type Props = { iso3: string; countries: CountryRef[] };
 
@@ -46,6 +47,7 @@ export function CountryPage({ iso3, countries }: Props) {
       {about === null && <p className="muted">This app has no stored facts about this place. The live parts still work.</p>}
       {about && <Glance about={about} />}
       <Leaders iso3={iso3} />
+      <Past key={iso3} iso3={iso3} />
       <BlockTrail />
       {BLOCKS.map((block) => (
         <BlockSection key={block.key} block={block} iso3={iso3} about={about ?? null} countries={countries} />

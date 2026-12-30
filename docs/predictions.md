@@ -35,11 +35,15 @@ Each outcome needs a yes-or-no definition, a time limit, and a source other than
 
 ## What is missing today
 
-1. **History is short.** The app has 7 days of summaries. Rare outcomes need years.
-2. **Daily summaries are thin.** For each country they keep only the number of events and of bad events. The six kinds and the tension inputs vanish with the raw events after 14 days.
-3. **Outside data is overwritten.** The sanctions list keeps only its newest copy, so changes are lost.
+1. ~~History is short.~~ **Done:** one day a week since 2020 is stored for every country, with the six kinds and the tension inputs (`past_totals`). Checked against live data for the same day (28 December 2026, 121 countries), tension agreed closely: median 13.0 against 13.1, correlation 0.91.
+2. **The archive is weekly.** It suits questions of 30 days or more. "Tension rises in 7 days" has only one point a week to learn from.
+3. **Pairs have no past.** The archive counts events per country, not between two countries.
+4. **Live daily summaries are thin.** They keep only the number of events and of bad events.
+5. **Outside data is overwritten.** The sanctions list keeps only its newest copy, so changes are lost.
 
-Points 2 and 3 lose information every day. They are small, and worth doing before anything else.
+**Tension alone would have missed the largest war in the archive.** Ukraine's tension was 19.1 in 2021 and 18.6 in 2022, the year of the full invasion. Its bad news rose from 3,406 events to 28,578, but its good news rose as much, because talks, visits and aid are also news. So the amount of bad news against a country's own normal must be a main signal, beside tension. Whether tension itself should be changed is a separate decision.
+
+**Do not train on `past_events`.** It holds only the most mentioned events, so it is for reading. The counts in `past_totals` include every event.
 
 ## Parts
 
@@ -49,7 +53,7 @@ Each part is one file with one job. New backend code goes in `backend/app/predic
 |---|---|
 | `signals.py` | Turns daily summaries into numbers for one country or pair on one day. Uses only what was known on that day |
 | `outcomes.py` | The outcome definitions, and whether each one happened |
-| `backfill.py` | Reads old GDELT files, adds them to the daily summaries and discards the raw events |
+| `app/past.py` | Built. Reads old GDELT files and keeps weekly counts |
 | `models.py` | The simple rules to beat, and the model |
 | `backtest.py` | Replays the past: train on earlier data, predict the next period, compare |
 | `publish.py` | Once a day, saves today's chances. A saved chance is never changed |
@@ -116,7 +120,7 @@ An **Outlook** part on each country and pair, and a list of the largest changes:
 | Stage | Result | Needs |
 |---|---|---|
 | 1. Keep more | `daily_mix`, `daily_tension` and `sanction_changes` start filling | Nothing |
-| 2. Fetch history | Several years of daily summaries | A decision on download size, below |
+| 2. Fetch history | **Done for countries**, weekly since 2020. Pairs are still missing | Reading the files again, for pairs |
 | 3. Replay | An honest table: which outcomes can be predicted at all | Stage 2 |
 | 4. First outcome | "Tension rises" live on country pages, with its track record | Passing stage 3 |
 | 5. Pairs | Relations worsen or improve | Stage 4 |
@@ -126,6 +130,6 @@ Stage 3 may show that some outcomes cannot be predicted from news. That is a use
 
 ## Decisions needed before building
 
-1. **Start stage 1 now?** Recommended: every day without it is lost, unless stage 2 later recovers it. Sanction changes cannot be recovered that way.
-2. **How much history?** Present rules fetch only 2 days back. Years of it means a large one-time download, to be measured on a sample month first.
+1. **Start stage 1 now?** Recommended: every day without it is lost. Events could be fetched again later, but sanction changes could not.
+2. **Add pairs to the archive?** Needed for stage 5. It means downloading the event files again, about 3 GB.
 3. **Ask UCDP for a token?** Only needed for war.

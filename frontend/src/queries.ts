@@ -94,6 +94,18 @@ export function useLeaders(iso3: string) {
   return useQuery({ ...OUTSIDE, queryKey: ["leaders", iso3], queryFn: ({ signal }) => api.fetchLeaders(iso3, signal) });
 }
 
+export function usePast(iso3: string) {
+  return useQuery({ queryKey: ["past", iso3], queryFn: ({ signal }) => api.fetchPast(iso3, signal) });
+}
+
+export function usePastYear(iso3: string, year: number) {
+  return useQuery({ queryKey: ["past", iso3, year], queryFn: ({ signal }) => api.fetchPastYear(iso3, year, signal) });
+}
+
+export function usePeople(iso3: string) {
+  return useQuery({ queryKey: ["people", iso3], queryFn: ({ signal }) => api.fetchPeople(iso3, signal) });
+}
+
 export function useRanking(key: string) {
   return useQuery({
     ...OUTSIDE,

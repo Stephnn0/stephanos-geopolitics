@@ -111,7 +111,7 @@ def known_site(conn: sqlite3.Connection, domain: str) -> bool:
     """Only websites the app shows, so no other page can use this to look up arbitrary ones."""
     if any(s["domain"] == domain for s in DATA_SOURCES):
         return True
-    return conn.execute("SELECT 1 FROM daily_outlet WHERE domain = ? LIMIT 1", (domain,)).fetchone() is not None
+    return conn.execute("SELECT 1 FROM daily_outlet WHERE domain = ?1 UNION ALL SELECT 1 FROM past_events WHERE domain = ?1 LIMIT 1", (domain,)).fetchone() is not None
 
 
 async def logo(conn: sqlite3.Connection, client: httpx.AsyncClient, domain: str) -> bytes | None:

@@ -12,12 +12,13 @@ from datetime import UTC, datetime, timedelta
 
 import httpx
 
-from app.articles import prune_articles, sync_articles
+from app.articles import prune_articles, sync_articles, trim_people
 from app.daily import prune_daily, roll_up
 from app.db import give_up, processed_stamps, prune, save_file
 from app.gdelt import Event, parse_zip
 from app.notes import check_signposts
 from app.outlets import name_outlets
+from app.past import load_past
 
 log = logging.getLogger(__name__)
 
@@ -155,6 +156,7 @@ async def run_forever(
             await asyncio.to_thread(prune, conn, now, RETENTION_DAYS)
             await asyncio.to_thread(prune_articles, conn, now, RETENTION_DAYS)
             await asyncio.to_thread(prune_daily, conn, now)
+            await asyncio.to_thread(trim_people, conn, now)
         except Exception:
             log.exception("summarising or pruning failed")
         try:
@@ -166,4 +168,8 @@ async def run_forever(
             await sync_articles(conn, client)
         except Exception:
             log.exception("loading articles failed")
+        try:
+            await load_past(conn, client, datetime.now(UTC).date(), only_new=True)
+        except Exception:
+            log.exception("loading the archive failed")
         await asyncio.sleep(POLL_SECONDS)

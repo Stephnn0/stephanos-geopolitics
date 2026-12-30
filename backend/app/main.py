@@ -33,7 +33,7 @@ from app.facts import FactsClient, FactsUnavailable
 from app.gdelt import CATEGORY_LABELS
 from app.headlines import HeadlineClient
 from app.ingest import SyncStatus, run_forever
-from app.routes import notes, sources, world
+from app.routes import notes, past, sources, world
 from app.routes.deps import Db, KnownCountry, Window
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -193,6 +193,7 @@ def create_app(
     app.include_router(world.router)
     app.include_router(notes.router)
     app.include_router(sources.router)
+    app.include_router(past.router)
 
     if frontend.is_dir():  # last, so it never shadows an API route
         app.mount("/", Frontend(directory=frontend, html=True))

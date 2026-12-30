@@ -11,6 +11,7 @@ import { AddToAnalysis, EventSource, eventText, MoodLabel, Outlets, Symbol } fro
 import { MoodBar } from "./MoodBar";
 import { Forecast } from "./Forecast";
 import { WINDOW_LABEL } from "./labels";
+import { PeopleNow } from "./PeopleNow";
 import { Sanctions } from "./Sanctions";
 import { CountrySignposts, WatchButton } from "./Signposts";
 import { SourceLink } from "./SourceLink";
@@ -44,6 +45,7 @@ export function CountryPanel({ iso3, name }: { iso3: string; name: string }) {
       <Forecast iso3={iso3} />
       <HeadlineList iso3={iso3} />
       <TopEvents iso3={iso3} />
+      <PeopleNow iso3={iso3} />
       <Relations iso3={iso3} />
       <CountrySignposts iso3={iso3} />
       <Sanctions iso3={iso3} />

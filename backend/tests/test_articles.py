@@ -8,7 +8,7 @@ from datetime import timedelta
 import httpx
 import pytest
 
-from app.articles import parse_articles_zip, prune_articles, stories, sync_articles, top_outlets, top_reporters, totals
+from app.articles import parse_articles_zip, prune_articles, stories, sync_articles, top_outlets, top_reporters, totals, trim_people
 from app.daily import prune_daily, roll_up
 from tests.conftest import LATEST
 
@@ -16,11 +16,13 @@ STAMP = "20261225120000"
 
 
 def gkg(*rows) -> bytes:
-    """(url, authors, title) -> a zipped article file of 27 columns."""
+    """(url, authors, title[, people]) -> a zipped article file of 27 columns."""
     lines = []
-    for url, authors, title in rows:
+    for url, authors, title, *named in rows:  # a name in capitals goes in the list of all names
         row = [""] * 27
         row[4] = url
+        row[11] = "".join(n for n in named if n.islower())
+        row[23] = ";".join(f"{n},10" for n in named if not n.islower())
         row[26] = (f"<PAGE_AUTHORS>{authors}</PAGE_AUTHORS>" if authors else "") + f"<PAGE_TITLE>{title}</PAGE_TITLE>"
         lines.append("\t".join(row))
     out = io.BytesIO()
@@ -48,7 +50,7 @@ def run(conn, files):
 
 def test_only_wanted_addresses_are_read():
     body = gkg(("https://a.com/1", "Ann Lee", "Rain &amp; sun"), ("https://a.com/2", "", "Other"))
-    assert parse_articles_zip(body, {"https://a.com/1"}) == [("https://a.com/1", "Rain & sun", ["Ann Lee"])]
+    assert parse_articles_zip(body, {"https://a.com/1"}) == [("https://a.com/1", "Rain & sun", ["Ann Lee"], [])]
 
 
 def test_a_file_is_stored_once_and_only_for_stories_in_the_app(seed):
@@ -128,3 +130,28 @@ def test_a_website_credited_by_another_is_not_a_reporter(seed):
     seed.conn.execute("INSERT INTO outlet_names VALUES ('aljazeera.com', 'Al Jazeera', '')")
     assert [r["name"] for r in top_reporters(seed.conn, 7)] == ["Ann Lee"]
     assert totals(seed.conn, 7)["reporter_count"] == 1
+
+
+def test_people_in_the_stories_are_counted_per_country(seed):
+    seed.add(url="https://a.com/1", iso3="FRA")
+    seed.add(url="https://a.com/1", iso3="DEU")
+    seed.add(url="https://a.com/2", iso3="FRA")
+    body = gkg(("https://a.com/1", "", "One", "emmanuel macron;olaf scholz"), ("https://a.com/2", "", "Two", "emmanuel macron"))
+    run(seed.conn, {STAMP: body})
+    run(seed.conn, {STAMP: body})
+    assert {tuple(r) for r in seed.conn.execute("SELECT iso3, name, n FROM daily_person")} == {
+        ("FRA", "Emmanuel Macron", 2), ("DEU", "Emmanuel Macron", 1), ("FRA", "Olaf Scholz", 1), ("DEU", "Olaf Scholz", 1),
+    }
+
+
+def test_a_finished_day_keeps_only_its_main_people(seed):
+    seed.conn.executemany("INSERT INTO daily_person VALUES ('FRA', ?, ?, ?)", [
+        (day, f"Person {i}", i) for day in ("2026-12-24", "2026-12-25") for i in range(1, 31)])
+    trim_people(seed.conn, LATEST)
+    left = seed.conn.execute("SELECT day, COUNT(*), MIN(n) FROM daily_person GROUP BY day ORDER BY day").fetchall()
+    assert [tuple(r) for r in left] == [("2026-12-24", 20, 11), ("2026-12-25", 30, 1)]
+
+
+def test_a_leader_left_out_of_the_list_of_people_still_counts():
+    body = gkg(("https://a.com/1", "", "One", "olaf scholz", "Emmanuel Macron"))
+    assert parse_articles_zip(body, {"https://a.com/1"})[0][3] == ["Olaf Scholz", "Emmanuel Macron"]

@@ -77,6 +77,7 @@ def prune_daily(conn: sqlite3.Connection, now: datetime, days: int = KEEP_DAYS) 
         conn.execute("DELETE FROM daily_pair WHERE day < ?", (cutoff,))
         conn.execute("DELETE FROM daily_outlet WHERE day < ?", (cutoff,))
         conn.execute("DELETE FROM daily_reporter WHERE day < ?", (cutoff,))
+        conn.execute("DELETE FROM daily_person WHERE day < ?", (cutoff,))
         return conn.execute("DELETE FROM daily_coverage WHERE day < ?", (cutoff,)).rowcount
 
 
