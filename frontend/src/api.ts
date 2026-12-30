@@ -98,6 +98,18 @@ export type AllForecasts = Age & { countries: (CountryRef & ForecastMonth)[] };
 
 export type SanctionsList = Age & { names: number; programs: [string, number][] };
 
+/** `rank` is null when there is no value, or only one too old to rank. */
+export type Metric = {
+  label: string;
+  unit: string;
+  value: number | null;
+  year: number | null;
+  rank: number | null;
+  of: number;
+};
+export type Profile = CountryRef & { domains: { key: string; label: string; metrics: Metric[] }[] };
+export type Profiles = Age & { missing: string[]; countries: Profile[] };
+
 async function get<T>(path: string, params: Record<string, string>, signal?: AbortSignal): Promise<T> {
   const query = new URLSearchParams(params).toString();
   const resp = await fetch(`/api/${path}${query && `?${query}`}`, { signal });
@@ -134,3 +146,6 @@ export const fetchForecasts = (signal?: AbortSignal) => get<AllForecasts>("forec
 
 export const fetchSanctions = (iso3: string, signal?: AbortSignal) =>
   get<SanctionsList>(`country/${iso3}/sanctions`, {}, signal);
+
+export const fetchProfiles = (iso3: string[], signal?: AbortSignal) =>
+  get<Profiles>("profile", { iso3: iso3.join() }, signal);

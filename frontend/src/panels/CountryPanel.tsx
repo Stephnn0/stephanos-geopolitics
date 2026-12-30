@@ -213,6 +213,7 @@ function Pairs({ title, iso3, pairs }: { title: string; iso3: string; pairs: Pai
 
 function KeyFacts({ iso3 }: { iso3: string }) {
   const { data, isPending } = useFacts(iso3);
+  const { openCompare } = useTracker();
   return (
     <Section title="Key facts">
       {!data?.length && (
@@ -234,6 +235,9 @@ function KeyFacts({ iso3 }: { iso3: string }) {
           </div>
         ))}
       </dl>
+      <button className="learn-link" onClick={() => openCompare([iso3])}>
+        Compare with other countries
+      </button>
     </Section>
   );
 }

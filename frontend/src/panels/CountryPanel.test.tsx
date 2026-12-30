@@ -162,6 +162,13 @@ test("a top event carried by one outlet says so", async () => {
   expect((await section("Top events")).getByText("1 outlet so far")).toBeTruthy();
 });
 
+test("key facts lead to a comparison", async () => {
+  render(panel("FRA", client()));
+  act(() => screen.getByRole("button", { name: "Compare with other countries" }).click());
+  const { worldView, compared } = renderHook(useTracker).result.current;
+  expect([worldView, compared]).toEqual(["compare", ["FRA"]]);
+});
+
 test("a relation can be opened as a pair", async () => {
   replies["country/FRA"] = detail({ hostile: [{ iso3: "RUS", iso2: "RU", name: "Russia", events: 12, avg_goldstein: -4.2 }] });
   render(panel("FRA", client()));

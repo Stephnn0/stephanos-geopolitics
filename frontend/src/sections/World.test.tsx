@@ -12,4 +12,6 @@ test("switches between its views", () => {
   act(() => views.getByRole("button", { name: "Two countries" }).click());
   expect(views.getByRole("button", { name: "Two countries" }).getAttribute("aria-pressed")).toBe("true");
   expect(screen.getByRole("region", { name: "Two countries" })).toBeTruthy();
+  act(() => views.getByRole("button", { name: "Compare" }).click());
+  expect(screen.getByRole("region", { name: "Compare countries" })).toBeTruthy();
 });

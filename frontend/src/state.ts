@@ -24,6 +24,8 @@ type State = {
   worldView: WorldView;
   /** The two countries of the relationship view. */
   pair: [string, string];
+  /** One to four countries, side by side. */
+  compared: string[];
 };
 
 const ALL = CATEGORIES.map((c) => c.key);
@@ -35,6 +37,7 @@ const INITIAL: State = {
   lesson: null,
   worldView: "overview",
   pair: ["USA", "CHN"],
+  compared: ["USA", "CHN"],
 };
 
 let state = INITIAL;
@@ -61,6 +64,7 @@ const actions = {
   openLesson: (lesson: string) => update({ section: "learn", lesson }),
   setWorldView: (worldView: WorldView) => update({ worldView }),
   openPair: (a: string, b: string) => update({ section: "world", worldView: "pair", pair: [a, b] }),
+  openCompare: (compared: string[]) => update({ section: "world", worldView: "compare", compared }),
   /** From any section: show this country among today's news. */
   openCountry: (selected: string) => update({ section: "monitor", selected }),
   select: (selected: string | null) => update({ selected }),

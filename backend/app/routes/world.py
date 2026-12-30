@@ -1,5 +1,6 @@
 """Routes that look beyond one country's news: relations and outside datasets."""
 
+import asyncio
 from datetime import UTC, datetime
 
 from fastapi import APIRouter, HTTPException, Request
@@ -10,6 +11,7 @@ from app.db import events_between
 from app.evidence import with_outlets
 from app.routes.deps import Db, KnownCountry, age, known_country, load
 from app.sources.ofac import SANCTIONS
+from app.sources.profile import WORLD_BANK, build, displaced_people
 from app.sources.views import FORECASTS
 from app.un_votes import gap
 
@@ -58,3 +60,26 @@ async def forecasts(request: Request) -> dict:
 async def country_sanctions(iso3: KnownCountry, request: Request) -> dict:
     loaded = await load(request, SANCTIONS)
     return {**age(loaded), **loaded.value.get(iso3, {"names": 0, "programs": []})}
+
+
+@router.get("/profile")
+async def profile(iso3: str, request: Request) -> dict:
+    """One to four countries side by side. `missing` names sources that could not be loaded."""
+    chosen = [known_country(c) for c in iso3.split(",") if c]
+    if not 1 <= len(chosen) <= 4 or len(set(chosen)) < len(chosen):
+        raise HTTPException(422, "choose one to four different countries")
+    client = request.app.state.datasets
+    people, *bank = await asyncio.gather(
+        client.get(displaced_people(datetime.now(UTC).year)), *map(client.get, WORLD_BANK.values())
+    )
+    loaded = [d for d in (people, *bank) if d]
+    if not loaded:
+        raise HTTPException(503, "these sources are unavailable")
+    tables = {key: d.value for key, d in zip(WORLD_BANK, bank, strict=True) if d}
+    missing = [name for name, down in (("World Bank", not all(bank)), ("UNHCR", not people)) if down]
+    return {
+        **age(min(loaded, key=lambda d: d.fetched_at)),
+        "stale": any(d.stale for d in loaded),
+        "missing": missing,
+        "countries": [build(c, tables | (people.value if people else {})) for c in chosen],
+    }

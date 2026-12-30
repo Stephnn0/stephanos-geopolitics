@@ -1,8 +1,12 @@
 import type { CountryScore } from "../api";
+import { Compare } from "../panels/Compare";
 import { Relationship } from "../panels/Relationship";
 import { useTracker, type WorldView } from "../state";
 
-const VIEWS: { key: WorldView; label: string }[] = [{ key: "pair", label: "Two countries" }];
+const VIEWS: { key: WorldView; label: string }[] = [
+  { key: "pair", label: "Two countries" },
+  { key: "compare", label: "Compare" },
+];
 
 /** Beyond one country's news: relationships, comparison and the global picture. */
 export function World({ countries }: { countries: CountryScore[] }) {
@@ -16,6 +20,7 @@ export function World({ countries }: { countries: CountryScore[] }) {
           </button>
         ))}
       </div>
+      {worldView === "compare" && <Compare countries={countries} />}
       {worldView === "pair" && <Relationship countries={countries} />}
     </main>
   );

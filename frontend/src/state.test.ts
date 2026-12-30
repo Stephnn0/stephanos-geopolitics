@@ -45,3 +45,10 @@ test("opening a pair shows it in the World section", () => {
   expect(result.current.section).toBe("world");
   expect([result.current.worldView, result.current.pair]).toEqual(["pair", ["FRA", "DEU"]]);
 });
+
+test("comparing opens the World section with those countries", () => {
+  const { result } = renderHook(useTracker);
+  act(() => result.current.openCompare(["FRA", "DEU"]));
+  expect([result.current.section, result.current.worldView, result.current.compared]).toEqual(
+    ["world", "compare", ["FRA", "DEU"]]);
+});

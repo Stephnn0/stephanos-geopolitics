@@ -96,3 +96,12 @@ export function useForecast(iso3: string) {
 export function useSanctions(iso3: string) {
   return useQuery({ ...OUTSIDE, queryKey: ["sanctions", iso3], queryFn: ({ signal }) => api.fetchSanctions(iso3, signal) });
 }
+
+export function useProfiles(iso3: string[]) {
+  return useQuery({
+    ...OUTSIDE,
+    queryKey: ["profile", iso3],
+    queryFn: ({ signal }) => api.fetchProfiles(iso3, signal),
+    placeholderData: (previous) => previous,
+  });
+}
