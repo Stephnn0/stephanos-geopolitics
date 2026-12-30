@@ -12,6 +12,7 @@ from datetime import UTC, datetime, timedelta
 
 import httpx
 
+from app.daily import prune_daily, roll_up
 from app.db import processed_stamps, prune, save_file
 from app.gdelt import Event, parse_zip
 
@@ -132,7 +133,7 @@ async def sync(
 async def run_forever(
     conn: sqlite3.Connection, client: httpx.AsyncClient, status: SyncStatus | None = None
 ) -> None:
-    """sync, prune, sleep POLL_SECONDS, forever. An unexpected error is logged, not fatal."""
+    """sync, summarise, prune, sleep POLL_SECONDS, forever. An unexpected error is logged, not fatal."""
     status = status if status is not None else SyncStatus()
     while True:
         try:
@@ -141,7 +142,10 @@ async def run_forever(
             status.last_error = f"Unexpected error: {exc}"
             log.exception("sync failed")
         try:
-            await asyncio.to_thread(prune, conn, datetime.now(UTC), RETENTION_DAYS)
+            now = datetime.now(UTC)
+            await asyncio.to_thread(roll_up, conn)  # first: pruning removes what it reads
+            await asyncio.to_thread(prune, conn, now, RETENTION_DAYS)
+            await asyncio.to_thread(prune_daily, conn, now)
         except Exception:
-            log.exception("prune failed")
+            log.exception("summarising or pruning failed")
         await asyncio.sleep(POLL_SECONDS)

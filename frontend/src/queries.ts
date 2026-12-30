@@ -77,3 +77,7 @@ export function useFeed() {
     placeholderData: (previous) => previous,
   });
 }
+
+export function useUnusual() {
+  return useQuery({ queryKey: ["live", "unusual"], queryFn: ({ signal }) => api.fetchUnusual(signal) });
+}

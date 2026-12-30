@@ -16,6 +16,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from starlette.responses import JSONResponse, Response
 
 from app.countries import all_countries, country_info
+from app.daily import unusual
 from app.db import (
     category_mix,
     connect,
@@ -154,6 +155,10 @@ def create_app(
         return [
             {**country_info(iso3), **scores.get(iso3, NO_EVENTS)} for iso3 in all_countries()
         ]
+
+    @app.get("/api/unusual")
+    def unusual_today(conn: Db) -> dict:
+        return unusual(conn)
 
     @app.get("/api/events")
     def events(

@@ -294,3 +294,9 @@ def test_top_events_count_their_outlets(client, seed):
     seed.add(1, mentions=50, url="https://a.com/1")
     seed.add(1, mentions=20, url="https://b.com/1")
     assert [e["outlets"] for e in country(client)["top_events"]] == [2, 2]
+
+
+def test_unusual_says_how_many_days_it_still_needs(client, seed):
+    seed.add(20, quad_class=4)
+    body = client.get("/api/unusual").json()
+    assert body == {"ready": False, "days": 0, "needed": 7, "countries": []}

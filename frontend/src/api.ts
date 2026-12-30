@@ -61,6 +61,15 @@ export type Headlines = {
 
 export type Fact = { label: string; value: number; unit: string; year: number };
 
+export type Unusual = {
+  /** False until `needed` full days are stored: before that, "normal" would be a guess. */
+  ready: boolean;
+  days: number;
+  needed: number;
+  /** `times` is null when the country normally has no conflict news at all. */
+  countries: (CountryRef & { conflicts: number; normal: number; times: number | null })[];
+};
+
 async function get<T>(path: string, params: Record<string, string>, signal?: AbortSignal): Promise<T> {
   const query = new URLSearchParams(params).toString();
   const resp = await fetch(`/api/${path}${query && `?${query}`}`, { signal });
@@ -72,6 +81,8 @@ export const fetchStatus = (signal?: AbortSignal) => get<Status>("status", {}, s
 
 export const fetchCountries = (window: Window, signal?: AbortSignal) =>
   get<CountryScore[]>("countries", { window }, signal);
+
+export const fetchUnusual = (signal?: AbortSignal) => get<Unusual>("unusual", {}, signal);
 
 export const fetchFeed = (categories: Category[], signal?: AbortSignal) =>
   get<TrackerEvent[]>("feed", { categories: categories.join() }, signal);

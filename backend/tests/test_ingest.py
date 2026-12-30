@@ -241,6 +241,9 @@ def test_run_forever_syncs_prunes_and_sleeps(conn, monkeypatch):
         calls.append(("prune", days))
         return 0
 
+    def fake_step(name):
+        return lambda *args: calls.append(name)
+
     class Stop(Exception):
         pass
 
@@ -251,11 +254,39 @@ def test_run_forever_syncs_prunes_and_sleeps(conn, monkeypatch):
 
     monkeypatch.setattr(ingest, "sync", fake_sync)
     monkeypatch.setattr(ingest, "prune", fake_prune)
+    monkeypatch.setattr(ingest, "roll_up", fake_step("roll up"), raising=False)
+    monkeypatch.setattr(ingest, "prune_daily", fake_step("prune daily"), raising=False)
     monkeypatch.setattr(ingest.asyncio, "sleep", fake_sleep)
 
     with pytest.raises(Stop):
         run(run_forever(conn, None, SyncStatus()))
-    assert calls == ["sync", ("prune", 14), ("sleep", 300)] * 2
+    assert calls == ["sync", "roll up", ("prune", 14), "prune daily", ("sleep", 300)] * 2
+
+
+def test_nothing_is_pruned_when_summarising_fails(conn, monkeypatch):
+    """Else events would be deleted before their day was summarised."""
+    calls = []
+
+    class Stop(Exception):
+        pass
+
+    async def fake_sync(c, client, status):
+        pass
+
+    def broken(c):
+        calls.append("roll up")
+        raise RuntimeError("disk full")
+
+    async def fake_sleep(seconds):
+        raise Stop
+
+    monkeypatch.setattr(ingest, "sync", fake_sync)
+    monkeypatch.setattr(ingest, "roll_up", broken, raising=False)
+    monkeypatch.setattr(ingest, "prune", lambda *args: calls.append("prune"))
+    monkeypatch.setattr(ingest.asyncio, "sleep", fake_sleep)
+    with pytest.raises(Stop):
+        run(run_forever(conn, None, SyncStatus()))
+    assert calls == ["roll up"]
 
 
 def test_uses_https():
