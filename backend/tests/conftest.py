@@ -4,6 +4,7 @@ import json
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
+import httpx
 import pytest
 from fastapi.testclient import TestClient
 
@@ -54,4 +55,19 @@ def seed(tmp_path):
 @pytest.fixture
 def client(tmp_path, seed):
     with TestClient(create_app(db_path=tmp_path / "geo.db", ingest=False)) as c:
+        yield c
+
+
+@pytest.fixture
+def online(tmp_path, seed):
+    """An API client whose outside sources answer from `online.replies`: host -> function or reply."""
+    replies = {}
+
+    def handler(request):
+        reply = replies.get(request.url.host, httpx.Response(503))
+        return reply(request) if callable(reply) else reply
+
+    app = create_app(tmp_path / "geo.db", ingest=False, transport=httpx.MockTransport(handler))
+    with TestClient(app) as c:
+        c.replies = replies
         yield c

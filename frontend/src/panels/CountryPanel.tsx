@@ -9,6 +9,7 @@ import { useCountry, useFacts, useHeadlines, useNow } from "../queries";
 import { useTracker } from "../state";
 import { useOverlay } from "../useOverlay";
 import { EventSource, eventText, Outlets, Symbol } from "./EventText";
+import { Forecast } from "./Forecast";
 import { WINDOW_LABEL } from "./labels";
 import { SourceLink } from "./SourceLink";
 
@@ -39,6 +40,7 @@ export function CountryPanel({ iso3, name }: { iso3: string; name: string }) {
     >
       <Header iso3={iso3} name={name} />
       <Mix iso3={iso3} />
+      <Forecast iso3={iso3} />
       <HeadlineList iso3={iso3} />
       <TopEvents iso3={iso3} />
       <Relations iso3={iso3} />

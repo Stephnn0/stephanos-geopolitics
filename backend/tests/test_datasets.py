@@ -90,3 +90,17 @@ def test_simultaneous_calls_download_once(world):
 
     asyncio.run(both())
     assert world.calls == 2  # one per URL
+
+
+def test_a_source_can_name_the_file_to_fetch_next(world):
+    ds = Dataset("two-step", ("https://example.com/index",), parse, timedelta(days=1),
+                 follow=lambda bodies: (json.loads(bodies[0])["next"],))
+    asked = []
+
+    def reply(request):
+        asked.append(str(request.url))
+        return httpx.Response(200, json={"next": "https://example.com/run7", "n": len(asked)})
+
+    world.reply = reply
+    assert asyncio.run(world.client.get(ds)).value == [2]
+    assert asked == ["https://example.com/index", "https://example.com/run7"]

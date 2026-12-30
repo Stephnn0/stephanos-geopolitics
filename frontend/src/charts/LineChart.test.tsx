@@ -38,3 +38,11 @@ test("the same numbers are there as a table, for anyone who cannot use the lines
     "DateConflictCooperation", "1 Dec4%1%", "2 DecNo dataNo data", "3 Dec8%2%",
   ]);
 });
+
+test("one line needs no legend, and the axis can have its own wording", () => {
+  const { container } = render(
+    <LineChart {...props} series={[props.series[0]]} format={(v) => `about ${v}`} axis={(v) => `${v}%`} />,
+  );
+  expect(container.querySelector(".legend")).toBeNull();
+  expect(container.querySelector(".top")!.textContent).toBe("10%");
+});

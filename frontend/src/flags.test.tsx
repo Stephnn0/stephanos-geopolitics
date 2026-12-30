@@ -16,3 +16,12 @@ test("shows a flag and name for each country involved, which opens it", () => {
   act(() => screen.getByRole("button", { name: "Cuba" }).click());
   expect(renderHook(useTracker).result.current.selected).toBe("CUB");
 });
+
+test("a flag opens its country from any section", () => {
+  const before = renderHook(useTracker).result.current;
+  act(() => before.setSection("world"));
+  render(<Involved countries={[{ iso3: "FRA", iso2: "FR", name: "France" }]} />);
+  act(() => screen.getByRole("button", { name: "France" }).click());
+  const { section, selected } = renderHook(useTracker).result.current;
+  expect([section, selected]).toEqual(["monitor", "FRA"]);
+});

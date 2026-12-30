@@ -88,6 +88,14 @@ export type PairDetail = {
   events: TrackerEvent[];
 };
 
+/** When an outside dataset was downloaded. `stale` means the source could not be reached since. */
+export type Age = { fetched_at: string; stale: boolean };
+
+/** `chance` is 0 to 1, of 25 or more battle deaths that month. */
+export type ForecastMonth = { month: string; deaths: number; chance: number };
+export type CountryForecast = Age & { months: ForecastMonth[] };
+export type AllForecasts = Age & { countries: (CountryRef & ForecastMonth)[] };
+
 async function get<T>(path: string, params: Record<string, string>, signal?: AbortSignal): Promise<T> {
   const query = new URLSearchParams(params).toString();
   const resp = await fetch(`/api/${path}${query && `?${query}`}`, { signal });
@@ -116,3 +124,8 @@ export const fetchFacts = (iso3: string, signal?: AbortSignal) =>
 
 export const fetchPair = (a: string, b: string, signal?: AbortSignal) =>
   get<PairDetail>(`pair/${a}/${b}`, {}, signal);
+
+export const fetchForecast = (iso3: string, signal?: AbortSignal) =>
+  get<CountryForecast>(`country/${iso3}/forecast`, {}, signal);
+
+export const fetchForecasts = (signal?: AbortSignal) => get<AllForecasts>("forecasts", {}, signal);

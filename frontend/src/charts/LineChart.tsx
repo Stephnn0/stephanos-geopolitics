@@ -2,12 +2,13 @@ import { type PointerEvent, useState } from "react";
 import { niceMax, segments } from "./line";
 
 export type Series = { name: string; color: string; values: (number | null)[] };
-type Props = { label: string; labels: string[]; series: Series[]; format?: (value: number) => string };
+type Format = (value: number) => string;
+type Props = { label: string; labels: string[]; series: Series[]; format?: Format; axis?: Format };
 
 const plain = (value: number) => value.toLocaleString();
 
 /** Lines over time, on one axis that starts at zero. */
-export function LineChart({ label, labels, series, format = plain }: Props) {
+export function LineChart({ label, labels, series, format = plain, axis = format }: Props) {
   const [at, setAt] = useState<number | null>(null);
   const max = niceMax(Math.max(0, ...series.flatMap((s) => s.values.map((v) => v ?? 0))));
   const last = labels.length - 1;
@@ -23,16 +24,18 @@ export function LineChart({ label, labels, series, format = plain }: Props) {
 
   return (
     <figure className="chart" aria-label={label}>
-      <ul className="legend">
-        {series.map((s) => (
-          <li key={s.name}>
-            <i style={{ background: s.color }} />
-            {s.name}
-          </li>
-        ))}
-      </ul>
+      {series.length > 1 && (
+        <ul className="legend">
+          {series.map((s) => (
+            <li key={s.name}>
+              <i style={{ background: s.color }} />
+              {s.name}
+            </li>
+          ))}
+        </ul>
+      )}
       <div className="plot" onPointerMove={point} onPointerDown={point} onPointerLeave={() => setAt(null)}>
-        <span className="top">{format(max)}</span>
+        <span className="top">{axis(max)}</span>
         <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
           <path className="grid" d="M0 0H100M0 50H100M0 100H100" />
           {series.map((s) => {

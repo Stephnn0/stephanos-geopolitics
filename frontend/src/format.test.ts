@@ -1,4 +1,4 @@
-import { ago, amount, signed, titleCase, dayLabel, ordinal } from "./format";
+import { ago, amount, signed, titleCase, chance, dayLabel, monthLabel, ordinal } from "./format";
 
 test("ago", () => {
   const now = Date.parse("2026-12-25T12:00:00Z");
@@ -35,4 +35,13 @@ test("ordinals, including the teens", () => {
 test("a day keeps its date whatever the reader's time zone", () => {
   expect(dayLabel("2026-12-24")).toMatch(/24/);
   expect(dayLabel("2026-12-01")).not.toMatch(/30/);
+});
+
+test("a chance is never shown as impossible or certain", () => {
+  expect([0, 0.0004, 0.034, 0.5, 0.9996, 1].map(chance)).toEqual(
+    ["under 0.1%", "under 0.1%", "3.4%", "50%", "over 99.9%", "over 99.9%"]);
+});
+
+test("months", () => {
+  expect(monthLabel("2027-01")).toBe("Jan 2027");
 });

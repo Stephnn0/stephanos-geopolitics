@@ -13,11 +13,11 @@ export const Flag = ({ iso2 }: { iso2: string }) => (
 );
 
 export function Involved({ countries }: { countries: CountryRef[] }) {
-  const { select } = useTracker();
+  const { openCountry } = useTracker();
   return (
     <span className="involved">
       {countries.map((c) => (
-        <button key={c.iso3} onClick={() => select(c.iso3)}>
+        <button key={c.iso3} onClick={() => openCountry(c.iso3)}>
           <Flag iso2={c.iso2} /> {c.name}
         </button>
       ))}

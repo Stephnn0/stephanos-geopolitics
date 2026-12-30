@@ -47,3 +47,14 @@ export function ordinal(n: number): string {
 /** "2026-12-24" as a short date. It is a UTC day, so it is not shifted to local time. */
 export const dayLabel = (day: string) =>
   new Date(`${day}T00:00:00Z`).toLocaleDateString([], { day: "numeric", month: "short", timeZone: "UTC" });
+
+/** 0 to 1 as a percentage. A model's 0 or 1 is rounding, so it is not shown as never or always. */
+export function chance(p: number): string {
+  if (p < 0.001) return "under 0.1%";
+  if (p > 0.999) return "over 99.9%";
+  return `${+(100 * p).toFixed(1)}%`;
+}
+
+/** "2027-01" as "Jan 2027". */
+export const monthLabel = (month: string) =>
+  new Date(`${month}-01T00:00:00Z`).toLocaleDateString("en", { month: "short", year: "numeric", timeZone: "UTC" });

@@ -61,6 +61,8 @@ const actions = {
   openLesson: (lesson: string) => update({ section: "learn", lesson }),
   setWorldView: (worldView: WorldView) => update({ worldView }),
   openPair: (a: string, b: string) => update({ section: "world", worldView: "pair", pair: [a, b] }),
+  /** From any section: show this country among today's news. */
+  openCountry: (selected: string) => update({ section: "monitor", selected }),
   select: (selected: string | null) => update({ selected }),
 };
 

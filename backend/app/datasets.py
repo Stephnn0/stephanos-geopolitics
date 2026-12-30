@@ -26,6 +26,8 @@ class Dataset:
     urls: tuple[str, ...]
     parse: Callable[[list[bytes]], Any]  # result must be JSON; raise ValueError on a bad body
     max_age: timedelta
+    # For a source that names its newest file: bodies of `urls` -> the addresses `parse` needs.
+    follow: Callable[[list[bytes]], tuple[str, ...]] | None = None
 
 
 @dataclass(frozen=True)
@@ -58,8 +60,9 @@ class DatasetClient:
             if ds.key in self._failed and now - self._failed[ds.key] < RETRY_AFTER:
                 return fallback
             try:
-                replies = await asyncio.gather(*(self._http.get(url) for url in ds.urls))
-                bodies = [r.raise_for_status().content for r in replies]
+                bodies = await self._download(ds.urls)
+                if ds.follow:
+                    bodies = await self._download(ds.follow(bodies))
                 value = await asyncio.to_thread(ds.parse, bodies)
             except Exception as exc:  # a parser can fail in any way on an unexpected body
                 log.warning("dataset %s failed: %r", ds.key, exc)
@@ -68,3 +71,7 @@ class DatasetClient:
             self._failed.pop(ds.key, None)
             await asyncio.to_thread(cache_put, self._db_path, key, value, now)
             return Loaded(value, now, stale=False)
+
+    async def _download(self, urls: tuple[str, ...]) -> list[bytes]:
+        replies = await asyncio.gather(*(self._http.get(url) for url in urls))
+        return [r.raise_for_status().content for r in replies]

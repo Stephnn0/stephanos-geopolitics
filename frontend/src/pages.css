@@ -63,3 +63,15 @@
 .world section { max-width: 80rem; }
 .world section > p { max-width: 68ch; }
 @media (max-width: 767px) { .world > .segments { width: auto; } }
+
+.next-months { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s2); margin-top: var(--s3); }
+.next-months li { display: grid; }
+.next-months span { color: var(--muted); font-size: var(--small); }
+.next-months strong { font-size: 1.125rem; font-variant-numeric: tabular-nums; }
+
+.table { width: 100%; margin-top: var(--s2); border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.table :is(th, td) { padding: 0 var(--s2); height: var(--row); border-bottom: 1px solid var(--line); font-weight: 400; text-align: right; }
+.table :is(th, td):first-child { padding-left: 0; text-align: left; }
+.table thead th { color: var(--muted); font-size: var(--small); }
+.table button { min-height: var(--row); }
+.table button:hover { text-decoration: underline; text-underline-offset: 3px; }

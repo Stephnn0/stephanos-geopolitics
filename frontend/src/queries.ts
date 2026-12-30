@@ -85,3 +85,10 @@ export function useUnusual() {
 export function usePair(a: string, b: string) {
   return useQuery({ queryKey: ["live", "pair", a, b], queryFn: ({ signal }) => api.fetchPair(a, b, signal) });
 }
+
+/** Outside datasets change daily at most; the backend decides when to download again. */
+const OUTSIDE = { staleTime: 60 * 60_000 };
+
+export function useForecast(iso3: string) {
+  return useQuery({ ...OUTSIDE, queryKey: ["forecast", iso3], queryFn: ({ signal }) => api.fetchForecast(iso3, signal) });
+}
