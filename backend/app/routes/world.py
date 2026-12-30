@@ -9,11 +9,14 @@ from app.countries import country_info
 from app.daily import pair_history
 from app.db import conflicts_near, events_between
 from app.evidence import with_outlets
+from app.factbook import AS_OF, about
 from app.routes.deps import Db, KnownCountry, Window, age, known_country, load
 from app.sources.gpr import RISK
+from app.sources.leaders import HEADS, MINISTERS, cabinet_of, pick
 from app.sources.ofac import SANCTIONS
 from app.sources.portwatch import CHOKEPOINTS
 from app.sources.profile import WORLD_BANK, build, displaced_people
+from app.sources.rankings import METRICS, rank
 from app.sources.views import FORECASTS
 from app.un_votes import gap
 
@@ -64,6 +67,44 @@ async def country_sanctions(iso3: KnownCountry, request: Request) -> dict:
     return {**age(loaded), **loaded.value.get(iso3, {"names": 0, "programs": []})}
 
 
+@router.get("/country/{iso3}/about")
+def country_about(iso3: KnownCountry) -> dict:
+    """Slow facts: founding, form of government, and the eight building blocks."""
+    found = about(iso3)
+    if found is None:
+        raise HTTPException(404, "nothing on this country")
+    return {**country_info(iso3), "as_of": AS_OF, **{k: v for k, v in found.items() if k != "leaders_page"}}
+
+
+@router.get("/country/{iso3}/leaders")
+async def country_leaders(iso3: KnownCountry, request: Request) -> dict:
+    """Up to five people who run it now. `missing` names sources that could not be loaded."""
+    client = request.app.state.datasets
+    known = about(iso3) or {}
+    page, government = known.get("leaders_page"), known.get("government", "")
+    heads, cabinet = await asyncio.gather(client.get(HEADS), client.get(cabinet_of(page)) if page else _nothing())
+    ministers = await client.get(MINISTERS)  # after the heads: Wikidata limits how much runs at once
+    loaded = [d for d in (heads, cabinet, ministers) if d]
+    if not loaded:
+        raise HTTPException(503, "these sources are unavailable")
+    down = (("Wikidata", not (heads and ministers)), ("CIA World Leaders", bool(page) and not cabinet))
+    return {
+        **age(min(loaded, key=lambda d: d.fetched_at)),
+        "stale": any(d.stale for d in loaded),
+        "missing": [name for name, is_down in down if is_down],
+        "people": pick(
+            heads.value.get(iso3, {}) if heads else {},
+            cabinet.value if cabinet else None,
+            ministers.value.get(iso3, []) if ministers else [],
+            presidential="presidential" in government and "semi" not in government,
+        ),
+    }
+
+
+async def _nothing() -> None:
+    return None
+
+
 @router.get("/profile")
 async def profile(iso3: str, request: Request) -> dict:
     """One to four countries side by side. `missing` names sources that could not be loaded."""
@@ -84,6 +125,22 @@ async def profile(iso3: str, request: Request) -> dict:
         "stale": any(d.stale for d in loaded),
         "missing": missing,
         "countries": [build(c, tables | (people.value if people else {})) for c in chosen],
+    }
+
+
+@router.get("/rankings/{key}")
+async def rankings(key: str, request: Request) -> dict:
+    """Every country on one figure, highest first, and the list of figures there are."""
+    metric = next((m for m in METRICS if m.key == key), None)
+    if metric is None:
+        raise HTTPException(404, "unknown figure")
+    loaded = await load(request, metric.dataset)
+    shown = [{"key": m.key, "block": m.block, "label": m.label, "unit": m.unit} for m in METRICS]
+    return {
+        **age(loaded),
+        "metrics": shown,
+        "metric": next(m for m in shown if m["key"] == key),
+        "countries": rank(loaded.value),
     }
 
 

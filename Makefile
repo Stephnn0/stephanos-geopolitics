@@ -1,4 +1,4 @@
-.PHONY: setup dev web test run reference atlas
+.PHONY: setup dev web test run reference atlas factbook
 
 URL := http://127.0.0.1:8765
 SOURCES := $(shell find frontend/src frontend/public -type f) \
@@ -21,6 +21,10 @@ test:
 
 reference:
 	cd backend && uv run python scripts/build_reference.py
+
+# Slow facts about each country. Needs network; the result is committed.
+factbook:
+	cd backend && uv run python -m scripts.build_factbook
 
 # The 20 history maps. Needs network; the result is committed.
 atlas:
