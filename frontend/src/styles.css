@@ -26,7 +26,7 @@
   font: 500 var(--body)/1.45 "Nunito Variable", system-ui, sans-serif;
   -webkit-text-size-adjust: 100%;
   color: var(--ink);
-  background: var(--raised); /* beside the app on a wide screen */
+  background: var(--page);
 }
 * { box-sizing: border-box; }
 body { margin: 0; }
@@ -46,7 +46,7 @@ small { color: var(--muted); font-size: var(--small); }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* Frame */
-.app { position: relative; max-width: 40rem; margin-inline: auto; background: var(--page); display: grid; height: 100vh; height: 100dvh; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); }
+.app { position: relative; display: grid; height: 100vh; height: 100dvh; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); }
 .content { display: grid; min-height: 0; grid-template: minmax(0, 1fr) / minmax(0, 1fr); background: var(--page); }
 .countries, .sidebar { overflow-y: auto; overscroll-behavior: contain; }
 
@@ -198,3 +198,10 @@ button:active { opacity: 0.75; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before { transition: none !important; animation: none !important; }
 }
+
+/* Wide screens: columns instead of long rows */
+.sidebar .items { grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr)); }
+.country { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); column-gap: var(--s8); align-content: start; align-items: start; }
+.country > header { grid-column: 1 / -1; }
+.country > section { min-width: 0; }
+.guide p { max-width: 80ch; }

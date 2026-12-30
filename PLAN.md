@@ -433,7 +433,7 @@ The app is organised by what geopolitics is made of: geography, political power,
 
 ## Fifth stage: one phone layout, and clear numbers
 
-- [x] One centred, phone-style column at every width, with the sections always in a bottom bar. Today comes first.
+- [x] One phone-style layout that fills the whole window, with more columns when there is room, and the sections always in a bottom bar. Today comes first.
 - [x] Path is now called Learning.
 - [x] Every event is blue (good news, cooperation) or red (bad news, conflict), and says so in words.
 - [x] Tension has four named levels, and each country shows its bad and good counts.

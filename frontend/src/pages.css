@@ -15,7 +15,7 @@
 .learn-link:hover { color: var(--ink); }
 
 .back { display: inline-flex; align-items: center; gap: var(--s1); min-height: 2.75rem; margin-left: -0.25rem; color: var(--muted); }
-.lesson article { max-width: 65ch; margin-inline: auto; font-size: 1.0625rem; line-height: 1.6; }
+.lesson article { max-width: 80ch; font-size: 1.0625rem; line-height: 1.6; }
 .lesson h2 { margin-bottom: var(--s4); font-size: 1.875rem; }
 .lesson h2:focus { outline: none; }
 .lesson article > p { margin-bottom: var(--s4); }
@@ -52,10 +52,9 @@
 .fields { display: flex; align-items: end; flex-wrap: wrap; gap: var(--s3) var(--s4); margin: var(--s4) 0 var(--s6); }
 .field { display: grid; gap: var(--s1); flex: 1 1 14rem; max-width: 24rem; color: var(--muted); font-size: var(--small); }
 .field :is(input, select, textarea) {  width: 100%; min-height: 2.75rem; padding: var(--s2) var(--s3); background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); color: var(--ink); font: inherit; font-size: 1rem; }
-.columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(24rem, 100%), 1fr)); gap: var(--s8); align-items: start; max-width: 80rem; }
+.columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(24rem, 100%), 1fr)); gap: var(--s8); align-items: start; }
 .columns > div > * + h3 { margin-top: var(--s8); }
 .world > .segments { width: fit-content; max-width: 100%; margin-bottom: var(--s6); }
-.world section { max-width: 80rem; }
 .world section > p { max-width: 68ch; }
 .world > .segments { width: auto; }
 
@@ -127,7 +126,7 @@
 .saved li { border-bottom: 1px solid var(--line); }
 .saved button { display: grid; width: 100%; padding: var(--s3) var(--s2); text-align: left; overflow-wrap: anywhere; }
 .saved button:hover { background: var(--raised); }
-.analysis { max-width: 80rem; overflow-wrap: anywhere; }
+.analysis { overflow-wrap: anywhere; }
 .analysis > p[role="status"] { font-size: 1.0625rem; font-weight: 600; }
 .analysis > .columns { margin: var(--s8) 0; }
 .rules select, .grid select { min-height: 2.5rem; max-width: 100%; padding: 0 var(--s2); background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); color: var(--ink); font: inherit; font-size: var(--small); }

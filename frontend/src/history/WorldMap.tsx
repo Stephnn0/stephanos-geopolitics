@@ -13,7 +13,7 @@ export const describe = (s: { name: string | null; ruler: string | null }) =>
 
 /** Scrolls natively when zoomed, so a finger or trackpad pans it; a mouse can also drag it. */
 export function WorldMap({ map, viewBox, chosen, onChoose }: Props) {
-  const [zoom, setZoom] = useState(1);
+  const [zoom, setZoom] = useState(() => (globalThis.innerWidth < 768 ? 1 : 0));
   const [pointed, setPointed] = useState<string | null>(null);
   const frame = useRef<HTMLDivElement>(null);
   const center = useRef({ x: 0.52, y: 0.4 }); // the Mediterranean to India, where most early states are
