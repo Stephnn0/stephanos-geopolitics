@@ -17,6 +17,8 @@ PLAN.md is the source of truth. Work one task at a time.
 - Raw events are kept 14 days; daily summaries (counts only) 400 days. First-run backfill is 2 days (192 files).
 - At most 4 parallel GDELT file downloads. DOC API calls are serialized, at least 6 seconds apart.
 - External links render only for `http:` and `https:` URLs, with `rel="noopener noreferrer"`.
+- The backend contacts only the hosts listed in README.md. Nothing the person writes leaves the computer.
+- `watch`, `signposts`, `forecasts`, `forecast_updates` and `analyses` are the person's own notes: never prune, drop or rebuild them.
 - The page loads no external fonts, images or scripts.
 
 ## Commands

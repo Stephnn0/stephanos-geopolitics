@@ -154,9 +154,9 @@ small { color: var(--muted); font-size: var(--small); }
   .app[data-view] .period { display: flex; }
   .sidebar { border-right: 1px solid var(--line); }
   .tabs { display: none; }
-  .topbar { grid-template-columns: auto minmax(0, 22rem) 1fr; gap: var(--s6); }
-  .search { grid-column: auto; }
-  .updated { grid-area: auto; text-align: right; }
+  .topbar { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s6); }
+  .search { flex: 0 1 18rem; }
+  .updated { margin-left: auto; }
   .segments { flex: none; }
   .segments button { padding: 0 var(--s4); }
   .country { width: 25rem; border-left: 1px solid var(--line); box-shadow: -12px 0 32px #0007; }

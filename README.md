@@ -1,6 +1,6 @@
 # Geo Tracker
 
-A page, running on your own computer, that lists the world's countries by how much recent news about them is about conflict, and shows what that coverage says when you click a country.
+A page, running on your own computer, for following and studying geopolitics. It lists countries by how much recent news about them is about conflict, adds forecasts, risk and power figures from public sources, and has a notebook for your own forecasts and analyses, 18 short lessons and 20 history maps.
 
 There are no accounts, API keys or cloud services. The server listens on `127.0.0.1` only.
 
@@ -15,9 +15,11 @@ make run
 
 `make run` builds the page if it has changed, starts the server and opens <http://127.0.0.1:8765>. Stop it with Ctrl-C.
 
-The first launch downloads two days of history (192 files), and the list fills in as they arrive. After that the app checks for new data every 5 minutes while it runs. When it has been off, it fills in what it missed, up to the last 48 hours. Events are kept for 14 days in `data/geo.db`; delete that file to start over.
+The first launch downloads two days of history (192 files), and the list fills in as they arrive. After that the app checks for new data every 5 minutes while it runs. When it has been off, it fills in what it missed, up to the last 48 hours. Events are kept for 14 days and daily counts for 400 days, in `data/geo.db`.
 
-Without internet, the page still opens and shows the last data it stored.
+**Your notes are in that file too.** The watchlist, signposts, forecasts and analyses exist nowhere else. Copy `data/geo.db` to back them up while the app is stopped. Deleting it deletes them.
+
+Without internet, the page still opens and shows the last data it stored, with its date.
 
 ## Using it
 
@@ -26,8 +28,12 @@ Without internet, the page still opens and shows the last data it stored.
 - **Latest events** shows the newest reports, with the flags of the countries involved. Click a flag to open that country.
 - **Categories**, in the dropdown under Latest events, filter the event lists. They never change a count or a score.
 - **Click a country**, or type its name in the search box, for its score, headlines, top events, relations and key facts. Press Esc to close it.
-- **On a narrow screen**, tabs at the bottom switch between Countries and Latest events, and a country opens over the page. The server only accepts connections from this computer, so another device such as a phone cannot open it.
-
+- **On a narrow screen**, the sections move to tabs at the bottom, and a country opens over the page. The server only accepts connections from this computer, so another device such as a phone cannot open it.
+- **Unusual today** compares each country's conflict news with its own normal day. It needs 7 nearly complete days before it says anything.
+- **Watch** in a country's panel keeps it at the top of Today. **Signposts** tell you when a country crosses a line you set, once, inside the app. They look at the last 24 hours.
+- **World** has the global risk index, conflict forecasts, straits and canals, the relationship between any two countries, and a comparison of up to four.
+- **Notebook** has two parts. Forecasts take a date and a chance, and get a score once you record the answer. Analyses test rival explanations against the same evidence. Any event has an "Add to analysis" link.
+- **Learn** has 18 lessons, from beginner to advanced.
 - **History maps** shows 20 world maps from 3000 BC to 2019. Move the slider or press play, click a territory to see who held it, and click a leading power to follow its size through time.
 
 The change shown in the country panel compares a window with the one before it, so it needs twice the window in unbroken history: 2 days for the 24-hour view, 6 for 3 days, 14 for 7 days. A gap of more than 3 hours starts that count again.
@@ -53,8 +59,24 @@ Only some events count: root events that involve two countries or a political or
 - English-language and heavily covered regions are over-represented.
 - Headlines come from a free service with a strict rate limit, so they are sometimes unavailable. The source links on events still work.
 - World Bank figures are yearly and lag by a year or two. The year is always shown.
-
+- Conflict forecasts, the risk index and all comparison figures come from others and are shown as published. Ship traffic is a yearly count divided by 365, not live.
+- "2 outlets" means two websites carry the story, not that two reporters confirmed it.
+- An analysis shows what your own marks add up to. It is not proof.
 - History maps are simplified. Ancient borders are estimates, and some labels from the source are corrected in `backend/scripts/atlas_data.py`. The last map is from 2019.
+
+## What it contacts
+
+The server, never the page, downloads public data from these hosts. Nothing you write is sent anywhere, but the country you open is part of some requests.
+
+| Host | For | Checked |
+|---|---|---|
+| `data.gdeltproject.org`, `api.gdeltproject.org` | events, headlines | every 5 minutes; when you open a country |
+| `api.worldbank.org` | key facts, comparison | when needed |
+| `api.unhcr.org` | displaced people | when needed |
+| `api.viewsforecasting.org` | conflict forecasts | when needed |
+| `www.matteoiacoviello.com` | risk index | when needed |
+| `services9.arcgis.com` | straits and canals | when needed |
+| `www.treasury.gov`, which forwards to `sanctionslistservice.ofac.treas.gov` | US sanctions list | when needed |
 
 ## Development
 
@@ -71,6 +93,12 @@ The design and build plan are in `PLAN.md`.
 
 - Events and headlines: [The GDELT Project](https://www.gdeltproject.org/)
 - Key facts: [World Bank Open Data](https://data.worldbank.org/), CC BY 4.0
+- Displaced people: [UNHCR Refugee Data Finder](https://www.unhcr.org/refugee-statistics/)
+- Conflict forecasts: [VIEWS](https://viewsforecasting.org/), CC BY-SA 4.0
+- Risk index: [Caldara and Iacoviello](https://www.matteoiacoviello.com/gpr.htm), CC BY
+- Straits and canals: UN Global Platform; [IMF PortWatch](https://portwatch.imf.org/)
+- Sanctions list: US Treasury, Office of Foreign Assets Control
+- UN voting positions: Bailey, Strezhnev and Voeten, [Harvard Dataverse](https://dataverse.harvard.edu/dataset.xhtml?persistentId=doi:10.7910/DVN/LEJUQZ), CC0
 - Country codes and continents: [GeoNames](https://www.geonames.org/), CC BY 4.0
 - History maps before 1900: [historical-basemaps](https://github.com/aourednik/historical-basemaps), GPL-3.0
 - History maps from 1914: [CShapes 2.0](https://icr.ethz.ch/data/cshapes/) (Schvitz et al.), CC BY-NC-SA 4.0 on its website, GPL in the R package used here

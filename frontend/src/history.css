@@ -48,7 +48,6 @@
   .sections { display: flex; gap: var(--s1); }
   .sections button { min-height: var(--row); padding: 0 var(--s3); border-radius: var(--radius); color: var(--muted); white-space: nowrap; }
   .sections button[aria-current] { background: var(--raised); color: var(--ink); font-weight: 600; }
-  .topbar { grid-template-columns: auto auto minmax(0, 22rem) 1fr; }
 }
 
 @media (min-width: 1180px) {

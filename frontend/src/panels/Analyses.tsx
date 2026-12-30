@@ -66,7 +66,7 @@ export function Analyses() {
               <button onClick={() => setOpenId(a.id)}>
                 {a.title}
                 <small>
-                  {a.hypotheses.length} explanations, {a.evidence.length} evidence, {localDay(a.updated_at)}
+                  {a.hypotheses.length} explanations, {a.evidence.length} {a.evidence.length === 1 ? "piece" : "pieces"} of evidence, {localDay(a.updated_at)}
                 </small>
               </button>
             </li>

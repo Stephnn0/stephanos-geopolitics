@@ -23,16 +23,14 @@ export function Journal({ countries }: { countries: CountryScore[] }) {
   const answered = data.forecasts.filter((f) => f.outcome !== null);
   return (
     <div className="columns">
-      <div>
-        <NewForecast countries={countries} />
-        <CalibrationTable data={data.calibration} />
-      </div>
+      <NewForecast countries={countries} />
       <div>
         <h2>Open forecasts</h2>
         {open.length === 0 && <p className="muted">None yet. Pick a story from Today and say how it ends.</p>}
         {open.map((f) => (
           <Item key={f.id} forecast={f} />
         ))}
+        <CalibrationTable data={data.calibration} />
         {answered.length > 0 && <h2>Answered</h2>}
         {answered.map((f) => (
           <Item key={f.id} forecast={f} />
@@ -151,7 +149,7 @@ function Item({ forecast: f }: { forecast: JournalForecast }) {
           <span className="muted">{`Score ${f.score!.toFixed(2)}. 0 is perfect, 0.25 is a coin flip.`}</span>
         </p>
       )}
-      <ol className="history">
+      <ol className="estimates">
         {f.updates.map((u) => (
           <li key={u.made_at + u.chance}>{`${localDay(u.made_at)}: ${u.chance}%${u.reason && `. ${u.reason}`}`}</li>
         ))}

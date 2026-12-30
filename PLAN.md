@@ -8,7 +8,7 @@
 
 **Tech stack:** Python 3.12, uv, FastAPI, httpx, SQLite (stdlib), pytest · Vite, React, TypeScript, MapLibre GL JS, TanStack Query, Vitest
 
-> **Next stage (proposed 2026-12-29, not approved yet):** 13 features, in `docs/superpowers/plans/2026-12-29-advanced-geopolitics.md`.
+> **Second stage (approved and built 2026-12-29):** 13 more features, in `docs/superpowers/plans/2026-12-29-advanced-geopolitics.md`.
 
 ---
 
@@ -83,7 +83,7 @@ Keep a GDELT row only if all are true:
 
 ## Non-goals for v1
 
-Predictions, alerts, user accounts, hosting, mobile layout, AI summaries.
+Predictions, alerts, user accounts, hosting, mobile layout, AI summaries. (The second stage added forecasts, in-app signposts and the mobile layout.)
 
 ---
 

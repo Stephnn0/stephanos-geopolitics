@@ -1,6 +1,6 @@
 # Advanced Geopolitics Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** Turn the tracker into a geopolitics workbench: 13 features that check evidence, spot change, add outside data, and support the user's own analysis.
 
@@ -77,10 +77,10 @@ frontend/src/
 
 Two events are the same story when `iso3`, `event_date`, the unordered actor country pair and the first two digits of `event_code` all match. Count distinct link domains, ignoring `www.`.
 
-- [ ] Failing tests: three domains -> 3; the same domain twice -> 1; `www.bbc.com` and `bbc.com` -> 1; swapped actors still match; no actor countries -> matches only on the other fields.
-- [ ] Implement `outlets` as one query for all ids.
-- [ ] UI: "1 outlet" (muted, with "Not confirmed by others yet"), "3 outlets". Never the word "verified".
-- [ ] Measure `/api/feed` and `/api/country/USA?window=7d` on the 700,000-row database: each under 300 ms.
+- [x] Failing tests: three domains -> 3; the same domain twice -> 1; `www.bbc.com` and `bbc.com` -> 1; swapped actors still match; no actor countries -> matches only on the other fields.
+- [x] Implement `outlets` as one query for all ids.
+- [x] UI: "1 outlet" (muted, with "Not confirmed by others yet"), "3 outlets". Never the word "verified".
+- [x] Measure `/api/feed` and `/api/country/USA?window=7d` on the 700,000-row database: each under 300 ms.
 
 ### Task 3: Daily summaries and unusual activity (feature 2)
 
@@ -93,9 +93,9 @@ Two events are the same story when `iso3`, `event_date`, the unordered actor cou
 
 Rules: a day is the UTC day of `added_at`. A **full day** has at least 90 of 96 files. `normal` is the median of full days before the current 24 hours; at least 7 are needed. Flag when `conflicts >= 10` and `(conflicts - normal) / max(1.4826 * MAD, sqrt(normal), 1) >= 3`.
 
-- [ ] Failing tests: running `roll_up` twice changes nothing; a day partly removed by `prune` keeps its earlier full summary; a 60-file day is not used; 6 full days -> `ready is False`; steady 20 a day then 60 -> flagged with `times == 3.0`; steady 2 then 8 -> not flagged; `normal == 0` -> `times is None`.
-- [ ] Implement each function in the order listed.
-- [ ] UI: "Unusual today" strip above the country list. Not ready: "Learning what is normal: 4 of 7 days". None flagged: "Nothing unusual today".
+- [x] Failing tests: running `roll_up` twice changes nothing; a day partly removed by `prune` keeps its earlier full summary; a 60-file day is not used; 6 full days -> `ready is False`; steady 20 a day then 60 -> flagged with `times == 3.0`; steady 2 then 8 -> not flagged; `normal == 0` -> `times is None`.
+- [x] Implement each function in the order listed.
+- [x] UI: "Unusual today" strip above the country list. Not ready: "Learning what is normal: 4 of 7 days". None flagged: "Nothing unusual today".
 
 ### Task 4: Learn (feature 3)
 
@@ -105,9 +105,9 @@ Rules: a day is the UTC day of `added_at`. A **full day** has at least 90 of 96 
 
 Lessons, in order. **Beginner:** what geopolitics is; states and sovereignty; why geography matters; how to read a news event; talk against action; what the tension score means. **Intermediate:** sea power and the Heartland; alliances and deterrence; measuring power; sanctions; energy and chokepoints; country risk. **Advanced:** competing hypotheses; indicators and warning; probability words; forecasting and Brier scores; weaponized interdependence; critical geopolitics.
 
-- [ ] Failing tests: 18 unique ids, 6 per level; each body is 120 to 350 words with at least one `https:` source; every `tryIt.section` exists.
-- [ ] Write the lessons in plain language. Check each claim against its linked source while writing, and state disagreement where the research found it (ACH, power totals). Before printing the seven ICD 203 number bands, confirm them against the directive.
-- [ ] UI: list by level, reading view, "Mark as read" kept in `localStorage`. Add `<LearnLink>` beside the tension score, outlet count and unusual strip.
+- [x] Failing tests: 18 unique ids, 6 per level; each body is 120 to 350 words with at least one `https:` source; every `tryIt.section` exists.
+- [x] Write the lessons in plain language. Check each claim against its linked source while writing, and state disagreement where the research found it (ACH, power totals). Before printing the seven ICD 203 number bands, confirm them against the directive.
+- [x] UI: list by level, reading view, "Mark as read" kept in `localStorage`. Add `<LearnLink>` beside the tension score, outlet count and unusual strip.
 
 ---
 
@@ -121,8 +121,8 @@ Lessons, in order. **Beginner:** what geopolitics is; states and sovereignty; wh
 
 `gap` is the absolute difference in UN position; `rank` places it among all of country `a`'s gaps, closest first. Source: Dataverse file 14098429, column `IdealPointFP`.
 
-- [ ] Failing tests: `/pair/USA/CHN` and `/pair/CHN/USA` give the same days; same country twice -> 422; Kosovo -> `votes is None`; missing days are gaps, not zeros; days with `full: false` are marked.
-- [ ] Implement; UI opens from any row in "Most hostile" or "Most cooperative", or by choosing two countries. Label: "Based on news coverage and UN votes".
+- [x] Failing tests: `/pair/USA/CHN` and `/pair/CHN/USA` give the same days; same country twice -> 422; Kosovo -> `votes is None`; missing days are gaps, not zeros; days with `full: false` are marked.
+- [x] Implement; UI opens from any row in "Most hostile" or "Most cooperative", or by choosing two countries. Label: "Based on news coverage and UN votes".
 
 ### Task 6: Conflict forecast (feature 5)
 
@@ -132,8 +132,8 @@ Lessons, in order. **Beginner:** what geopolitics is; states and sovereignty; wh
 
 Source: `https://api.viewsforecasting.org/{run}/cm/sb?pagesize=7000`; fields `isoab`, `year`, `month`, `main_mean`, `main_dich`. `latest_run` needs the index first, so this dataset makes two requests. Refresh daily.
 
-- [ ] Failing tests: run choice across a year boundary; 36 months per country; a response with `page_count > 1` raises `ValueError` rather than silently losing countries.
-- [ ] UI: "Chance of 25+ battle deaths" for the next 3 months, a 36-month chart, "Forecast by VIEWS, not by this app", CC BY-SA credit. Show 0.0% as "under 0.1%" and 100% as "over 99.9%".
+- [x] Failing tests: run choice across a year boundary; 36 months per country; a response with `page_count > 1` raises `ValueError` rather than silently losing countries.
+- [x] UI: "Chance of 25+ battle deaths" for the next 3 months, a 36-month chart, "Forecast by VIEWS, not by this app", CC BY-SA credit. Show 0.0% as "under 0.1%" and 100% as "over 99.9%".
 
 ### Task 7: Sanctions exposure (feature 8)
 
@@ -143,8 +143,8 @@ Source: `https://api.viewsforecasting.org/{run}/cm/sb?pagesize=7000`; fields `is
 
 `sdn.csv`: column 0 id, column 3 programmes joined by `] [`. `add.csv`: column 0 id, column 4 country. No header rows; `-0-` means empty. Refresh daily.
 
-- [ ] Failing tests: one name with two addresses in a country counts once; `UKRAINE-EO13662] [RUSSIA-EO14024` gives two programmes; `-0-` is skipped; Russia, Iran, Burma, "Korea, North" and "Congo, Democratic Republic of the" map correctly; unmatched names are logged.
-- [ ] UI wording, exact, with the real count for {n}: "{n} names on the US sanctions list have an address here. This does not mean the country itself is sanctioned."
+- [x] Failing tests: one name with two addresses in a country counts once; `UKRAINE-EO13662] [RUSSIA-EO14024` gives two programmes; `-0-` is skipped; Russia, Iran, Burma, "Korea, North" and "Congo, Democratic Republic of the" map correctly; unmatched names are logged.
+- [x] UI wording, exact, with the real count for {n}: "{n} names on the US sanctions list have an address here. This does not mean the country itself is sanctioned."
 
 ### Task 8: Country profile and compare (feature 7)
 
@@ -160,8 +160,8 @@ Source: `https://api.viewsforecasting.org/{run}/cm/sb?pagesize=7000`; fields `is
 | Stability | `GOV_WGI_PV.EST` (about -2.5 to 2.5) |
 | Displacement | UNHCR refugees and internally displaced people, by origin |
 
-- [ ] Failing tests: Taiwan -> null World Bank metrics, no crash; UNHCR numbers sent as strings (`"0"`) parse; 5 countries -> 422; ranks ignore World Bank regional groups; the response contains no total.
-- [ ] UI: one table per domain, countries as columns, year under each value. Phones scroll sideways inside the table only.
+- [x] Failing tests: Taiwan -> null World Bank metrics, no crash; UNHCR numbers sent as strings (`"0"`) parse; 5 countries -> 422; ranks ignore World Bank regional groups; the response contains no total.
+- [x] UI: one table per domain, countries as columns, year under each value. Phones scroll sideways inside the table only.
 
 ---
 
@@ -175,8 +175,8 @@ Source: `https://api.viewsforecasting.org/{run}/cm/sb?pagesize=7000`; fields `is
 
 Columns `month` (Excel serial date), `GPR`, `GPRT`, `GPRA`, `GPRC_<ISO3>`. The workbook goes back to 1900, but these columns start in 1985.
 
-- [ ] Failing tests: serial 46327 -> `2026-11`; blank pre-1985 cells skipped; a country without a column -> no data.
-- [ ] UI: threats and acts as two lines over the last 5 years, with "All since 1985". One sentence compares the latest month with its 10-year average.
+- [x] Failing tests: serial 46327 -> `2026-11`; blank pre-1985 cells skipped; a country without a column -> no data.
+- [x] UI: threats and acts as two lines over the last 5 years, with "All since 1985". One sentence compares the latest month with its 10-year average.
 
 ### Task 10: Chokepoint watch (feature 10)
 
@@ -186,8 +186,8 @@ Columns `month` (Excel serial date), `GPR`, `GPRT`, `GPRA`, `GPRC_<ISO3>`. The w
 
 Source: layer `PortWatch_chokepoints_database/FeatureServer/0`; `vessel_count_total` and `vessel_count_tanker` are per year, so divide by 365. Nearby means a `precise` event of quad class 3 or 4 within 300 km (haversine).
 
-- [ ] Failing tests: Suez 19,787 a year -> 54.2 a day; 299 km counts and 301 km does not; distance is right across the 180° line; an ArcGIS `{"error": ...}` body with status 200 raises `ValueError`.
-- [ ] UI: ordered by nearby conflict news. Label traffic "Typical traffic, not live". Credit "UN Global Platform; IMF PortWatch".
+- [x] Failing tests: Suez 19,787 a year -> 54.2 a day; 299 km counts and 301 km does not; distance is right across the 180° line; an ArcGIS `{"error": ...}` body with status 200 raises `ValueError`.
+- [x] UI: ordered by nearby conflict news. Label traffic "Typical traffic, not live". Credit "UN Global Platform; IMF PortWatch".
 
 ---
 
@@ -199,8 +199,8 @@ Source: layer `PortWatch_chokepoints_database/FeatureServer/0`; `vessel_count_to
 
 **Interfaces:** Consumes `unusual`, `country_scores`. Produces tables `watch(iso3, added_at)` and `signposts(id, iso3, metric, threshold, created_at, met_at, seen_at)`; `metric` is `score`, `conflicts` or `unusual`; `check_signposts(conn, now) -> list[int]`, run after each ingest; `GET/PUT/DELETE /api/watch/{iso3}`; `GET/POST/DELETE /api/signposts`.
 
-- [ ] Failing tests: a rule fires once, not on every poll; it re-arms only after the value drops below the threshold; no score -> does not fire; `prune` never touches these tables.
-- [ ] UI: star on each country, watched countries first in Monitor, "2 signposts met" in the top bar. No system notifications.
+- [x] Failing tests: a rule fires once, not on every poll; it re-arms only after the value drops below the threshold; no score -> does not fire; `prune` never touches these tables.
+- [x] UI: star on each country, watched countries first in Monitor, "2 signposts met" in the top bar. No system notifications.
 
 ### Task 12: Forecast journal (feature 11)
 
@@ -210,8 +210,8 @@ Source: layer `PortWatch_chokepoints_database/FeatureServer/0`; `vessel_count_to
 
 `brier` is the time-weighted mean of `(chance - outcome)²`, each estimate counting for the time it stood. Range 0 to 1; 0.25 is the score for always saying 50%.
 
-- [ ] Failing tests: one 80% forecast that happened -> 0.04; 50% for half the time then 90%, happened -> 0.13; updating or resolving a resolved forecast -> 409; chance outside 1 to 99 -> 422; calibration hidden under 10 resolved forecasts.
-- [ ] UI: question, due date, chance slider with its word and number, reason. Prompt first: "How often has something like this happened before?"
+- [x] Failing tests: one 80% forecast that happened -> 0.04; 50% for half the time then 90%, happened -> 0.13; updating or resolving a resolved forecast -> 409; chance outside 1 to 99 -> 422; calibration hidden under 10 resolved forecasts.
+- [x] UI: question, due date, chance slider with its word and number, reason. Prompt first: "How often has something like this happened before?"
 
 ### Task 13: Analysis notebook (feature 12)
 
@@ -221,8 +221,8 @@ Source: layer `PortWatch_chokepoints_database/FeatureServer/0`; `vessel_count_to
 
 `inconsistency` sums I = 1 and II = 2, each times credibility; support adds nothing. `diagnostic` is false when all marks are equal.
 
-- [ ] Failing tests: score arithmetic; removing a hypothesis removes its marks; a `javascript:` link renders as plain text; two tabs saving the same analysis -> the older save gets 409.
-- [ ] UI: hypotheses as **rows** and evidence as columns (the layout a 2024 study tied to less confirmation bias), cards on phones, "Add to analysis" on any event. Result wording: "Least contradicted by your evidence", never "most likely".
+- [x] Failing tests: score arithmetic; removing a hypothesis removes its marks; a `javascript:` link renders as plain text; two tabs saving the same analysis -> the older save gets 409.
+- [x] UI: hypotheses as **rows** and evidence as columns (the layout a 2024 study tied to less confirmation bias), cards on phones, "Add to analysis" on any event. Result wording: "Least contradicted by your evidence", never "most likely".
 
 ### Task 15: History maps (feature 13, added 2026-12-29; built right after Task 1)
 
@@ -239,7 +239,7 @@ Twenty world maps from 3000 BC to 2019, showing who ruled what.
 
 ### Task 14: Finish
 
-- [ ] Update `README.md`, `CLAUDE.md` (hosts, commands) and the credits list.
-- [ ] Offline run: every section opens from saved data with its date shown.
-- [ ] Real run against all live sources: record load times and any source that failed.
-- [ ] All sections at the five widths: no overflow, keyboard usable, no external requests from the browser.
+- [x] Update `README.md`, `CLAUDE.md` (hosts, commands) and the credits list.
+- [x] Offline run: every section opens from saved data with its date shown.
+- [x] Real run against all live sources: record load times and any source that failed.
+- [x] All sections at the five widths: no overflow, keyboard usable, no external requests from the browser.

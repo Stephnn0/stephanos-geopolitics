@@ -99,7 +99,7 @@
 .met { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s3); margin: var(--s2) 0 var(--s3); padding: var(--s3) var(--s4); background: var(--raised); border-radius: var(--radius); }
 .met li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--s3); }
 .met li button { min-height: 2.25rem; font-weight: 600; text-align: left; }
-.met-link { min-height: 2.25rem; padding: 0 var(--s3); background: var(--brass); border-radius: var(--radius); color: var(--ocean); font-size: var(--small); font-weight: 650; white-space: nowrap; }
+.met-link { justify-self: start; min-height: 2.25rem; padding: 0 var(--s3); background: var(--brass); border-radius: var(--radius); color: var(--ocean); font-size: var(--small); font-weight: 650; white-space: nowrap; }
 .watch { display: inline-flex; align-items: center; gap: var(--s2); min-height: 2.75rem; margin-top: var(--s2); padding: 0 var(--s3); border: 1px solid var(--line); border-radius: var(--radius); }
 .watch[aria-pressed="true"] { border-color: var(--brass); color: var(--brass); }
 .watch[aria-pressed="true"] path { fill: currentColor; }
@@ -115,7 +115,7 @@
 /* Notebook */
 .notebook > .segments { width: fit-content; margin-bottom: var(--s6); }
 .notebook > .note { margin-top: var(--s8); }
-.notebook .columns section + section, .notebook .columns h2:not(:first-child) { margin-top: var(--s8); }
+.notebook .columns div > section, .notebook .columns div > h2:not(:first-child) { margin-top: var(--s8); }
 @media (max-width: 767px) { .notebook > .segments { width: auto; } }
 .stack { display: grid; gap: var(--s4); max-width: 32rem; margin-top: var(--s4); }
 .stack .field { max-width: none; }
@@ -124,7 +124,7 @@
 .chance output { color: var(--ink); font-size: var(--h3); font-weight: 700; font-variant-numeric: tabular-nums; }
 .chance input[type="range"] { grid-column: 1 / -1; padding: 0; background: none; border: 0; accent-color: var(--brass); }
 .forecast-item { padding: var(--s4) 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
-.history { margin-top: var(--s2); color: var(--muted); font-size: var(--small); }
+.estimates { margin-top: var(--s2); color: var(--muted); font-size: var(--small); }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); margin-top: var(--s3); }
 .actions p { flex-basis: 100%; }
 .actions .learn-link { min-height: 2.75rem; }
