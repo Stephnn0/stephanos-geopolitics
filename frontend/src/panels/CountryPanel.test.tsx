@@ -162,6 +162,13 @@ test("a top event carried by one outlet says so", async () => {
   expect((await section("Top events")).getByText("1 outlet so far")).toBeTruthy();
 });
 
+test("a country can be watched and given signposts", async () => {
+  Object.assign(replies, { watch: ["FRA"], signposts: [] });
+  render(panel("FRA", client()));
+  expect((await screen.findByRole("button", { name: "Watch" })).getAttribute("aria-pressed")).toBe("true");
+  expect((await section("Signposts")).getByRole("button", { name: "Add signpost" })).toBeTruthy();
+});
+
 test("key facts lead to a comparison", async () => {
   render(panel("FRA", client()));
   act(() => screen.getByRole("button", { name: "Compare with other countries" }).click());

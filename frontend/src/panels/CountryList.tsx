@@ -1,10 +1,9 @@
 import { type ReactNode, useState } from "react";
 import type { CountryScore } from "../api";
-import { colorFor } from "../colors";
-import { Flag } from "../flags";
 import { LearnLink } from "../learn/LearnLink";
 import { useTracker } from "../state";
 import { byContinent, type Continent } from "./continents";
+import { CountryRow } from "./CountryRow";
 import { WINDOW_LABEL } from "./labels";
 import { Loading } from "./Loading";
 
@@ -39,7 +38,6 @@ export function CountryList({ countries, children }: Props) {
 }
 
 function ContinentList({ group }: { group: Continent }) {
-  const { selected, select } = useTracker();
   const [all, setAll] = useState(false);
   const { continent, conflicts, countries } = group;
   return (
@@ -50,15 +48,7 @@ function ContinentList({ group }: { group: Continent }) {
       <ol>
         {(all ? countries : countries.slice(0, TOP)).map((c) => (
           <li key={c.iso3}>
-            <button aria-current={c.iso3 === selected} onClick={() => select(c.iso3)}>
-              <Flag iso2={c.iso2} />
-              <span className="name">{c.name}</span>
-              <span className="number">{c.conflicts.toLocaleString()}</span>
-              <span className="tension">
-                <i style={{ background: colorFor(c.score) }} />
-                {c.score === null ? "Not enough data" : `Tension ${c.score.toFixed(0)}`}
-              </span>
-            </button>
+            <CountryRow country={c} />
           </li>
         ))}
       </ol>

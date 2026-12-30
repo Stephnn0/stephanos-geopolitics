@@ -20,6 +20,17 @@ test("shows how old the data is", () => {
   expect(screen.getByRole("combobox", { name: "Find a country" })).toBeTruthy();
 });
 
+test("signposts that came true show in every section", async () => {
+  const { rerender } = render(<TopBar status={status()} countries={[]} met={2} />);
+  await userEvent.click(screen.getAllByRole("button", { name: "Learn" })[0]);
+  await userEvent.click(screen.getByRole("button", { name: "2 signposts met" }));
+  expect(screen.getByRole("button", { name: "Today" }).getAttribute("aria-current")).toBe("page");
+  rerender(<TopBar status={status()} countries={[]} met={1} />);
+  expect(screen.getByRole("button", { name: "1 signpost met" })).toBeTruthy();
+  rerender(<TopBar status={status()} countries={[]} />);
+  expect(screen.queryByRole("button", { name: /met$/ })).toBeNull();
+});
+
 test("the window buttons are one choice", async () => {
   render(<PeriodBar />);
   await userEvent.click(screen.getByRole("button", { name: "7 days" }));

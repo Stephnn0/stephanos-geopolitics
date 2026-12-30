@@ -4,9 +4,9 @@ import { useNow } from "../queries";
 import { SECTIONS, useTracker } from "../state";
 import { CountrySearch } from "./CountrySearch";
 
-type Props = { status: Status | undefined; countries: CountryScore[] | undefined };
+type Props = { status: Status | undefined; countries: CountryScore[] | undefined; met?: number };
 
-export function TopBar({ status, countries }: Props) {
+export function TopBar({ status, countries, met = 0 }: Props) {
   const now = useNow();
   const { section, setSection } = useTracker();
   return (
@@ -19,6 +19,11 @@ export function TopBar({ status, countries }: Props) {
           </button>
         ))}
       </nav>
+      {met > 0 && (
+        <button className="met-link" onClick={() => setSection("monitor")}>
+          {met} {met === 1 ? "signpost" : "signposts"} met
+        </button>
+      )}
       {section === "monitor" && <CountrySearch countries={countries ?? []} />}
       {section === "monitor" && status?.last_success && <p className="updated">Updated {ago(status.last_success, now)}</p>}
     </header>

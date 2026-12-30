@@ -91,3 +91,23 @@
 .points > li { padding-top: var(--s3); border-top: 1px solid var(--line); }
 .points .items { margin-top: var(--s3); font-size: 0.9375rem; }
 .world .columns + section { margin-top: 3rem; }
+
+/* Watchlist and signposts */
+.watchlist { margin-bottom: var(--s8); }
+.watchlist > h3 { font-size: var(--h3); font-weight: 700; }
+.watchlist > ol { margin-top: var(--s2); gap: 0 var(--s8); }
+.met { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s3); margin: var(--s2) 0 var(--s3); padding: var(--s3) var(--s4); background: var(--raised); border-radius: var(--radius); }
+.met li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--s3); }
+.met li button { min-height: 2.25rem; font-weight: 600; text-align: left; }
+.met-link { min-height: 2.25rem; padding: 0 var(--s3); background: var(--brass); border-radius: var(--radius); color: var(--ocean); font-size: var(--small); font-weight: 650; white-space: nowrap; }
+.watch { display: inline-flex; align-items: center; gap: var(--s2); min-height: 2.75rem; margin-top: var(--s2); padding: 0 var(--s3); border: 1px solid var(--line); border-radius: var(--radius); }
+.watch[aria-pressed="true"] { border-color: var(--brass); color: var(--brass); }
+.watch[aria-pressed="true"] path { fill: currentColor; }
+.rules { margin-top: var(--s2); }
+.rules li { display: flex; align-items: center; gap: var(--s3); min-height: 2.75rem; border-bottom: 1px solid var(--line); }
+.rules li > span { flex: 1; }
+.rules strong { color: var(--brass); font-size: var(--small); }
+.rules button { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; color: var(--muted); }
+.country .fields { gap: var(--s3); margin: var(--s3) 0 0; }
+.number-field { flex: 0 1 7rem; }
+.problem { margin-top: var(--s2); color: #ff9b9b; }

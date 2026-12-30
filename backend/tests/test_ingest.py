@@ -256,11 +256,12 @@ def test_run_forever_syncs_prunes_and_sleeps(conn, monkeypatch):
     monkeypatch.setattr(ingest, "prune", fake_prune)
     monkeypatch.setattr(ingest, "roll_up", fake_step("roll up"), raising=False)
     monkeypatch.setattr(ingest, "prune_daily", fake_step("prune daily"), raising=False)
+    monkeypatch.setattr(ingest, "check_signposts", fake_step("signposts"), raising=False)
     monkeypatch.setattr(ingest.asyncio, "sleep", fake_sleep)
 
     with pytest.raises(Stop):
         run(run_forever(conn, None, SyncStatus()))
-    assert calls == ["sync", "roll up", ("prune", 14), "prune daily", ("sleep", 300)] * 2
+    assert calls == ["sync", "roll up", ("prune", 14), "prune daily", "signposts", ("sleep", 300)] * 2
 
 
 def test_nothing_is_pruned_when_summarising_fails(conn, monkeypatch):

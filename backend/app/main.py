@@ -33,7 +33,7 @@ from app.facts import FactsClient, FactsUnavailable
 from app.gdelt import CATEGORY_LABELS
 from app.headlines import HeadlineClient
 from app.ingest import SyncStatus, run_forever
-from app.routes import world
+from app.routes import notes, world
 from app.routes.deps import Db, KnownCountry, Window
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -190,6 +190,7 @@ def create_app(
             raise HTTPException(503, "World Bank data is unavailable") from None
 
     app.include_router(world.router)
+    app.include_router(notes.router)
 
     if frontend.is_dir():  # last, so it never shadows an API route
         app.mount("/", Frontend(directory=frontend, html=True))

@@ -10,7 +10,10 @@ import { App } from "./App";
 const client = new QueryClient({
   // The API is on this computer. Without "always", queries would pause whenever Wi-Fi is off,
   // which is exactly when the stored data should still show.
-  defaultOptions: { queries: { networkMode: "always", staleTime: 60_000, retry: 1 } },
+  defaultOptions: {
+    queries: { networkMode: "always", staleTime: 60_000, retry: 1 },
+    mutations: { networkMode: "always" },
+  },
 });
 
 createRoot(document.getElementById("root")!).render(

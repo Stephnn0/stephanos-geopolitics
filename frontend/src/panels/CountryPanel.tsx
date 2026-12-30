@@ -12,6 +12,7 @@ import { EventSource, eventText, Outlets, Symbol } from "./EventText";
 import { Forecast } from "./Forecast";
 import { WINDOW_LABEL } from "./labels";
 import { Sanctions } from "./Sanctions";
+import { CountrySignposts, WatchButton } from "./Signposts";
 import { SourceLink } from "./SourceLink";
 
 export function CountryPanel({ iso3, name }: { iso3: string; name: string }) {
@@ -45,6 +46,7 @@ export function CountryPanel({ iso3, name }: { iso3: string; name: string }) {
       <HeadlineList iso3={iso3} />
       <TopEvents iso3={iso3} />
       <Relations iso3={iso3} />
+      <CountrySignposts iso3={iso3} />
       <Sanctions iso3={iso3} />
       <KeyFacts iso3={iso3} />
     </aside>
@@ -62,6 +64,7 @@ function Header({ iso3, name }: { iso3: string; name: string }) {
       <h2>
         {data && <Flag iso2={data.iso2} />} {name}
       </h2>
+      <WatchButton iso3={iso3} />
       {isError && !data && <p className="muted">Could not load this country. Retrying with the next update.</p>}
       {data && data.score === null && (
         <p className="muted">

@@ -1,4 +1,4 @@
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { type QueryKey, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import * as api from "./api";
 import { useTracker } from "./state";
@@ -128,3 +128,34 @@ export function useChokepoints() {
     placeholderData: (previous) => previous,
   });
 }
+
+/** For writes that answer with the whole new list, which then replaces the one on screen. */
+function useSave<Input, List>(queryKey: QueryKey, save: (input: Input) => Promise<List>) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: save,
+    onSuccess: async (list) => {
+      await client.cancelQueries({ queryKey }); // an older answer still on its way must not win
+      client.setQueryData(queryKey, list);
+    },
+  });
+}
+
+const WATCHED = ["watched"];
+const SIGNPOSTS = ["live", "signposts"];
+
+export function useWatched() {
+  return useQuery({ queryKey: WATCHED, queryFn: ({ signal }) => api.fetchWatched(signal) });
+}
+
+export function useSetWatched() {
+  return useSave(WATCHED, ({ iso3, on }: { iso3: string; on: boolean }) => api.setWatched(iso3, on));
+}
+
+export function useSignposts() {
+  return useQuery({ queryKey: SIGNPOSTS, queryFn: ({ signal }) => api.fetchSignposts(signal) });
+}
+
+export const useAddSignpost = () => useSave(SIGNPOSTS, api.addSignpost);
+export const useRemoveSignpost = () => useSave(SIGNPOSTS, api.removeSignpost);
+export const useSeeSignposts = () => useSave(SIGNPOSTS, api.seeSignposts);

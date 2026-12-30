@@ -131,9 +131,30 @@ export type Chokepoint = {
 };
 export type Chokepoints = Age & { chokepoints: Chokepoint[] };
 
+export type Metric24h = "score" | "conflicts" | "unusual";
+/** A rule the person set. `above`: true now. `new`: came true and not looked at yet. */
+export type Signpost = CountryRef & {
+  id: number;
+  metric: Metric24h;
+  threshold: number | null;
+  created_at: string;
+  met_at: string | null;
+  above: boolean;
+  new: boolean;
+};
+
 async function get<T>(path: string, params: Record<string, string>, signal?: AbortSignal): Promise<T> {
   const query = new URLSearchParams(params).toString();
   const resp = await fetch(`/api/${path}${query && `?${query}`}`, { signal });
+  if (!resp.ok) throw new Error(`${path}: HTTP ${resp.status}`);
+  return resp.json();
+}
+
+async function send<T>(method: "POST" | "PUT" | "DELETE", path: string, body?: unknown): Promise<T> {
+  const resp = await fetch(`/api/${path}`, {
+    method,
+    ...(body !== undefined && { headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }),
+  });
   if (!resp.ok) throw new Error(`${path}: HTTP ${resp.status}`);
   return resp.json();
 }
@@ -175,3 +196,12 @@ export const fetchRisk = (iso3: string, signal?: AbortSignal) => get<Risk>("risk
 
 export const fetchChokepoints = (window: Window, signal?: AbortSignal) =>
   get<Chokepoints>("chokepoints", { window }, signal);
+
+export const fetchWatched = (signal?: AbortSignal) => get<string[]>("watch", {}, signal);
+export const setWatched = (iso3: string, on: boolean) => send<string[]>(on ? "PUT" : "DELETE", `watch/${iso3}`);
+
+export const fetchSignposts = (signal?: AbortSignal) => get<Signpost[]>("signposts", {}, signal);
+export const addSignpost = (rule: Pick<Signpost, "iso3" | "metric" | "threshold">) =>
+  send<Signpost[]>("POST", "signposts", rule);
+export const removeSignpost = (id: number) => send<Signpost[]>("DELETE", `signposts/${id}`);
+export const seeSignposts = () => send<Signpost[]>("POST", "signposts/seen");

@@ -15,6 +15,7 @@ import httpx
 from app.daily import prune_daily, roll_up
 from app.db import processed_stamps, prune, save_file
 from app.gdelt import Event, parse_zip
+from app.notes import check_signposts
 
 log = logging.getLogger(__name__)
 
@@ -133,7 +134,10 @@ async def sync(
 async def run_forever(
     conn: sqlite3.Connection, client: httpx.AsyncClient, status: SyncStatus | None = None
 ) -> None:
-    """sync, summarise, prune, sleep POLL_SECONDS, forever. An unexpected error is logged, not fatal."""
+    """sync, summarise, prune, check signposts, sleep POLL_SECONDS, forever.
+
+    An unexpected error is logged, not fatal.
+    """
     status = status if status is not None else SyncStatus()
     while True:
         try:
@@ -148,4 +152,8 @@ async def run_forever(
             await asyncio.to_thread(prune_daily, conn, now)
         except Exception:
             log.exception("summarising or pruning failed")
+        try:
+            await asyncio.to_thread(check_signposts, conn, datetime.now(UTC))
+        except Exception:
+            log.exception("checking signposts failed")
         await asyncio.sleep(POLL_SECONDS)

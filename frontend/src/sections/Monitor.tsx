@@ -3,6 +3,7 @@ import { CountryList } from "../panels/CountryList";
 import { CountryPanel } from "../panels/CountryPanel";
 import { Sidebar } from "../panels/Sidebar";
 import { UnusualToday } from "../panels/UnusualToday";
+import { Watchlist } from "../panels/Watchlist";
 import { useFeed, useUnusual } from "../queries";
 import { useTracker } from "../state";
 
@@ -17,6 +18,7 @@ export function Monitor({ countries, covered }: { countries: CountryScore[] | un
       <div className="content" inert={covered}>
         <Sidebar feed={feed.data} />
         <CountryList countries={countries}>
+          <Watchlist countries={countries ?? []} />
           <UnusualToday data={unusual.data} />
         </CountryList>
       </div>

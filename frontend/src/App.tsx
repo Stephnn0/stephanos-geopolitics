@@ -3,7 +3,7 @@ import { BookIcon, ClockIcon, GlobeIcon, MapIcon } from "./icons";
 import { notice } from "./panels/notice";
 import { PeriodBar } from "./panels/PeriodBar";
 import { TopBar } from "./panels/TopBar";
-import { useCountries, useLiveUpdates, useStatus } from "./queries";
+import { useCountries, useLiveUpdates, useSignposts, useStatus } from "./queries";
 import { History } from "./sections/History";
 import { Learn } from "./sections/Learn";
 import { Monitor } from "./sections/Monitor";
@@ -27,6 +27,7 @@ export function App() {
   const covered = useOverlay() && open;
   const status = useStatus();
   const countries = useCountries();
+  const signposts = useSignposts();
   useLiveUpdates();
 
   useEffect(() => {
@@ -41,7 +42,11 @@ export function App() {
   return (
     <div className={open ? "app with-country" : "app"} data-view={view} data-section={section}>
       <div className="top" inert={covered}>
-        <TopBar status={status.data} countries={countries.data} />
+        <TopBar
+          status={status.data}
+          countries={countries.data}
+          met={signposts.data?.filter((s) => s.new).length}
+        />
         {today && (
           <div className="views segments" role="group" aria-label="Show">
             {VIEWS.map(({ key, label }) => (
