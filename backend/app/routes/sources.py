@@ -45,7 +45,7 @@ async def site_logo(domain: str, request: Request, conn: Db) -> Response:
         raise HTTPException(404, "unknown website")
     body = await logo(conn, client, domain)
     if body is None:
-        raise HTTPException(404, "no logo")
+        return Response(status_code=204, headers={"cache-control": "max-age=3600"})  # not an error: many have none
     return Response(body, media_type=logo_type(body), headers={
         "x-content-type-options": "nosniff", "cache-control": "max-age=604800",
     })

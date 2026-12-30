@@ -85,10 +85,10 @@ def test_no_logo_is_remembered_but_a_failure_is_not(online, seed):
     roll_up(seed.conn)
     asked = []
     online.replies["icons.duckduckgo.com"] = lambda r: asked.append(1) or httpx.Response(503)
-    assert online.get("/api/logo/a.com").status_code == 404
+    assert online.get("/api/logo/a.com").status_code == 204
     online.replies["icons.duckduckgo.com"] = lambda r: asked.append(1) or httpx.Response(404, content=PNG)
-    assert online.get("/api/logo/a.com").status_code == 404
-    assert online.get("/api/logo/a.com").status_code == 404
+    assert online.get("/api/logo/a.com").status_code == 204
+    assert online.get("/api/logo/a.com").status_code == 204
     assert len(asked) == 3  # the failure, then the site with and without www
 
 
