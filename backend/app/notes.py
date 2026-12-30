@@ -16,6 +16,15 @@ ENOUGH_ANSWERS = 10
 BANDS = ((1, 20), (21, 40), (41, 60), (61, 80), (81, 99))  # percent
 
 
+def _new_id(conn: sqlite3.Connection, table: str, now: datetime) -> int:
+    """The time in milliseconds, so an id is never given out again after a delete.
+
+    Otherwise an old tab still showing a deleted note could change the one that took its id.
+    """
+    highest = conn.execute(f"SELECT COALESCE(MAX(id), 0) FROM {table}").fetchone()[0]
+    return max(int(now.timestamp() * 1000), highest + 1)
+
+
 def watch(conn: sqlite3.Connection, iso3: str, now: datetime) -> None:
     """Add a country to the watchlist."""
     with conn:
@@ -53,8 +62,8 @@ def add_signpost(
     """A rule: tell me when `metric` (score, conflicts or unusual) reaches `threshold`."""
     with conn:
         cursor = conn.execute(
-            "INSERT INTO signposts (iso3, metric, threshold, created_at) VALUES (?, ?, ?, ?)",
-            (iso3, metric, threshold, iso_utc(now)),
+            "INSERT INTO signposts (id, iso3, metric, threshold, created_at) VALUES (?, ?, ?, ?, ?)",
+            (_new_id(conn, "signposts", now), iso3, metric, threshold, iso_utc(now)),
         )
     return {"id": cursor.lastrowid}
 
@@ -138,8 +147,8 @@ def add_forecast(
     """Write down a question and a first estimate."""
     with conn:
         id = conn.execute(
-            "INSERT INTO forecasts (question, iso3, due, created_at) VALUES (?, ?, ?, ?)",
-            (question, iso3, due, iso_utc(now)),
+            "INSERT INTO forecasts (id, question, iso3, due, created_at) VALUES (?, ?, ?, ?, ?)",
+            (_new_id(conn, "forecasts", now), question, iso3, due, iso_utc(now)),
         ).lastrowid
         _estimate(conn, id, chance, reason, now)
     return id
@@ -160,20 +169,22 @@ def forecasts(conn: sqlite3.Connection) -> list[dict]:
             {k: u[k] for k in ("chance", "reason", "made_at")}
         )
 
-    def score(row: sqlite3.Row) -> float | None:
+    def result(row: sqlite3.Row) -> dict:
         if row["outcome"] is None:
-            return None
-        # An answer recorded late must not give the last estimate extra weight.
-        end = min(row["resolved_at"], iso_utc(due_end(row["due"])))
+            return {"score": None, "final": None}
+        # Nothing after the answer was known counts, nor does time after the due date.
+        end = min(row["known_at"] or row["resolved_at"], iso_utc(due_end(row["due"])))
         made = [(u["made_at"], u["chance"]) for u in updates[row["id"]]]
-        return round(brier(made, row["outcome"], end), 3)
+        counted = [made[0], *(m for m in made[1:] if m[0] < end)]
+        score = brier(counted, row["outcome"], max(end, counted[-1][0]))
+        return {"score": round(score, 3), "final": counted[-1][1]}
 
     return [
         {
             **{k: r[k] for k in ("id", "question", "due", "created_at", "outcome", "resolved_at")},
             "country": _ref(r["iso3"]) if r["iso3"] else None,
             "updates": updates[r["id"]],
-            "score": score(r),
+            **result(r),
         }
         for r in conn.execute("SELECT * FROM forecasts ORDER BY id DESC")
     ]
@@ -205,13 +216,18 @@ def _open_forecast(conn: sqlite3.Connection, id: int) -> sqlite3.Row:
     return row
 
 
-def resolve_forecast(conn: sqlite3.Connection, id: int, outcome: int, now: datetime) -> None:
-    """Record what happened. Raises LookupError, or Closed if it has an answer."""
+def resolve_forecast(
+    conn: sqlite3.Connection, id: int, outcome: int, now: datetime, known_at: datetime | None = None
+) -> None:
+    """Record what happened. Raises LookupError, or Closed if it has an answer.
+
+    Estimates made from `known_at` on stay visible but do not count.
+    """
     _open_forecast(conn, id)
     with conn:
         conn.execute(
-            "UPDATE forecasts SET outcome = ?, resolved_at = ? WHERE id = ?",
-            (outcome, iso_utc(now), id),
+            "UPDATE forecasts SET outcome = ?, resolved_at = ?, known_at = ? WHERE id = ?",
+            (outcome, iso_utc(now), iso_utc(known_at or now), id),
         )
 
 
@@ -236,13 +252,13 @@ def calibration(conn: sqlite3.Connection) -> dict:
         return result
     result["bands"] = []
     for low, high in BANDS:
-        group = [f for f in done if low <= f["updates"][-1]["chance"] <= high]
+        group = [f for f in done if low <= f["final"] <= high]
         if group:
             result["bands"].append({
                 "from": low,
                 "to": high,
                 "count": len(group),
-                "average_chance": round(mean(f["updates"][-1]["chance"] for f in group)),
+                "average_chance": round(mean(f["final"] for f in group)),
                 "happened": round(100 * mean(f["outcome"] for f in group)),
             })
     return result
@@ -269,8 +285,8 @@ def save_analysis(
     with conn:
         if id is None:
             return conn.execute(
-                "INSERT INTO analyses (title, body, version, updated_at) VALUES (?, ?, 1, ?)",
-                (title, text, at),
+                "INSERT INTO analyses (id, title, body, version, updated_at) VALUES (?, ?, ?, 1, ?)",
+                (_new_id(conn, "analyses", now), title, text, at),
             ).lastrowid
         saved = conn.execute(
             """UPDATE analyses SET title = ?, body = ?, version = version + 1, updated_at = ?

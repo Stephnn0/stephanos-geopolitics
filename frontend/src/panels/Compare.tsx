@@ -91,7 +91,8 @@ export function Compare({ countries }: { countries: CountryScore[] }) {
           ))}
           <Stale age={data} source="A source" />
           <p className="muted note">
-            Rank 1 is the highest value, which is not always the best. Sources:{" "}
+            Rank 1 is the highest value, which is not always the best. UNHCR counts only the people it helps, so Palestinians
+            helped by another UN agency, UNRWA, are not in its figures. Sources:{" "}
             <SourceLink url="https://data.worldbank.org/">World Bank</SourceLink> and{" "}
             <SourceLink url="https://www.unhcr.org/refugee-statistics/">UNHCR</SourceLink>.
           </p>

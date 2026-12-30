@@ -46,7 +46,7 @@ def parse_ofac(bodies: list[bytes]) -> dict[str, dict]:
     """[sdn.csv, add.csv] -> ISO alpha-3 -> {names, programs: [[programme, names]], most first}."""
     # Neither file has a heading row. Short rows are the end-of-file marker.
     sdn, add = (list(csv.reader(io.StringIO(b.decode("utf-8", "replace")))) for b in bodies)
-    programs = {r[0]: r[3].strip().split("] [") for r in sdn if len(r) > 3}
+    programs = {r[0]: r[3].strip().split("] [") for r in sdn if len(r) > 3 and r[0].isdigit()}
     if not programs:
         raise ValueError("the sanctions list is empty or not a list")
     codes = {name.lower(): iso3 for iso3, name in all_countries().items()} | SPELLINGS
@@ -66,6 +66,8 @@ def parse_ofac(bodies: list[bytes]) -> dict[str, dict]:
         count = Counter(p for i in ids for p in programs[i] if p != EMPTY)
         ranked = sorted(count.items(), key=lambda item: (-item[1], item[0]))
         result[iso3] = {"names": len(ids), "programs": [list(p) for p in ranked]}
+    if not result:  # a web page can parse as CSV; it must not replace the saved list
+        raise ValueError("the sanctions address list names no known country")
     return result
 
 

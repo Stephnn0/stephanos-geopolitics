@@ -61,3 +61,11 @@ def test_country_sanctions_route(online):
 
 def test_country_sanctions_unavailable(online):
     assert online.get("/api/country/ESP/sanctions").status_code == 503
+
+
+def test_a_web_page_with_commas_is_not_a_list():
+    """It parses as CSV, and an empty result would replace the saved list."""
+    page = b"<html>\nSorry, the, service, is, down\nAll, rights, reserved, by, us, all\n</html>"
+    for bodies in ([page, page], [sdn((1, "CUBA")), page], [page, add((1, "Spain"))]):
+        with pytest.raises(ValueError):
+            parse_ofac(bodies)

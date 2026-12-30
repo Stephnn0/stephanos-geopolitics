@@ -3,6 +3,7 @@ import { act, cleanup, fireEvent, render, renderHook, screen, waitFor, within } 
 import userEvent from "@testing-library/user-event";
 import type { Analysis } from "../api";
 import { resetTracker, useTracker } from "../state";
+import { discardAllDrafts } from "../drafts";
 import { Analyses } from "./Analyses";
 
 let stored: Analysis[];
@@ -13,7 +14,7 @@ const analysis = (change: Partial<Analysis> = {}): Analysis => ({ id: 7, title: 
   evidence: [{ text: "Field hospitals moved", url: "https://x.com/a", credibility: 3, marks: ["II", "C"] }],
   assumptions: [{ text: "The photos are recent", confidence: "caveated" }], ...change });
 beforeEach(() => {
-  act(resetTracker); stored = [analysis()]; puts = []; status = 200;
+  act(resetTracker); act(discardAllDrafts); stored = [analysis()]; puts = []; status = 200;
   vi.stubGlobal("fetch", async (_: string, init: RequestInit = {}) => {
     const body = init.body ? JSON.parse(init.body as string) : null;
     if (init.method && status !== 200) return new Response("", { status });
@@ -63,8 +64,41 @@ test("a newer version from another tab is not overwritten", async () => {
   await screen.findByText(/changed in another tab/);
   status = 200;
   stored = [analysis({ title: "Changed there", version: 5 })];
-  await userEvent.click(screen.getByRole("button", { name: "Load the newer version" }));
+  await userEvent.click(screen.getByRole("button", { name: "Drop my changes and load the newer version" }));
   expect(await screen.findByRole("heading", { name: "Changed there" })).toBeTruthy();
+});
+
+test("after a conflict, my version can be kept as a copy", async () => {
+  await open();
+  status = 409;
+  fireEvent.change(screen.getByRole("combobox", { name: /It is a bluff.*Field/ }), { target: { value: "N" } });
+  await screen.findByText(/changed in another tab/);
+  status = 200;
+  await userEvent.click(screen.getByRole("button", { name: "Keep mine as a copy" }));
+  expect(await screen.findByRole("heading", { name: "Border build-up (copy)" })).toBeTruthy();
+  expect([stored.length, stored[0].evidence[0].marks]).toEqual([2, ["N", "C"]]);
+});
+
+test("edits that could not be saved survive leaving, and are saved on a retry", async () => {
+  await open();
+  status = 500;
+  fireEvent.change(screen.getByRole("combobox", { name: /It is a bluff.*Field/ }), { target: { value: "N" } });
+  await screen.findByText(/Could not save/);
+  const leaving = new Event("beforeunload", { cancelable: true });
+  window.dispatchEvent(leaving);
+  expect(leaving.defaultPrevented).toBe(true);
+  cleanup(); // another section
+  show();
+  const entry = await screen.findByRole("button", { name: /Border build-up.*Not saved/ });
+  await userEvent.click(entry);
+  expect(screen.getByRole<HTMLSelectElement>("combobox", { name: /It is a bluff.*Field/ }).value).toBe("N");
+  status = 200;
+  await userEvent.click(screen.getByRole("button", { name: "Try again" }));
+  await waitFor(() => expect(puts[0]?.evidence[0].marks).toEqual(["N", "C"]));
+  await waitFor(() => expect(screen.queryByText(/Could not save/)).toBeNull());
+  const later = new Event("beforeunload", { cancelable: true });
+  window.dispatchEvent(later);
+  expect(later.defaultPrevented).toBe(false);
 });
 
 test("a link that is not http stays plain text", async () => {

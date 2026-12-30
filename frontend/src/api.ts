@@ -156,6 +156,8 @@ export type JournalForecast = {
   updates: { chance: number; reason: string; made_at: string }[];
   /** Brier score: 0 is perfect, always saying 50% scores 0.25. */
   score: number | null;
+  /** The last estimate that counted, once answered. */
+  final: number | null;
 };
 export type Calibration = {
   resolved: number;
@@ -168,7 +170,7 @@ export type NewForecast = { question: string; iso3: string | null; due: string; 
 
 export type Analysis = AnalysisBody & { id: number; title: string; version: number; updated_at: string };
 
-/** A newer version was saved elsewhere, such as in another tab. */
+/** It was changed or deleted elsewhere, such as in another tab. */
 export class Outdated extends Error {}
 
 async function get<T>(path: string, params: Record<string, string>, signal?: AbortSignal): Promise<T> {
@@ -183,7 +185,7 @@ async function send<T>(method: "POST" | "PUT" | "DELETE", path: string, body?: u
     method,
     ...(body !== undefined && { headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }),
   });
-  if (resp.status === 409) throw new Outdated(path);
+  if (resp.status === 409 || resp.status === 404) throw new Outdated(path);
   if (!resp.ok) throw new Error(`${path}: HTTP ${resp.status}`);
   return resp.json();
 }
@@ -239,8 +241,8 @@ export const fetchJournal = (signal?: AbortSignal) => get<Journal>("journal", {}
 export const addForecast = (f: NewForecast) => send<Journal>("POST", "journal", f);
 export const updateForecast = ({ id, ...estimate }: { id: number; chance: number; reason: string }) =>
   send<Journal>("POST", `journal/${id}/updates`, estimate);
-export const resolveForecast = ({ id, happened }: { id: number; happened: boolean }) =>
-  send<Journal>("POST", `journal/${id}/resolve`, { happened });
+export const resolveForecast = ({ id, ...answer }: { id: number; happened: boolean; known_at: string }) =>
+  send<Journal>("POST", `journal/${id}/resolve`, answer);
 export const deleteForecast = (id: number) => send<Journal>("DELETE", `journal/${id}`);
 
 export const fetchAnalyses = (signal?: AbortSignal) => get<Analysis[]>("analyses", {}, signal);

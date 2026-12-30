@@ -27,7 +27,8 @@ def parse_unhcr(bodies: list[bytes]) -> dict[str, dict[str, list]]:
                 found[name][r["coo_iso"]] = [int(r[field]), r["year"]]
     if not found["refugees"]:
         raise ValueError("UNHCR sent no countries")
-    return found
+    # UNHCR counts the people it helps, so 0 often means that nobody counted. Show no data.
+    return {name: {c: v for c, v in table.items() if v[0]} for name, table in found.items()}
 
 
 # key, label, then the metrics as (table key, label, unit)
@@ -100,5 +101,5 @@ def displaced_people(year: int) -> Dataset:
     """This year's figures, or last year's until this year's are out."""
     url = "https://api.unhcr.org/population/v1/population/?limit=1000&coo_all=true"
     return Dataset(
-        f"unhcr:{year}", (f"{url}&yearFrom={year - 1}&yearTo={year}",), parse_unhcr, timedelta(days=7)
+        "unhcr:displaced", (f"{url}&yearFrom={year - 1}&yearTo={year}",), parse_unhcr, timedelta(days=7)
     )

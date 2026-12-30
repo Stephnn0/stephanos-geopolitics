@@ -154,3 +154,6 @@
   .rules li { flex-wrap: wrap; }
   .rules li > span { flex-basis: 60%; }
 }
+.unsaved { position: sticky; top: 0; z-index: var(--above); justify-content: start; border: 1px solid var(--brass); }
+.unsaved p { flex-basis: 100%; }
+.saved strong { color: var(--brass); font-size: var(--small); }

@@ -7,7 +7,7 @@ from datetime import UTC, date, datetime
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, HTTPException
-from pydantic import BaseModel, Field, StringConstraints, model_validator
+from pydantic import AwareDatetime, BaseModel, Field, StringConstraints, model_validator
 
 from app import notes
 from app.routes.deps import Db, KnownCountry, known_country
@@ -96,6 +96,7 @@ class Estimate(BaseModel):
 
 class Answer(BaseModel):
     happened: bool
+    known_at: AwareDatetime | None = None  # absent means now
 
 
 @contextmanager
@@ -134,8 +135,10 @@ def update_forecast(id: int, new: Estimate, conn: Db) -> dict:
 
 @router.post("/journal/{id}/resolve")
 def resolve_forecast(id: int, answer: Answer, conn: Db) -> dict:
+    if answer.known_at and answer.known_at > now():
+        raise HTTPException(422, "the answer cannot be known in the future")
     with as_http():
-        notes.resolve_forecast(conn, id, int(answer.happened), now())
+        notes.resolve_forecast(conn, id, int(answer.happened), now(), answer.known_at)
     return journal(conn)
 
 
@@ -148,7 +151,7 @@ def delete_forecast(id: int, conn: Db) -> dict:
 
 class Evidence(BaseModel):
     text: Title
-    url: Text = ""
+    url: Annotated[str, StringConstraints(strip_whitespace=True, max_length=10_000)] = ""
     credibility: Literal[1, 2, 3]
     marks: list[Literal["CC", "C", "N", "I", "II"]]  # one per hypothesis, in the same order
 

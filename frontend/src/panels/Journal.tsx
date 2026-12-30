@@ -9,7 +9,9 @@ import { Loading } from "./Loading";
 import { NotSaved } from "./Signposts";
 
 const said = (percent: number) => `${percent}%, ${chanceWord(percent)}`;
-const today = () => new Date().toLocaleDateString("en-CA"); // YYYY-MM-DD where the person is
+/** YYYY-MM-DD where the person is. */
+const localDate = (time: string | number) => new Date(time).toLocaleDateString("en-CA");
+const today = () => localDate(Date.now());
 const fullDay = (day: string) =>
   new Date(`${day}T00:00:00Z`).toLocaleDateString([], { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 
@@ -125,22 +127,16 @@ function Item({ forecast: f }: { forecast: JournalForecast }) {
   const latest = f.updates[f.updates.length - 1];
   const due = f.due < today();
   const busy = resolve.isPending || remove.isPending;
-  const [asking, setAsking] = useState<{ question: string; yes: string; act: () => void } | null>(null);
-  const answer = (happened: boolean) =>
-    setAsking({
-      question: `Record that it ${happened ? "happened" : "did not happen"}? This cannot be changed later.`,
-      yes: "Yes, record it",
-      act: () => resolve.mutate({ id: f.id, happened }, { onSuccess: () => setAsking(null) }),
-    });
+  const [asking, setAsking] = useState<"happened" | "not" | "delete" | null>(null);
   return (
     <article className="forecast-item" aria-label={f.question}>
       <h3>
         {f.country && <Flag iso2={f.country.iso2} />} {f.question}
       </h3>
       <p>
-        <strong>{said(latest.chance)}</strong>{" "}
+        <strong>{said(f.final ?? latest.chance)}</strong>{" "}
         <span className="muted">
-          {f.outcome !== null ? "was your last estimate" : `by ${fullDay(f.due)}${due ? ", which has passed" : ""}`}
+          {f.outcome !== null ? "was your last estimate before the answer was known" : `by ${fullDay(f.due)}${due ? ", which has passed" : ""}`}
         </span>
       </p>
       {f.outcome !== null && (
@@ -155,16 +151,25 @@ function Item({ forecast: f }: { forecast: JournalForecast }) {
         ))}
       </ol>
       {editing && <NewEstimate forecast={f} chance={latest.chance} onDone={() => setEditing(false)} />}
-      {asking && (
-        <div className="actions" role="group" aria-label={asking.question}>
-          <p>{asking.question}</p>
-          <button className="primary" disabled={busy} onClick={asking.act}>
-            {asking.yes}
+      {asking === "delete" && (
+        <div className="actions" role="group" aria-label="Delete this forecast?">
+          <p>Delete this forecast?</p>
+          <button className="primary" disabled={busy} onClick={() => remove.mutate(f.id)}>
+            Delete
           </button>
           <button className="secondary" onClick={() => setAsking(null)}>
             Cancel
           </button>
         </div>
+      )}
+      {(asking === "happened" || asking === "not") && (
+        <Answer
+          happened={asking === "happened"}
+          created={f.created_at}
+          busy={busy}
+          onCancel={() => setAsking(null)}
+          onSave={(answer) => resolve.mutate({ id: f.id, ...answer }, { onSuccess: () => setAsking(null) })}
+        />
       )}
       {f.outcome === null && !editing && !asking && (
         <div className="actions">
@@ -173,22 +178,61 @@ function Item({ forecast: f }: { forecast: JournalForecast }) {
               Change my estimate
             </button>
           )}
-          <button className="secondary" onClick={() => answer(true)}>
+          <button className="secondary" onClick={() => setAsking("happened")}>
             It happened
           </button>
-          <button className="secondary" onClick={() => answer(false)}>
+          <button className="secondary" onClick={() => setAsking("not")}>
             It did not
           </button>
-          <button
-            className="learn-link"
-            onClick={() => setAsking({ question: "Delete this forecast?", yes: "Delete", act: () => remove.mutate(f.id) })}
-          >
+          <button className="learn-link" onClick={() => setAsking("delete")}>
             Delete
           </button>
         </div>
       )}
       {(resolve.isError || remove.isError) && <NotSaved />}
     </article>
+  );
+}
+
+type AnswerProps = {
+  happened: boolean;
+  created: string;
+  busy: boolean;
+  onCancel: () => void;
+  onSave: (answer: { happened: boolean; known_at: string }) => void;
+};
+
+/** An answer is final. Its day matters: an estimate made once the outcome was known is not a forecast. */
+function Answer({ happened, created, busy, onCancel, onSave }: AnswerProps) {
+  const [known, setKnown] = useState(happened ? "" : today());
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    onSave({ happened, known_at: new Date(`${known}T00:00`).toISOString() }); // the start of that day, here
+  };
+  return (
+    <form className="stack" onSubmit={submit}>
+      <p>Record that it {happened ? "happened" : "did not happen"}? This cannot be changed later.</p>
+      <label className="field">
+        <span>{happened ? "When did it happen?" : "When was that clear?"}</span>
+        <input
+          type="date"
+          required
+          min={localDate(created)}
+          max={today()}
+          value={known}
+          onChange={(e) => setKnown(e.target.value)}
+        />
+      </label>
+      <p className="muted">Estimates you made from that day on do not count, except your first.</p>
+      <div className="actions">
+        <button className="primary" disabled={busy}>
+          Yes, record it
+        </button>
+        <button type="button" className="secondary" onClick={onCancel}>
+          Cancel
+        </button>
+      </div>
+    </form>
   );
 }
 

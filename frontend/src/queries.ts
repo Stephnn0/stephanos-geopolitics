@@ -1,6 +1,7 @@
 import { type QueryKey, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import * as api from "./api";
+import { editAnalysis, useDrafts } from "./drafts";
 import { useTracker } from "./state";
 
 export function useStatus() {
@@ -191,27 +192,12 @@ export function useAddAnalysis() {
   return useMutation({ mutationFn: api.addAnalysis, onSuccess: put });
 }
 
-/** Edits show at once and are saved one after another, each on top of the version before it. */
-export function useAnalysisEditor(initial: api.Analysis) {
+export function useAnalysisEditor(saved: api.Analysis) {
   const put = usePutAnalysis();
-  const [analysis, setAnalysis] = useState(initial);
-  const [problem, setProblem] = useState<"outdated" | "failed" | null>(null);
-  const latest = useRef(initial);
-  const queue = useRef(Promise.resolve());
-  const edit = (change: Partial<api.Analysis>) => {
-    latest.current = { ...latest.current, ...change };
-    setAnalysis(latest.current);
-    const content = latest.current;
-    queue.current = queue.current.then(async () => {
-      try {
-        const saved = await api.saveAnalysis({ ...content, version: latest.current.version });
-        latest.current = { ...latest.current, version: saved.version };
-        put(saved);
-        setProblem(null);
-      } catch (error) {
-        setProblem(error instanceof api.Outdated ? "outdated" : "failed");
-      }
-    });
+  const { current, problem } = useDrafts();
+  return {
+    analysis: current(saved),
+    problem: problem(saved.id),
+    edit: (change: Partial<api.Analysis>) => editAnalysis(saved, change, put),
   };
-  return { analysis, edit, problem };
 }

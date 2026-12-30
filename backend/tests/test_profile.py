@@ -5,7 +5,7 @@ import json
 import httpx
 import pytest
 
-from app.sources.profile import build, parse_unhcr, parse_worldbank
+from app.sources.profile import build, displaced_people, parse_unhcr, parse_worldbank
 
 
 def wb(*rows):
@@ -27,8 +27,14 @@ def test_world_bank_keeps_countries_not_groups():
 def test_unhcr_reads_numbers_sent_as_text_and_uses_the_newest_year():
     body = unhcr(("SDN", 2024, 5, 6), ("SDN", 2025, "7", "0"), ("AFG", 2024, 2671560, "-"), ("UNK", 2025, 1, 1))
     assert parse_unhcr([body]) == {
-        "refugees": {"SDN": [7, 2025], "AFG": [2671560, 2024]}, "displaced": {"SDN": [0, 2025]},
+        "refugees": {"SDN": [7, 2025], "AFG": [2671560, 2024]}, "displaced": {},
     }
+
+
+def test_unhcr_zero_is_unknown_not_none():
+    """UNHCR counts only people it helps, so 0 often means that nobody counted."""
+    parsed = parse_unhcr([unhcr(("PSE", 2024, 9, 4), ("PSE", 2025, 9, 0), ("SDN", 2025, 1, 5))])
+    assert parsed["displaced"] == {"SDN": [5, 2025]}  # nor is an older year passed off as current
 
 
 def test_a_second_unhcr_page_is_an_error():
@@ -99,3 +105,7 @@ def test_profile_takes_one_to_four_known_countries(online, query, status):
 
 def test_profile_unavailable(online):
     assert online.get("/api/profile?iso3=USA").status_code == 503
+
+
+def test_the_saved_unhcr_copy_survives_new_year():
+    assert displaced_people(2026).key == displaced_people(2027).key

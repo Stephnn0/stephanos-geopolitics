@@ -13,7 +13,7 @@ from datetime import UTC, datetime, timedelta
 import httpx
 
 from app.daily import prune_daily, roll_up
-from app.db import processed_stamps, prune, save_file
+from app.db import give_up, processed_stamps, prune, save_file
 from app.gdelt import Event, parse_zip
 from app.notes import check_signposts
 
@@ -111,9 +111,11 @@ async def sync(
         if events is None:
             if _parse_stamp(stamp) >= give_up_before:
                 return  # not published yet: retry on the next sync
-            events = []  # still missing after a day: mark done so we stop asking
-        async with db_lock:
-            await asyncio.to_thread(save_file, conn, stamp, events)
+            async with db_lock:  # still missing after a day: stop asking
+                await asyncio.to_thread(give_up, conn, stamp)
+        else:
+            async with db_lock:
+                await asyncio.to_thread(save_file, conn, stamp, events)
         status.files_loaded += 1
 
     status.syncing = True

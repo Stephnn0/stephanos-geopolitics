@@ -5,7 +5,7 @@ from datetime import UTC, datetime, timedelta
 import pytest
 
 from app.daily import pair_history, prune_daily, roll_up, unusual
-from app.db import connect, prune, save_file
+from app.db import connect, prune, give_up, save_file
 from tests.gdelt_rows import make_event
 
 NOW = datetime(2026, 12, 25, 0, 0, tzinfo=UTC)  # the newest file: 24 h window = 24 December
@@ -123,3 +123,17 @@ def test_old_summaries_are_removed_after_400_days(days):
     assert prune_daily(days.conn, NOW + timedelta(days=397)) == 0
     assert prune_daily(days.conn, NOW + timedelta(days=399)) > 0
     assert dump(days.conn) == []
+
+
+def test_files_that_never_came_do_not_make_a_day_full(days):
+    for back in range(1, 9):
+        for i in range(96):
+            at = NOW - timedelta(days=back) + timedelta(minutes=15 * i)
+            give_up(days.conn, at.strftime("%Y%m%d%H%M%S"))
+    assert days.close()["days"] == 0
+
+
+def test_days_from_months_ago_do_not_say_what_is_normal_now(days):
+    for back in range(200, 212):
+        days.add(back, 5)
+    assert days.close()["ready"] is False

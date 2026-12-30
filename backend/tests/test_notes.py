@@ -1,5 +1,6 @@
 """What the person using the app writes: watchlist, signposts, forecasts and analyses."""
 
+import sqlite3
 from datetime import UTC, datetime, timedelta
 
 import pytest
@@ -292,3 +293,68 @@ def test_analysis_routes(client):
 ])
 def test_malformed_analyses_are_refused(client, change):
     assert client.post("/api/analyses", json={"title": "T", **BODY, **change}).status_code == 422
+
+
+def test_estimates_made_after_the_event_do_not_count(seed):
+    """20% was wrong. Moving to 99% once it had happened must not repair the score."""
+    i = ask(seed.conn, chance=20, due="2026-01-31")
+    notes.update_forecast(seed.conn, i, 99, "It happened yesterday", DAY0 + timedelta(days=3))
+    notes.resolve_forecast(seed.conn, i, 1, DAY0 + timedelta(days=40), known_at=DAY0 + timedelta(days=2))
+    [f] = notes.forecasts(seed.conn)
+    assert (f["score"], f["final"]) == (0.64, 20)
+    assert len(f["updates"]) == 2  # still shown
+
+
+def test_the_first_estimate_always_counts(seed):
+    i = ask(seed.conn, chance=20)
+    notes.resolve_forecast(seed.conn, i, 1, DAY0 + timedelta(days=1), known_at=DAY0 - timedelta(hours=9))
+    assert notes.forecasts(seed.conn)[0]["score"] == 0.64
+
+
+def test_calibration_uses_the_estimate_that_counted(seed):
+    for _ in range(10):
+        i = ask(seed.conn, chance=20)
+        notes.update_forecast(seed.conn, i, 99, "", DAY0 + timedelta(days=3))
+        notes.resolve_forecast(seed.conn, i, 1, DAY0 + timedelta(days=4), known_at=DAY0 + timedelta(days=2))
+    assert [b["average_chance"] for b in notes.calibration(seed.conn)["bands"]] == [20]
+
+
+def test_resolve_route_takes_when_it_was_known(client):
+    i = client.post("/api/journal", json=new_forecast()).json()["forecasts"][0]["id"]
+    url = f"/api/journal/{i}/resolve"
+    later = (datetime.now(UTC) + timedelta(days=2)).isoformat()
+    assert client.post(url, json={"happened": True, "known_at": later}).status_code == 422
+    assert client.post(url, json={"happened": True, "known_at": "2026-01-01T00:00:00"}).status_code == 422  # no zone
+    past = (datetime.now(UTC) - timedelta(hours=1)).isoformat()
+    assert client.post(url, json={"happened": True, "known_at": past}).json()["forecasts"][0]["outcome"] == 1
+
+
+def test_a_deleted_id_is_never_used_again(seed):
+    """An old tab still showing the deleted analysis would overwrite the new one."""
+    old = notes.save_analysis(seed.conn, None, "Old", BODY, 0, NOW)
+    notes.remove(seed.conn, "analyses", old)
+    assert notes.save_analysis(seed.conn, None, "New", BODY, 0, NOW + timedelta(seconds=1)) != old
+    a, b = (notes.save_analysis(seed.conn, None, "Same moment", BODY, 0, NOW) for _ in range(2))
+    assert a != b
+
+
+def test_a_database_from_before_these_columns_is_upgraded(tmp_path):
+    from app.db import connect
+    path = tmp_path / "old.db"
+    with sqlite3.connect(path) as old:
+        old.execute("CREATE TABLE files (stamp TEXT PRIMARY KEY, loaded_at TEXT NOT NULL)")
+        old.execute("INSERT INTO files VALUES ('20261225120000', 'x')")
+        old.execute("""CREATE TABLE forecasts (id INTEGER PRIMARY KEY, question TEXT NOT NULL, iso3 TEXT,
+                       due TEXT NOT NULL, created_at TEXT NOT NULL, outcome INTEGER, resolved_at TEXT)""")
+    old.close()
+    conn = connect(path)
+    i = ask(conn)
+    notes.resolve_forecast(conn, i, 1, DAY0 + timedelta(days=1))
+    assert notes.forecasts(conn)[0]["score"] == 0.04
+    assert conn.execute("SELECT missing FROM files").fetchone()[0] == 0
+    conn.close()
+
+
+def test_a_very_long_link_can_be_saved(client):
+    evidence = [{**BODY["evidence"][0], "url": "https://x.com/" + "a" * 5000}]
+    assert client.post("/api/analyses", json={**BODY, "title": "T", "evidence": evidence}).status_code == 201

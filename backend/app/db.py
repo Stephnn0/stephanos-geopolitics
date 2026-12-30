@@ -62,7 +62,8 @@ CREATE TABLE IF NOT EXISTS totals (
 
 CREATE TABLE IF NOT EXISTS files (
     stamp     TEXT PRIMARY KEY,    -- GDELT file stamp, YYYYMMDDHHMMSS (UTC)
-    loaded_at TEXT NOT NULL
+    loaded_at TEXT NOT NULL,
+    missing   INTEGER NOT NULL DEFAULT 0  -- 1: never published, so given up on
 );
 
 -- One row per UTC day, kept long after the raw events are pruned.
@@ -100,7 +101,8 @@ CREATE TABLE IF NOT EXISTS forecasts (
     due         TEXT NOT NULL,     -- YYYY-MM-DD
     created_at  TEXT NOT NULL,
     outcome     INTEGER,           -- 1 happened, 0 did not, NULL open
-    resolved_at TEXT
+    resolved_at TEXT,
+    known_at    TEXT               -- when the outcome was known; later estimates do not count
 );
 CREATE TABLE IF NOT EXISTS forecast_updates (
     id          INTEGER PRIMARY KEY,
@@ -124,6 +126,9 @@ CREATE TABLE IF NOT EXISTS cache (
 );
 """
 
+# For databases made before these existed. Notes are kept: a column is added, nothing rebuilt.
+ADDED_COLUMNS = {"files": "missing INTEGER NOT NULL DEFAULT 0", "forecasts": "known_at TEXT"}
+
 
 def iso_utc(dt: datetime) -> str:
     """Aware datetime -> '2026-12-25T12:15:00Z'."""
@@ -145,6 +150,9 @@ def connect(path: Path) -> sqlite3.Connection:
     if columns and "conflicts" not in columns:
         conn.execute("DROP TABLE totals")  # an older layout; it is rebuilt from events below
     conn.executescript(SCHEMA)
+    for table, column in ADDED_COLUMNS.items():
+        if column.split()[0] not in {r["name"] for r in conn.execute(f"PRAGMA table_info({table})")}:
+            conn.execute(f"ALTER TABLE {table} ADD COLUMN {column}")
     if not conn.execute("SELECT 1 FROM totals LIMIT 1").fetchone():
         with conn:  # a database from before this table existed
             conn.execute(_FILL_TOTALS.format(where=""))
@@ -196,7 +204,7 @@ def save_file(conn: sqlite3.Connection, stamp: str, events: list[Event]) -> int:
 
 
 def processed_stamps(conn: sqlite3.Connection) -> set[str]:
-    """Stamps (YYYYMMDDHHMMSS) of every file already loaded."""
+    """Stamps (YYYYMMDDHHMMSS) of every file already loaded or given up on."""
     return {r[0] for r in conn.execute("SELECT stamp FROM files")}
 
 
@@ -232,7 +240,7 @@ def coverage(conn: sqlite3.Connection) -> tuple[datetime | None, float, str | No
     History ends at the first hole longer than MAX_GAP, so a week-old leftover from before
     the app was switched off does not count as something to compare against.
     """
-    rows = conn.execute("SELECT stamp, loaded_at FROM files ORDER BY stamp DESC").fetchall()
+    rows = conn.execute("SELECT stamp, loaded_at FROM files WHERE NOT missing ORDER BY stamp DESC").fetchall()
     if not rows:
         return None, 0.0, None
     times = [datetime.strptime(r["stamp"], "%Y%m%d%H%M%S").replace(tzinfo=UTC) for r in rows]
@@ -429,4 +437,13 @@ def cache_put(path: Path, key: str, value: Any, fetched_at: datetime) -> None:
         conn.execute(
             "INSERT OR REPLACE INTO cache (key, value, fetched_at) VALUES (?, ?, ?)",
             (key, json.dumps(value), iso_utc(fetched_at)),
+        )
+
+
+def give_up(conn: sqlite3.Connection, stamp: str) -> None:
+    """Stop asking for a file that never came. It does not count as loaded."""
+    with conn:
+        conn.execute(
+            "INSERT OR IGNORE INTO files (stamp, loaded_at, missing) VALUES (?, ?, 1)",
+            (stamp, iso_utc(datetime.now(UTC))),
         )

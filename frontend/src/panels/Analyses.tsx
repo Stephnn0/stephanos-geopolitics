@@ -1,6 +1,7 @@
 import { type FormEvent, useState } from "react";
 import { addHypothesis, type Assumption, diagnostic, type Evidence, inconsistency, leastContradicted, type Mark, removeHypothesis } from "../ach";
 import type { Analysis } from "../api";
+import { discardDraft, useDrafts } from "../drafts";
 import { localDay } from "../format";
 import { BackIcon, CloseIcon } from "../icons";
 import { LearnLink } from "../learn/LearnLink";
@@ -12,6 +13,7 @@ import { NotSaved } from "./Signposts";
 import { SourceLink } from "./SourceLink";
 
 const MOST_EXPLANATIONS = 8;
+const MOST_LINES = 100; // of evidence, and of assumptions; the server refuses more
 const MARKS: { key: Mark; label: string }[] = [
   { key: "CC", label: "Strongly fits" },
   { key: "C", label: "Fits" },
@@ -35,7 +37,7 @@ export function Analyses() {
   const { draft, clearDraft } = useTracker();
   const { data, isPending, refetch } = useAnalyses();
   const [openId, setOpenId] = useState<number | null>(null);
-  const [reloads, setReloads] = useState(0);
+  const drafts = useDrafts();
   if (!data) {
     return isPending ? <Loading label="Loading your analyses" rows={6} /> : <p className="muted">Your analyses could not be loaded.</p>;
   }
@@ -43,9 +45,9 @@ export function Analyses() {
   if (opened) {
     const reload = async () => {
       await refetch();
-      setReloads(reloads + 1);
+      discardDraft(opened.id);
     };
-    return <Editor key={`${opened.id} ${reloads}`} initial={opened} onReload={reload} onClose={() => setOpenId(null)} />;
+    return <Editor key={opened.id} saved={opened} onReload={reload} onCopied={setOpenId} onClose={() => setOpenId(null)} />;
   }
   return (
     <div className="columns">
@@ -64,10 +66,11 @@ export function Analyses() {
           {data.map((a) => (
             <li key={a.id}>
               <button onClick={() => setOpenId(a.id)}>
-                {a.title}
+                {drafts.current(a).title}
                 <small>
                   {a.hypotheses.length} explanations, {a.evidence.length} {a.evidence.length === 1 ? "piece" : "pieces"} of evidence, {localDay(a.updated_at)}
                 </small>
+                {drafts.isUnsaved(a.id) && <strong>Not saved yet</strong>}
               </button>
             </li>
           ))}
@@ -132,10 +135,11 @@ function AddLine({ label, button, onAdd }: { label: string; button: string; onAd
   );
 }
 
-type EditorProps = { initial: Analysis; onReload: () => void; onClose: () => void };
+type EditorProps = { saved: Analysis; onReload: () => void; onCopied: (id: number) => void; onClose: () => void };
 
-function Editor({ initial, onReload, onClose }: EditorProps) {
-  const { analysis: a, edit, problem } = useAnalysisEditor(initial);
+function Editor({ saved, onReload, onCopied, onClose }: EditorProps) {
+  const { analysis: a, edit, problem } = useAnalysisEditor(saved);
+  const copy = useAddAnalysis();
   const remove = useDeleteAnalysis();
   const [deleting, setDeleting] = useState(false);
   const best = leastContradicted(a);
@@ -154,16 +158,34 @@ function Editor({ initial, onReload, onClose }: EditorProps) {
       </p>
       {best.length > 0 && <p className="muted">That is not proof. It depends on what you listed and how you marked it.</p>}
       {problem === "outdated" && (
-        <div className="met" role="alert">
-          <p>This analysis was changed in another tab, so your last change was not saved.</p>
-          <button className="secondary" onClick={onReload}>
-            Load the newer version
+        <div className="met unsaved" role="alert">
+          <p>This analysis was changed in another tab. What you changed here since then is not saved.</p>
+          <button
+            className="secondary"
+            disabled={copy.isPending}
+            onClick={() =>
+              copy.mutate(
+                { title: `${a.title.slice(0, 293)} (copy)`, hypotheses: a.hypotheses, evidence: a.evidence, assumptions: a.assumptions },
+                {
+                  onSuccess: (added) => {
+                    discardDraft(a.id);
+                    onCopied(added.id);
+                  },
+                },
+              )
+            }
+          >
+            Keep mine as a copy
           </button>
+          <button className="secondary" onClick={onReload}>
+            Drop my changes and load the newer version
+          </button>
+          {copy.isError && <NotSaved />}
         </div>
       )}
       {problem === "failed" && (
-        <div className="met" role="alert">
-          <p>Could not save. Your last change is only on this screen.</p>
+        <div className="met unsaved" role="alert">
+          <p>Could not save. Your changes are only in this browser tab.</p>
           <button className="secondary" onClick={() => edit({})}>
             Try again
           </button>
@@ -180,7 +202,14 @@ function Editor({ initial, onReload, onClose }: EditorProps) {
       {deleting ? (
         <div className="actions" role="group" aria-label="Delete this analysis?">
           <p>Delete this analysis and all its evidence?</p>
-          <button className="primary" disabled={remove.isPending} onClick={() => remove.mutate(a.id, { onSuccess: onClose })}>
+          <button className="primary" disabled={remove.isPending} onClick={() =>
+              remove.mutate(a.id, {
+                onSuccess: () => {
+                  discardDraft(a.id);
+                  onClose();
+                },
+              })
+            }>
             Yes, delete it
           </button>
           <button className="secondary" onClick={() => setDeleting(false)}>
@@ -306,11 +335,13 @@ function Assumptions({ analysis: a, edit }: Part) {
           </li>
         ))}
       </ul>
-      <AddLine
-        label="Something you take for granted"
-        button="Add assumption"
-        onAdd={(text) => edit({ assumptions: [...a.assumptions, { text, confidence: "unsupported" }] })}
-      />
+      {a.assumptions.length < MOST_LINES && (
+        <AddLine
+          label="Something you take for granted"
+          button="Add assumption"
+          onAdd={(text) => edit({ assumptions: [...a.assumptions, { text, confidence: "unsupported" }] })}
+        />
+      )}
     </section>
   );
 }
@@ -355,14 +386,16 @@ function EvidenceList({ analysis: a, edit }: Part) {
           </li>
         ))}
       </ol>
-      <form className="stack" onSubmit={submit}>
-        <TextField label="Evidence" value={text} onChange={setText} />
-        <label className="field">
-          <span>Link to the source (optional)</span>
-          <input maxLength={2000} value={url} onChange={(e) => setUrl(e.target.value)} />
-        </label>
-        <button className="secondary">Add evidence</button>
-      </form>
+      {a.evidence.length < MOST_LINES && (
+        <form className="stack" onSubmit={submit}>
+          <TextField label="Evidence" value={text} onChange={setText} />
+          <label className="field">
+            <span>Link to the source (optional)</span>
+            <input maxLength={10_000} value={url} onChange={(e) => setUrl(e.target.value)} />
+          </label>
+          <button className="secondary">Add evidence</button>
+        </form>
+      )}
     </section>
   );
 }

@@ -19,7 +19,7 @@ export function Chokepoints({ data, failed }: { data: Reply | undefined; failed:
     <section aria-label="Straits and canals">
       <h2>Straits and canals</h2>
       <p className="muted">
-        Conflict reports within 300 km in the last {WINDOW_LABEL[window]}. Typical traffic, not live.{" "}
+        Conflict events within 300 km in the last {WINDOW_LABEL[window]}. Typical traffic, not live.{" "}
         <LearnLink id="energy-chokepoints">Why these matter</LearnLink>
       </p>
       {!data ? (
@@ -38,7 +38,7 @@ export function Chokepoints({ data, failed }: { data: Reply | undefined; failed:
           )}
           <Stale age={data} source="PortWatch" />
           <p className="muted note">
-            Traffic: UN Global Platform; <SourceLink url="https://portwatch.imf.org/">IMF PortWatch</SourceLink>. A report
+            Traffic: UN Global Platform; <SourceLink url="https://portwatch.imf.org/">IMF PortWatch</SourceLink>. An event
             nearby is not always about ships.
           </p>
         </>
@@ -48,12 +48,12 @@ export function Chokepoints({ data, failed }: { data: Reply | undefined; failed:
 }
 
 function Point({ point }: { point: Chokepoint }) {
-  const { name, ships_per_day: ships, tankers_per_day: tankers, nearby_conflicts: reports, events } = point;
-  const count = reports.toLocaleString();
+  const { name, ships_per_day: ships, tankers_per_day: tankers, nearby_conflicts: nearby, events } = point;
+  const count = nearby.toLocaleString();
   return (
     <li>
       <h3>{name}</h3>
-      <p>{reports === 0 ? "No conflict reports nearby" : `${count} conflict ${reports === 1 ? "report" : "reports"} nearby`}</p>
+      <p>{nearby === 0 ? "No conflict events nearby" : `${count} conflict ${nearby === 1 ? "event" : "events"} nearby`}</p>
       {ships !== null && (
         <p className="muted">
           {`${ships.toFixed(0)} ships a day${tankers === null ? "" : `, ${tankers.toFixed(0)} of them tankers`}`}

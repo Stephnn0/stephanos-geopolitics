@@ -27,7 +27,7 @@ def roll_up(conn: sqlite3.Connection) -> None:
         """SELECT f.day, f.files FROM (
                SELECT substr(stamp, 1, 4) || '-' || substr(stamp, 5, 2) || '-' || substr(stamp, 7, 2)
                       AS day, COUNT(*) AS files
-               FROM files GROUP BY day
+               FROM files WHERE NOT missing GROUP BY day
            ) f LEFT JOIN daily_coverage d USING (day) WHERE f.files > COALESCE(d.files, 0)"""
     ).fetchall()
     for day, files in changed:
@@ -62,10 +62,10 @@ def prune_daily(conn: sqlite3.Connection, now: datetime, days: int = KEEP_DAYS) 
 
 def unusual(conn: sqlite3.Connection) -> dict:
     """Countries whose conflict news in the last 24 hours is far above their own normal day."""
-    before = window_start(conn, "24h").date().isoformat()  # that day itself is partly in the window
+    before = window_start(conn, "24h").date()  # that day itself is partly in the window
     full = [r["day"] for r in conn.execute(
-        "SELECT day FROM daily_coverage WHERE files >= ? AND day < ? ORDER BY day DESC LIMIT ?",
-        (FULL_DAY, before, MAX_DAYS),
+        "SELECT day FROM daily_coverage WHERE files >= ? AND day < ? AND day >= ?",
+        (FULL_DAY, before.isoformat(), (before - timedelta(days=MAX_DAYS)).isoformat()),
     )]
     result = {"ready": len(full) >= MIN_DAYS, "days": len(full), "needed": MIN_DAYS, "countries": []}
     if not result["ready"]:

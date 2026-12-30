@@ -10,7 +10,7 @@ let sent: [string, string, unknown][];
 let broken: boolean;
 const day = (offset: number) => new Date(Date.now() + offset * 86_400_000).toISOString().slice(0, 10);
 const forecast = (change: Partial<JournalForecast> = {}): JournalForecast => ({ id: 1, question: "Will talks resume?", country: null,
-  due: day(9), created_at: "2026-12-20T00:00:00Z", outcome: null, resolved_at: null, score: null,
+  due: day(9), created_at: "2026-12-20T00:00:00Z", outcome: null, resolved_at: null, score: null, final: null,
   updates: [{ chance: 50, reason: "Twice before", made_at: "2026-12-20T00:00:00Z" }, { chance: 70, reason: "Date set", made_at: "2026-12-22T00:00:00Z" }], ...change });
 beforeEach(() => {
   act(resetTracker); sent = []; broken = false;
@@ -72,16 +72,21 @@ test("a forecast that is due asks what happened, and no longer takes estimates",
   await userEvent.click(item.getByRole("button", { name: "Cancel" }));
   await userEvent.click(item.getByRole("button", { name: "It happened" }));
   await userEvent.click(item.getByRole("button", { name: "Yes, record it" }));
-  expect(sent[0]).toEqual(["POST", "/api/journal/1/resolve", { happened: true }]);
+  expect(sent).toEqual([]); // the day is needed: estimates made from then on do not count
+  fireEvent.change(item.getByLabelText("When did it happen?"), { target: { value: day(-5) } });
+  await userEvent.click(item.getByRole("button", { name: "Yes, record it" }));
+  const [y, m, d] = day(-5).split("-").map(Number);
+  expect(sent[0]).toEqual(["POST", "/api/journal/1/resolve", { happened: true, known_at: new Date(y, m - 1, d).toISOString() }]);
 });
 
 test("answered forecasts show the result and the score", async () => {
-  reply.forecasts = [forecast({ outcome: 0, resolved_at: "2026-12-24T00:00:00Z", score: 0.37 })];
+  reply.forecasts = [forecast({ outcome: 0, resolved_at: "2026-12-24T00:00:00Z", score: 0.25, final: 50 })];
   reply.calibration = { resolved: 1, needed: 10, score: 0.37, bands: null };
   show();
   const item = within(await screen.findByRole("article", { name: "Will talks resume?" }));
   expect(item.getByText("Did not happen")).toBeTruthy();
-  expect(item.getByText(/Score 0.37/)).toBeTruthy();
+  expect(item.getByText(/Score 0.25/)).toBeTruthy();
+  expect(item.getByText("50%, roughly even chance")).toBeTruthy(); // the 70% came too late
   expect(item.queryByRole("button", { name: /Delete/ })).toBeNull();
   expect(screen.getByText(/1 of 10 answers/)).toBeTruthy();
 });

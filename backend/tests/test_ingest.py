@@ -191,7 +191,8 @@ def test_404_older_than_a_day_is_given_up(conn):
             await sync(conn, client)
 
     run(go())
-    assert old in processed_stamps(conn)
+    assert old in processed_stamps(conn)  # not asked for again
+    assert [r["stamp"] for r in conn.execute("SELECT stamp FROM files WHERE missing")] == [old]
 
 
 def test_corrupt_zip_is_logged_and_not_marked(conn, caplog):
