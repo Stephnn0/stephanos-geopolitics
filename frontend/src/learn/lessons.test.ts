@@ -3,11 +3,17 @@ import { LESSONS } from "./lessons";
 
 const words = (l: (typeof LESSONS)[number]) => l.body.join(" ").split(/\s+/).length;
 
-test("eighteen lessons, six at each level, in order", () => {
-  expect(new Set(LESSONS.map((l) => l.id)).size).toBe(18);
-  expect(LESSONS.map((l) => l.level)).toEqual(
-    ["beginner", "intermediate", "advanced"].flatMap((level) => Array(6).fill(level)),
-  );
+test("ids are unique and levels only go up", () => {
+  expect(new Set(LESSONS.map((l) => l.id)).size).toBe(LESSONS.length);
+  const levels = LESSONS.map((l) => ["beginner", "intermediate", "advanced"].indexOf(l.level));
+  expect(levels).toEqual([...levels].sort());
+});
+
+test("the first lesson names all eight building blocks", () => {
+  const text = LESSONS[0].body.join(" ").toLowerCase();
+  for (const word of ["geography", "political power", "economics", "security", "resources", "technology", "history", "relationships"]) {
+    expect(text).toContain(word);
+  }
 });
 
 test("each is short and names a source that can be opened", () => {

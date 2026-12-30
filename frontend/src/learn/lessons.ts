@@ -43,12 +43,13 @@ export const LESSONS: Lesson[] = [
     level: "beginner",
     title: "What geopolitics is",
     body: [
-      "Geopolitics studies how geography shapes power between countries. Where a country sits, who its neighbours are, what it can grow or dig up, and which seas it can reach all affect what it can do and what it fears.",
+      "Geopolitics is more than relations between sovereign nations. It studies how eight things act on each other: geography, political power, economics, security, resources, technology, history and international relationships. Those eight are the building blocks of this app.",
+      "Take one country. Its mountains and coasts shape its army. Its army depends on its economy, its economy on energy and chips from abroad, and those on its relationships. Its history explains whom it trusts. Change one block and the others move.",
       "The word comes from the Swedish political scientist Rudolf Kjellén, around 1900. Today many people use it more loosely, to mean international politics in general. When you read it, ask which meaning the writer has in mind.",
       "A useful habit is to ask four questions about any story. Who are the players? What does each one want? What does location allow or prevent? What can each side actually do about it?",
-      "Geography is a limit, not a script. Two countries with similar maps can choose very different policies, and technology changes what distance means. Treat location as one cause among several, beside leaders, money, history and public opinion.",
+      "Geography is a limit, not a script. Two countries with similar maps can choose very different policies, and technology changes what distance means. Treat location as one cause among several.",
     ],
-    tryIt: { label: "Pick a country and look at who it deals with", section: "monitor" },
+    tryIt: { label: "Open a country and look at its eight blocks", section: "countries" },
     sources: [{ label: "Britannica: geopolitics", url: "https://eb.com/summary/geopolitics" }],
   },
   {
@@ -127,6 +128,35 @@ export const LESSONS: Lesson[] = [
     ],
     tryIt: { label: "Compare the count and the score in the main list", section: "monitor" },
     sources: [CODEBOOK],
+  },
+  {
+    id: "kinds-of-government",
+    level: "beginner",
+    title: "Kinds of government",
+    body: [
+      "Two questions sort most governments. First, who is in charge? In a presidential republic the president leads the government. In a parliamentary system a prime minister does, and stays only while parliament agrees. In a semi-presidential one they share the work. A monarchy can be ceremonial, as in Japan, or hold real power, as in Saudi Arabia.",
+      "Second, can voters remove them? The V-Dem project sorts countries into four types. In a closed autocracy, people cannot choose their leader in elections with more than one party. In an electoral autocracy there are elections, but not free or fair ones. In an electoral democracy they are free and fair. A liberal democracy adds courts and laws that limit the winner.",
+      "The label a country gives itself proves little. Many states with \"democratic\" or \"republic\" in their name hold no free elections.",
+      "This matters abroad. A leader who answers to voters, a party or a few generals has different things to fear, and that shapes which promises and threats can be believed.",
+    ],
+    tryIt: { label: "See where people have a say in their government", section: "world", worldView: "rankings", metric: "voice" },
+    sources: [{ label: "Our World in Data: Regimes of the World", url: "https://ourworldindata.org/regimes-of-the-world-data" }],
+  },
+  {
+    id: "how-countries-began",
+    level: "beginner",
+    title: "How today's countries began",
+    body: [
+      "Most countries are younger than they seem. The United Nations started in 1945 with 51 members. Today it has 193. Most of the others did not exist as independent states when it was founded.",
+      "The largest wave came from the end of empires. Between 1945 and 1960, about three dozen new states in Asia and Africa won autonomy or independence from European rulers. More followed in the 1960s and 1970s. Another wave came in the early 1990s, when the Soviet Union, Yugoslavia and Czechoslovakia broke up.",
+      "Many borders were drawn by outsiders. Some split one people between several states, and others put rivals in the same one. Governments often keep such borders anyway, because reopening one can reopen them all.",
+      "So a country's founding story is worth knowing. It tells you which border it sees as unfair, which neighbour it fears, and which former ruler it still trades with or distrusts.",
+    ],
+    tryIt: { label: "Watch empires rise and break up on the maps", section: "history" },
+    sources: [
+      { label: "United Nations: growth in membership", url: "https://www.un.org/en/about-us/growth-in-un-membership" },
+      { label: "US State Department: decolonization of Asia and Africa", url: "https://history.state.gov/milestones/1945-1952/asia-and-africa" },
+    ],
   },
   {
     id: "sea-and-land-power",
@@ -215,6 +245,38 @@ export const LESSONS: Lesson[] = [
     tryIt: { label: "Compare stability and displacement in two countries", section: "world", worldView: "compare" },
     sources: [
       { label: "ICRG methodology (PDF)", url: "https://gsg.uottawa.ca/data/icrg/icrgmethodology2019.pdf" },
+    ],
+  },
+  {
+    id: "critical-minerals",
+    level: "intermediate",
+    title: "Minerals everyone needs",
+    body: [
+      "Phones, electric cars, wind turbines and missiles all need small amounts of unusual minerals. What makes a mineral critical is not that it is rare, but that it is hard to replace and comes from few places.",
+      "The US Geological Survey gives clear examples for 2024. China mined about 270,000 of the world's 390,000 tonnes of rare earths, roughly 69%. The Democratic Republic of the Congo mined about 76% of the world's cobalt, and China refined more cobalt than anyone else.",
+      "Mining is only the first step. The ore must be refined, and refining is often even more concentrated. A country can have the mine and still depend on another for the finished metal. When you read about a new mine, ask where the ore goes next.",
+      "Buyers respond by storing reserves, recycling, finding other suppliers or designing the mineral out. All of these take years, so a sudden export limit can hurt long before it stops working.",
+    ],
+    tryIt: { label: "See who lives off natural resources", section: "world", worldView: "rankings", metric: "rents" },
+    sources: [
+      { label: "US Geological Survey: rare earths, 2025 (PDF)", url: "https://pubs.usgs.gov/periodicals/mcs2025/mcs2025-rare-earths.pdf" },
+      { label: "US Geological Survey: cobalt, 2025 (PDF)", url: "https://pubs.usgs.gov/periodicals/mcs2025/mcs2025-cobalt.pdf" },
+    ],
+  },
+  {
+    id: "technology-power",
+    level: "intermediate",
+    title: "Technology as power",
+    body: [
+      "Technology changes what a country can do with the same land, people and money. Railways, nuclear weapons and satellites each changed who could threaten or help whom.",
+      "Advanced computer chips are the clearest case today. No country makes them alone: design, machines, materials and factories sit in different places. One step has a single supplier. The Dutch company ASML says the extreme ultraviolet machines that print the most advanced chips are unique to it.",
+      "A narrow step like that is a chokepoint, as a strait is for ships. On 7 October 2022 the United States limited exports to China of advanced chips and of tools to make them, so that they would not serve China's military.",
+      "Such limits have two effects. They slow the target now, and they give it a strong reason to build its own. To judge one, ask how long the target needs to catch up, and whether every supplier joins in.",
+    ],
+    tryIt: { label: "Compare how much countries spend on research", section: "world", worldView: "rankings", metric: "research" },
+    sources: [
+      { label: "US Commerce Department: chip export controls, October 2022", url: "https://www.bis.gov/press-release/commerce-implements-new-export-controls-advanced-computing-semiconductor-manufacturing-items-peoples" },
+      { label: "ASML: extreme ultraviolet machines", url: "https://www.asml.com/en/products/euv-lithography-systems" },
     ],
   },
   {

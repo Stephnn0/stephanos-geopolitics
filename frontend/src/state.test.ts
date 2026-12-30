@@ -61,3 +61,11 @@ test("an event can be taken to the notebook as evidence", () => {
   act(() => result.current.clearDraft());
   expect(result.current.draft).toBeNull();
 });
+
+test("a country page opens from anywhere, and its tab goes back to the list", () => {
+  const { result } = renderHook(useTracker);
+  act(() => result.current.openPage("KEN"));
+  expect([result.current.section, result.current.page]).toEqual(["countries", "KEN"]);
+  act(() => result.current.setSection("countries"));
+  expect(result.current.page).toBeNull();
+});

@@ -30,6 +30,12 @@ export function amount(value: number, unit: string): string {
   return unit === "US$" ? `$${text}` : text;
 }
 
+/** One value in a ranking. The unit itself is in the heading. */
+export function figure(value: number, unit: string): string {
+  if (unit !== "index") return amount(value, unit);
+  return `${value < 0 ? "\u2212" : "+"}${Math.abs(value).toFixed(2)}`;
+}
+
 const INITIALS = /\b(us|uk|un|eu|uae|nato)\b/g;
 
 /** GDELT writes actors in capitals. An empty name means the coder could not tell. */
@@ -60,6 +66,9 @@ export function chance(p: number): string {
 /** "2027-01" as "Jan 2027". */
 export const monthLabel = (month: string) =>
   new Date(`${month}-01T00:00:00Z`).toLocaleDateString("en", { month: "short", year: "numeric", timeZone: "UTC" });
+
+/** "2022-09-13" as "13 Sep 2022". */
+export const fullDay = (day: string) => `${+day.slice(8, 10)} ${monthLabel(day.slice(0, 7))}`;
 
 /** The scale US intelligence agencies use (ICD 203). Always shown beside the number. */
 export function chanceWord(percent: number): string {

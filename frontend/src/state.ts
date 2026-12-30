@@ -4,18 +4,21 @@ import type { Category, Window } from "./api";
 import { CATEGORIES } from "./categories";
 import type { Level } from "./learn/lessons";
 
-export type Section = "monitor" | "world" | "history" | "learn" | "notebook";
+export type Section = "learn" | "monitor" | "countries" | "world" | "history" | "notebook";
 export type NotebookView = "forecasts" | "analyses";
-export type WorldView = "overview" | "straits" | "pair" | "compare";
+export type WorldView = "overview" | "rankings" | "straits" | "pair" | "compare";
+/** What the path shows: things to read, things to use, or both. */
+export type Kind = "all" | "lesson" | "tool";
 /** On a phone, Today shows one of these at a time. */
 export type TodayView = "countries" | "latest";
 /** Where a step of the path leads. */
-export type Place = { section: Section; todayView?: TodayView; worldView?: WorldView; notebookView?: NotebookView; selected?: string };
+export type Place = { section: Section; todayView?: TodayView; worldView?: WorldView; notebookView?: NotebookView; selected?: string; page?: string; metric?: string };
 
 /** Every screen, in the order the top bar shows them. */
 export const SECTIONS: { key: Section; label: string }[] = [
   { key: "learn", label: "Path" },
   { key: "monitor", label: "Today" },
+  { key: "countries", label: "Countries" },
   { key: "world", label: "World" },
   { key: "history", label: "Maps" },
   { key: "notebook", label: "Notebook" },
@@ -29,9 +32,14 @@ type State = {
   todayView: TodayView;
   /** Which part of the path to show. */
   level: Level | "all";
+  kind: Kind;
   /** The lesson being read; null shows the path. */
   lesson: string | null;
+  /** The country whose full page is open; null shows the list. */
+  page: string | null;
   worldView: WorldView;
+  /** The figure countries are ranked by. */
+  metric: string;
   /** The two countries of the relationship view. */
   pair: [string, string];
   /** One to four countries, side by side. */
@@ -49,8 +57,11 @@ const INITIAL: State = {
   selected: null,
   todayView: "countries",
   level: "all",
+  kind: "all",
   lesson: null,
+  page: null,
   worldView: "overview",
+  metric: "gdp",
   pair: ["USA", "CHN"],
   compared: ["USA", "CHN"],
   notebookView: "forecasts",
@@ -77,11 +88,15 @@ const actions = {
       categories: ALL.filter((k) => (k === c ? !state.categories.includes(k) : state.categories.includes(k))),
     }),
   allCategories: () => update({ categories: ALL }),
-  setSection: (section: Section) => update({ section, lesson: null }),
+  setSection: (section: Section) => update({ section, lesson: null, page: null }),
   setLevel: (level: State["level"]) => update({ level }),
+  setKind: (kind: Kind) => update({ kind }),
+  setMetric: (metric: string) => update({ metric }),
+  /** From anywhere: the full page of a country. */
+  openPage: (page: string) => update({ section: "countries", page }),
   setTodayView: (todayView: TodayView) => update({ todayView }),
   /** Opens one screen of the app, with nothing left over from before. */
-  goTo: (place: Place) => update({ lesson: null, selected: null, ...place }),
+  goTo: (place: Place) => update({ lesson: null, selected: null, page: null, ...place }),
   openLesson: (lesson: string) => update({ section: "learn", lesson }),
   setWorldView: (worldView: WorldView) => update({ worldView }),
   openPair: (a: string, b: string) => update({ section: "world", worldView: "pair", pair: [a, b] }),

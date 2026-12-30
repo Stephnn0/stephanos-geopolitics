@@ -29,4 +29,5 @@ PLAN.md is the source of truth. Work one task at a time.
 - `make dev` — run the API with reload on 127.0.0.1:8765
 - `make web` — run the UI with hot reload, proxying `/api` to `make dev`
 - `make reference` — regenerate `backend/app/data/countries.csv` and `frontend/public/countries.geojson` (needs network)
+- `make factbook` — rebuild the stored country facts in `backend/app/data/factbook.json` (needs network)
 - `make atlas` — rebuild the 20 history maps in `frontend/public/history` (needs network)

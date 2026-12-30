@@ -90,6 +90,23 @@ export function usePair(a: string, b: string) {
 /** Outside datasets change daily at most; the backend decides when to download again. */
 const OUTSIDE = { staleTime: 60 * 60_000 };
 
+export function useAbout(iso3: string) {
+  return useQuery({ ...OUTSIDE, queryKey: ["about", iso3], queryFn: ({ signal }) => api.fetchAbout(iso3, signal) });
+}
+
+export function useLeaders(iso3: string) {
+  return useQuery({ ...OUTSIDE, queryKey: ["leaders", iso3], queryFn: ({ signal }) => api.fetchLeaders(iso3, signal) });
+}
+
+export function useRanking(key: string) {
+  return useQuery({
+    ...OUTSIDE,
+    queryKey: ["ranking", key],
+    queryFn: ({ signal }) => api.fetchRanking(key, signal),
+    placeholderData: (previous) => previous,
+  });
+}
+
 export function useForecast(iso3: string) {
   return useQuery({ ...OUTSIDE, queryKey: ["forecast", iso3], queryFn: ({ signal }) => api.fetchForecast(iso3, signal) });
 }

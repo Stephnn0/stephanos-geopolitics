@@ -1,6 +1,6 @@
 # Geo Tracker
 
-A page, running on your own computer, for following and studying geopolitics. It lists countries by how much recent news about them is about conflict, adds forecasts, risk and power figures from public sources, and has a notebook for your own forecasts and analyses, 18 short lessons and 20 history maps.
+A tool, running on your own computer, for following and studying geopolitics. It is built from eight blocks: geography, political power, economics, security, resources, technology, history and relationships. It has a page for every country, live news, rankings, forecasts, 20 history maps, 22 short lessons, and a notebook for your own forecasts and analyses.
 
 There are no accounts, API keys or cloud services. The server listens on `127.0.0.1` only.
 
@@ -23,9 +23,10 @@ Without internet, the page still opens and shows the last data it stored, with i
 
 ## Using it
 
-- **Path** is the start screen: 18 lessons and 11 tools on one trail, each tool right after the lesson that explains it. Filter it by Beginner, Medium or Advanced. Nothing is locked. What you finish is remembered in this browser only, not in `data/geo.db`.
+- **Path** is the start screen: 22 lessons and 19 tools on one trail, with a module for each building block. Filter it by Beginner, Medium or Advanced, and show only tools or only lessons. Nothing is locked. What you finish is remembered in this browser only, not in `data/geo.db`.
 - **Today** is the live news: the country list, latest events and your watchlist.
-- **The main list** groups countries by continent. Continents and countries with the most conflict events come first, and the number beside each is that count.
+- **Countries** has a page for each country: form of government, up to five top politicians, founding, history and all eight blocks. Neighbours are links to their own pages.
+- **The main list** on Today groups countries by continent. Continents and countries with the most conflict events come first, and the number beside each is that count.
 - **Time window** (24 hours, 3 days, 7 days), below the top bar, drives the list and the country panel.
 - **Latest events** shows the newest reports, with the flags of the countries involved. Click a flag to open that country.
 - **Categories**, in the dropdown under Latest events, filter the event lists. They never change a count or a score.
@@ -33,7 +34,7 @@ Without internet, the page still opens and shows the last data it stored, with i
 - **On a narrow screen**, the sections move to tabs at the bottom, and a country opens over the page. The server only accepts connections from this computer, so another device such as a phone cannot open it.
 - **Unusual today** compares each country's conflict news with its own normal day. It needs 7 nearly complete days before it says anything.
 - **Watch** in a country's panel keeps it at the top of Today. **Signposts** tell you when a country crosses a line you set, once, inside the app. They look at the last 24 hours.
-- **World** has the global risk index, conflict forecasts, straits and canals, the relationship between any two countries, and a comparison of up to four.
+- **World** has the global risk index, rankings of all countries on 20 figures, conflict forecasts, straits and canals, the relationship between any two countries, and a comparison of up to four.
 - **Notebook** has two parts. Forecasts take a date and a chance, and get a score once you record the answer. Analyses test rival explanations against the same evidence. Any event has an "Add to analysis" link.
 - **Maps** shows 20 world maps from 3000 BC to 2019. Move the slider or press play, click a territory to see who held it, and click a leading power to follow its size through time.
 
@@ -63,6 +64,8 @@ Only some events count: root events that involve two countries or a political or
 - Conflict forecasts, the risk index and all comparison figures come from others and are shown as published. Ship traffic is a yearly count divided by 365, not live.
 - "2 outlets" means two websites carry the story, not that two reporters confirmed it.
 - An analysis shows what your own marks add up to. It is not proof.
+- The stored country facts are from the CIA World Factbook as of 22 January 2026. It closed soon after, so they will slowly go out of date.
+- The list of top politicians joins two public sources and can miss a recent change. Some countries, mostly small ones, show fewer than five people. A date is shown beside each.
 - History maps are simplified. Ancient borders are estimates, and some labels from the source are corrected in `backend/scripts/atlas_data.py`. The last map is from 2019.
 
 ## What it contacts
@@ -72,7 +75,8 @@ The server, never the page, downloads public data from these hosts. Nothing you 
 | Host | For | Checked |
 |---|---|---|
 | `data.gdeltproject.org`, `api.gdeltproject.org` | events, headlines | every 5 minutes; when you open a country |
-| `api.worldbank.org` | key facts, comparison | when needed |
+| `api.worldbank.org` | key facts, comparison, rankings | when needed |
+| `query.wikidata.org`, `www.cia.gov` | current leaders | when you open a country page |
 | `api.unhcr.org` | displaced people | when needed |
 | `api.viewsforecasting.org` | conflict forecasts | when needed |
 | `www.matteoiacoviello.com` | risk index | when needed |
@@ -86,6 +90,7 @@ make test   # backend and frontend tests; no network needed
 make dev    # API with reload on 127.0.0.1:8765
 make web    # page with hot reload, beside `make dev`
 make atlas  # rebuild the history maps; needs network
+make factbook  # rebuild the stored country facts; needs network
 ```
 
 The design and build plan are in `PLAN.md`.
@@ -94,6 +99,8 @@ The design and build plan are in `PLAN.md`.
 
 - Events and headlines: [The GDELT Project](https://www.gdeltproject.org/)
 - Key facts: [World Bank Open Data](https://data.worldbank.org/), CC BY 4.0
+- Country facts: CIA World Factbook, public domain, from the [factbook.json](https://github.com/factbook/factbook.json) copy, CC0
+- Current leaders: [Wikidata](https://www.wikidata.org/), CC0, and [CIA World Leaders](https://www.cia.gov/resources/world-leaders/)
 - Displaced people: [UNHCR Refugee Data Finder](https://www.unhcr.org/refugee-statistics/)
 - Conflict forecasts: [VIEWS](https://viewsforecasting.org/), CC BY-SA 4.0
 - Risk index: [Caldara and Iacoviello](https://www.matteoiacoviello.com/gpr.htm), CC BY

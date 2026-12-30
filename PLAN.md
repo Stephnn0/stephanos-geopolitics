@@ -414,6 +414,15 @@ Dark theme. Score bands: 0-15, 15-30, 30-45, 45-60, 60+, in a single-hue ramp fr
 
 ---
 
+## Third stage: eight building blocks
+
+The app is organised by what geopolitics is made of: geography, political power, economics, security, resources, technology, history and relationships (`frontend/src/blocks.ts`).
+
+- [x] The path's modules are the eight blocks, between an introduction and practice. Each has lessons and tools.
+- [x] A page for every country: form of government, up to five top politicians, founding, history, all eight blocks.
+- [x] Leaders come from Wikidata and CIA World Leaders. The newer wins for each post. Never from the Factbook, which is frozen.
+- [x] Rankings: all countries on one figure at a time. No total score.
+
 ## Later ideas
 
 1. A daily written brief per country from an LLM, citing the stored events.

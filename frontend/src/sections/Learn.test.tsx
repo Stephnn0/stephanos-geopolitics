@@ -1,5 +1,5 @@
 import { act, cleanup, fireEvent, render, renderHook, screen, within } from "@testing-library/react";
-import { STEPS, stepsOf } from "../learn/steps";
+import { STEPS, stepsOf, UNITS } from "../learn/steps";
 import { resetTracker, useTracker } from "../state";
 import { Learn } from "./Learn";
 
@@ -26,8 +26,23 @@ test("the filter keeps one level and shows its progress", () => {
   ]);
   act(() => filter.getByRole("button", { name: /Advanced/ }).click());
   expect(container.querySelectorAll(".step")).toHaveLength(stepsOf("advanced").length);
-  expect(screen.queryByRole("heading", { name: "Beginner" })).toBeNull();
-  expect(step(/Testing rival explanations/).textContent).toContain("Up next");
+  expect(container.querySelectorAll('.step:not([data-level="advanced"])')).toHaveLength(0);
+});
+
+test("lessons or tools can be shown alone, and a block with neither disappears", () => {
+  const { container } = render(<Learn />);
+  act(() => within(screen.getByRole("group", { name: "Show" })).getByRole("button", { name: "Tools" }).click());
+  expect(container.querySelectorAll(".step")).toHaveLength(stepsOf("all", "tool").length);
+  expect(container.querySelectorAll('[data-kind="lesson"]')).toHaveLength(0);
+  for (const region of screen.getAllByRole("region")) expect(region.querySelector(".step")).toBeTruthy();
+});
+
+test("the eight building blocks are the modules of the path", () => {
+  render(<Learn />);
+  for (const name of ["Geography", "Political power", "Economics", "Security", "Resources", "Technology", "History", "Relationships"]) {
+    expect(screen.getByRole("region", { name })).toBeTruthy();
+    expect(within(screen.getByRole("navigation", { name: "Building blocks" })).getByRole("button", { name: new RegExp(name) })).toBeTruthy();
+  }
 });
 
 test("a step opens a bubble that says what it is; Escape or a second tap closes it", () => {
@@ -43,14 +58,14 @@ test("a step opens a bubble that says what it is; Escape or a second tap closes 
 });
 
 test("a lesson is finished with one button, which returns to the path and moves it on", () => {
-  render(<Learn />);
+  const { container } = render(<Learn />);
   click(/What geopolitics is/);
   click("Start lesson");
   expect(tracker().lesson).toBe("what-is-geopolitics");
   click("Finish lesson");
   expect(tracker().lesson).toBeNull();
   expect(step(/What geopolitics is/).textContent).toContain("Done");
-  expect(step(/States and sovereignty/).textContent).toContain("Up next");
+  expect(container.querySelector('[data-state="next"]')!.textContent).toContain("Up next");
 });
 
 test("a tool opens its own screen and counts as done", () => {
@@ -71,11 +86,12 @@ test("a finished step can be opened again or marked as not done", () => {
   expect(step(/States and sovereignty/).textContent).not.toContain("Done");
 });
 
-test("the end of a level says what is left, then that it is complete", () => {
-  localStorage.setItem("lessons-read", JSON.stringify(stepsOf("beginner").map((s) => s.id)));
+test("the end of a block says what is left, then that it is complete", () => {
+  const geography = UNITS.find((u) => u.key === "geography")!.steps;
+  localStorage.setItem("lessons-read", JSON.stringify(geography.map((s) => s.id)));
   render(<Learn />);
-  expect(screen.getByText("Beginner complete")).toBeTruthy();
-  expect(screen.getByText(`${stepsOf("advanced").length} steps to finish Advanced`)).toBeTruthy();
+  expect(screen.getByText("Geography complete")).toBeTruthy();
+  expect(screen.getByText(/steps to finish History/)).toBeTruthy();
 });
 
 test("an open lesson shows its text, sources and something to try", () => {

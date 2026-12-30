@@ -54,7 +54,7 @@ export function CountryPanel({ iso3, name }: { iso3: string; name: string }) {
 }
 
 function Header({ iso3, name }: { iso3: string; name: string }) {
-  const { window, select } = useTracker();
+  const { select, openPage } = useTracker();
   const { data, isError } = useCountry(iso3);
   return (
     <header>
@@ -64,8 +64,24 @@ function Header({ iso3, name }: { iso3: string; name: string }) {
       <h2>
         {data && <Flag iso2={data.iso2} />} {name}
       </h2>
-      <WatchButton iso3={iso3} />
+      <div className="actions">
+        <WatchButton iso3={iso3} />
+        <button className="secondary" onClick={() => openPage(iso3)}>
+          Full country page
+        </button>
+      </div>
       {isError && !data && <p className="muted">Could not load this country. Retrying with the next update.</p>}
+      <Score iso3={iso3} />
+    </header>
+  );
+}
+
+/** How tense the news about a country is, in the period chosen on Today. */
+export function Score({ iso3 }: { iso3: string }) {
+  const { window } = useTracker();
+  const { data } = useCountry(iso3);
+  return (
+    <>
       {data && data.score === null && (
         <p className="muted">
           <strong>Not enough data</strong>
@@ -87,7 +103,7 @@ function Header({ iso3, name }: { iso3: string; name: string }) {
           </span>
         </p>
       )}
-    </header>
+    </>
   );
 }
 
@@ -100,7 +116,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-function Mix({ iso3 }: { iso3: string }) {
+export function Mix({ iso3 }: { iso3: string }) {
   const { data } = useCountry(iso3);
   if (!data) return null;
   const most = Math.max(1, ...Object.values(data.mix));
@@ -175,7 +191,8 @@ function TopEvents({ iso3 }: { iso3: string }) {
   );
 }
 
-function Relations({ iso3 }: { iso3: string }) {
+/** `open` says what choosing another country does; by default this panel moves to it. */
+export function Relations({ iso3, open }: { iso3: string; open?: (iso3: string) => void }) {
   const { data } = useCountry(iso3);
   if (!data) return null;
   const { hostile, friendly } = data;
@@ -184,8 +201,8 @@ function Relations({ iso3 }: { iso3: string }) {
       {hostile.length + friendly.length === 0 && (
         <p className="muted">No other country appears in 5 or more events with this one.</p>
       )}
-      {hostile.length > 0 && <Pairs title="Most hostile" iso3={iso3} pairs={hostile} />}
-      {friendly.length > 0 && <Pairs title="Most cooperative" iso3={iso3} pairs={friendly} />}
+      {hostile.length > 0 && <Pairs title="Most hostile" open={open} iso3={iso3} pairs={hostile} />}
+      {friendly.length > 0 && <Pairs title="Most cooperative" open={open} iso3={iso3} pairs={friendly} />}
       {hostile.length + friendly.length > 0 && (
         <p className="muted note">Average event tone from −10 (hostile) to +10 (cooperative).</p>
       )}
@@ -193,7 +210,9 @@ function Relations({ iso3 }: { iso3: string }) {
   );
 }
 
-function Pairs({ title, iso3, pairs }: { title: string; iso3: string; pairs: Pair[] }) {
+type PairsProps = { title: string; iso3: string; pairs: Pair[]; open?: (iso3: string) => void };
+
+function Pairs({ title, iso3, pairs, open }: PairsProps) {
   const { select, openPair } = useTracker();
   return (
     <>
@@ -201,7 +220,7 @@ function Pairs({ title, iso3, pairs }: { title: string; iso3: string; pairs: Pai
       <ul className="pairs">
         {pairs.map((p) => (
           <li key={p.iso3}>
-            <button onClick={() => select(p.iso3)}>
+            <button onClick={() => (open ?? select)(p.iso3)}>
               <Flag iso2={p.iso2} /> {p.name}
             </button>
             <button className="learn-link" aria-label={`History with ${p.name}`} onClick={() => openPair(iso3, p.iso3)}>
@@ -215,7 +234,7 @@ function Pairs({ title, iso3, pairs }: { title: string; iso3: string; pairs: Pai
   );
 }
 
-function KeyFacts({ iso3 }: { iso3: string }) {
+export function KeyFacts({ iso3 }: { iso3: string }) {
   const { data, isPending } = useFacts(iso3);
   const { openCompare } = useTracker();
   return (

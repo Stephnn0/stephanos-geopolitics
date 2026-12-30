@@ -1,7 +1,8 @@
 import { type CSSProperties, type KeyboardEvent, type ReactNode, useEffect, useRef, useState } from "react";
-import { BellIcon, BookIcon, CheckIcon, ClockIcon, FlagIcon, FlaskIcon, GaugeIcon, MapIcon, NewsIcon, PairIcon, ScalesIcon, ShipIcon, StampIcon, TargetIcon } from "../icons";
-import { useTracker } from "../state";
-import { LEVELS, nextStep, type Step, stepsOf, type Unit, UNITS } from "./steps";
+import { BellIcon, BookIcon, CheckIcon, ClockIcon, FlagIcon, FlagsIcon, FlaskIcon, GaugeIcon, MapIcon, NewsIcon, PairIcon, RankIcon, ScalesIcon, ShipIcon, StampIcon, TargetIcon } from "../icons";
+import { goToBlock } from "../country/facts";
+import { type Kind, useTracker } from "../state";
+import { LEVELS, nextStep, type Step, stepsOf, unitsOf } from "./steps";
 import { useRead } from "./progress";
 
 const ICONS: Record<string, () => ReactNode> = {
@@ -16,16 +17,24 @@ const ICONS: Record<string, () => ReactNode> = {
   "tool:analyses": FlaskIcon,
   "tool:watch": BellIcon,
   "tool:forecasts": TargetIcon,
+  "tool:pages": FlagsIcon,
 };
 /** How far each step swings from the middle, as a share of the trail's half width. Never 0, so a title always fits beside it. */
 const SWING = [-1, -0.5, 0.5, 1, 0.5, -0.5];
 
-/** Every lesson and tool as one trail, with the next step marked. */
+const KINDS: { key: Kind; label: string }[] = [
+  { key: "all", label: "Everything" },
+  { key: "tool", label: "Tools" },
+  { key: "lesson", label: "Lessons" },
+];
+
+/** The eight building blocks as one trail of lessons and tools, with the next step marked. */
 export function Path() {
-  const { level, setLevel } = useTracker();
+  const { level, setLevel, kind, setKind } = useTracker();
   const { read } = useRead();
   const [opened, setOpened] = useState<string | null>(null);
-  const next = nextStep(stepsOf(level), read);
+  const units = unitsOf(level, kind);
+  const next = nextStep(stepsOf(level, kind), read);
   const page = useRef<HTMLElement>(null);
 
   // Coming back: show the next step, not the top of a long page.
@@ -33,49 +42,61 @@ export function Path() {
     if (read.length > 0) page.current?.querySelector('[data-state="next"]')?.scrollIntoView?.({ block: "center" });
   }, []);
 
-  const count = (key: typeof level) => {
-    const steps = stepsOf(key);
-    return `${steps.filter((s) => read.includes(s.id)).length} of ${steps.length}`;
+  const done = (steps: Step[]) => steps.filter((s) => read.includes(s.id)).length;
+  const count = (steps: Step[]) => `${done(steps)} of ${steps.length}`;
+  const change = (set: () => void) => {
+    set();
+    setOpened(null);
+    page.current?.scrollTo?.(0, 0);
   };
   return (
     <main className="path" ref={page}>
       <div className="path-filter">
         <div role="group" aria-label="Level">
           {[{ key: "all" as const, label: "All" }, ...LEVELS].map(({ key, label }) => (
-            <button
-              key={key}
-              data-level={key}
-              aria-pressed={level === key}
-              onClick={() => {
-                setLevel(key);
-                setOpened(null);
-                page.current?.scrollTo?.(0, 0);
-              }}
-            >
+            <button key={key} data-level={key} aria-pressed={level === key} onClick={() => change(() => setLevel(key))}>
               {label}
-              <small>{count(key)}</small>
+              <small>{count(stepsOf(key, kind))}</small>
             </button>
           ))}
         </div>
       </div>
       <header>
         <h2>Your path</h2>
-        <p className="muted">Learn an idea, then use the tool that goes with it. Start anywhere, nothing is locked.</p>
+        <p className="muted">
+          Geopolitics is how eight things act on each other. Each block has lessons, which are round, and tools, which are
+          square. Start anywhere, nothing is locked.
+        </p>
+        <div className="segments" role="group" aria-label="Show">
+          {KINDS.map(({ key, label }) => (
+            <button key={key} aria-pressed={kind === key} onClick={() => change(() => setKind(key))}>
+              {label}
+            </button>
+          ))}
+        </div>
       </header>
-      {LEVELS.filter((l) => level === "all" || l.key === level).map(({ key, label, about }) => {
-        const left = stepsOf(key).filter((s) => !read.includes(s.id)).length;
+      <nav className="block-map" aria-label="Building blocks">
+        {units.map(({ key, title, Icon, steps }) => (
+          <button key={key} data-complete={done(steps) === steps.length} onClick={() => goToBlock(key)}>
+            <Icon />
+            <span>{title}</span>
+            <small>{count(steps)}</small>
+          </button>
+        ))}
+      </nav>
+      {units.map(({ key, title, about, Icon, steps }) => {
+        const left = steps.length - done(steps);
         return (
-          <section key={key} className="level" data-level={key} aria-label={label}>
-            <h2>{label}</h2>
-            <p className="muted">{about}</p>
-            {UNITS.filter((u) => u.level === key).map((unit) => (
-              <Trail key={unit.title} unit={unit} read={read} next={next} opened={opened} setOpened={setOpened} />
-            ))}
+          <section key={key} id={`block-${key}`} className="block" aria-label={title}>
+            <header>
+              <Icon />
+              <h2>{title}</h2>
+              <p>{about}</p>
+            </header>
+            <Trail steps={steps} read={read} next={next} opened={opened} setOpened={setOpened} />
             <p className="finish" data-complete={left === 0}>
-              <span className="disc">
-                <FlagIcon />
-              </span>
-              {left === 0 ? `${label} complete` : `${left} ${left === 1 ? "step" : "steps"} to finish ${label}`}
+              <FlagIcon />
+              {left === 0 ? `${title} complete` : `${left} ${left === 1 ? "step" : "steps"} to finish ${title}`}
             </p>
           </section>
         );
@@ -85,38 +106,32 @@ export function Path() {
 }
 
 type TrailProps = {
-  unit: Unit;
+  steps: Step[];
   read: string[];
   next: Step | null;
   opened: string | null;
   setOpened: (id: string | null) => void;
 };
 
-function Trail({ unit, read, next, opened, setOpened }: TrailProps) {
+function Trail({ steps, read, next, opened, setOpened }: TrailProps) {
   const swing = (i: number) => SWING[i % SWING.length];
   const done = (s: Step) => read.includes(s.id);
   return (
-    <>
-      <h3 className="unit">
-        {unit.title}
-        <span>
-          {unit.steps.filter(done).length} of {unit.steps.length}
-        </span>
-      </h3>
       <ol className="trail">
-        <svg viewBox={`-1 0 2 ${unit.steps.length}`} preserveAspectRatio="none" aria-hidden="true">
-          {unit.steps.slice(1).map((s, i) => {
+        <svg viewBox={`-1 0 2 ${steps.length}`} preserveAspectRatio="none" aria-hidden="true">
+          {steps.slice(1).map((s, i) => {
             const [from, to] = [swing(i), swing(i + 1)];
             return (
               <path
                 key={s.id}
-                data-done={done(unit.steps[i])}
+                data-done={done(steps[i])}
+                data-level={steps[i].level}
                 d={`M${from} ${i + 0.5}C${from} ${i + 1} ${to} ${i + 1} ${to} ${i + 1.5}`}
               />
             );
           })}
         </svg>
-        {unit.steps.map((s, i) => (
+        {steps.map((s, i) => (
           <StepItem
             key={s.id}
             step={s}
@@ -127,7 +142,6 @@ function Trail({ unit, read, next, opened, setOpened }: TrailProps) {
           />
         ))}
       </ol>
-    </>
   );
 }
 
@@ -158,13 +172,14 @@ function StepItem({ step, swing, state, open, setOpen }: StepProps) {
     setOpen(false);
     button.current?.focus();
   };
-  const StepIcon = state === "done" ? CheckIcon : (ICONS[step.id] ?? BookIcon);
+  const StepIcon = state === "done" ? CheckIcon : (ICONS[step.id] ?? (step.kind === "tool" ? RankIcon : BookIcon));
   const done = state === "done";
   const verb = step.kind === "lesson" ? (done ? "Read again" : "Start lesson") : done ? "Open again" : "Open tool";
   return (
     <li
       className="step"
       data-state={state}
+      data-level={step.level}
       data-kind={step.kind}
       data-side={swing < 0 ? "left" : "right"}
       data-open={open}

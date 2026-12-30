@@ -33,3 +33,11 @@ export const GaugeIcon = () => <Icon d="M3 14.5A7.25 7.25 0 1 1 17 14.5M10 12.5 
 export const FlaskIcon = () => <Icon d="M7.5 3H12.5M8.5 3V8L4 15.5A1.25 1.25 0 0 0 5.1 17.25H14.9A1.25 1.25 0 0 0 16 15.5L11.5 8V3M6.25 12.5H13.75" />;
 export const BellIcon = () => <Icon d="M10 3A4.5 4.5 0 0 1 14.5 7.5C14.5 12 16.5 13.5 16.5 13.5H3.5S5.5 12 5.5 7.5A4.5 4.5 0 0 1 10 3M8.5 16.5A1.75 1.75 0 0 0 11.5 16.5" />;
 export const TargetIcon = () => <Icon d="M10 2.75A7.25 7.25 0 1 1 10 17.25 7.25 7.25 0 0 1 10 2.75M10 6.5A3.5 3.5 0 1 1 10 13.5 3.5 3.5 0 0 1 10 6.5M10 10H10.01" />;
+export const ColumnsIcon = () => <Icon d="M2.5 7.5 10 3 17.5 7.5ZM5 7.5V14M10 7.5V14M15 7.5V14M2.5 16.75H17.5M3.75 14H16.25" />;
+export const CoinIcon = () => <Icon d="M10 2.75A7.25 7.25 0 1 1 10 17.25 7.25 7.25 0 0 1 10 2.75M12.25 7.5C12.25 6.5 11.25 6 10 6S7.75 6.6 7.75 7.9 8.9 9.6 10 9.9 12.25 10.7 12.25 12.1 11.25 14 10 14 7.75 13.5 7.75 12.5M10 4.75V6M10 14V15.25" />;
+export const ShieldIcon = () => <Icon d="M10 2.75 16 5V9.5C16 13.25 13.5 16 10 17.25 6.5 16 4 13.25 4 9.5V5Z" />;
+export const GemIcon = () => <Icon d="M6 3.5H14L17.5 8 10 17 2.5 8ZM2.5 8H17.5M7.25 8 10 17 12.75 8 10 3.5Z" />;
+export const BoltIcon = () => <Icon d="M6 6H14V14H6ZM8 3.25V6M12 3.25V6M8 14V16.75M12 14V16.75M3.25 8H6M3.25 12H6M14 8H16.75M14 12H16.75" />;
+export const HourglassIcon = () => <Icon d="M5 3H15M5 17H15M6 3C6 7 9 8.5 9 10S6 13 6 17M14 3C14 7 11 8.5 11 10S14 13 14 17" />;
+export const FlagsIcon = () => <Icon d="M4 17.5V3M4 3.5H11.5L10 6.25 11.5 9H4M10.5 11H17L15.5 13.25 17 15.5H10.5V11" />;
+export const RankIcon = () => <Icon d="M4 17V11H8V17M8 17V4H12V17M12 17V8H16V17M2.5 17H17.5" />;

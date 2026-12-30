@@ -1,3 +1,4 @@
+import type { BlockKey } from "./blocks";
 /** Typed fetch functions for the local API. All times are UTC ISO 8601. */
 import type { AnalysisBody } from "./ach";
 
@@ -91,6 +92,35 @@ export type PairDetail = {
 
 /** When an outside dataset was downloaded. `stale` means the source could not be reached since. */
 export type Age = { fetched_at: string; stale: boolean };
+
+/** Slow facts. Each block is a list of [label, text]; paragraphs are split by a line break. */
+export type About = CountryRef & {
+  as_of: string;
+  long_name: string;
+  government: string;
+  capital: string;
+  founded: string;
+  background: string;
+  blocks: Record<BlockKey, [string, string][]>;
+};
+/** `as_of` is the date of the directory that lists this person; Wikidata gives `since` instead. */
+export type Leader = {
+  name: string;
+  office: string;
+  since: string | null;
+  party: string | null;
+  id: string | null;
+  source: string;
+  as_of: string | null;
+};
+export type Leaders = Age & { missing: string[]; people: Leader[] };
+
+export type Figure = { key: string; block: BlockKey; label: string; unit: string };
+export type Ranking = Age & {
+  metrics: Figure[];
+  metric: Figure;
+  countries: (CountryRef & { value: number; year: number; rank: number })[];
+};
 
 /** `chance` is 0 to 1, of 25 or more battle deaths that month. */
 export type ForecastMonth = { month: string; deaths: number; chance: number };
@@ -208,6 +238,19 @@ export const fetchHeadlines = (iso3: string, signal?: AbortSignal) =>
 
 export const fetchFacts = (iso3: string, signal?: AbortSignal) =>
   get<Fact[]>(`country/${iso3}/facts`, {}, signal);
+
+/** null: this app has no stored facts about the country. */
+export async function fetchAbout(iso3: string, signal?: AbortSignal): Promise<About | null> {
+  const resp = await fetch(`/api/country/${iso3}/about`, { signal });
+  if (resp.status === 404) return null;
+  if (!resp.ok) throw new Error(`about: HTTP ${resp.status}`);
+  return resp.json();
+}
+
+export const fetchLeaders = (iso3: string, signal?: AbortSignal) =>
+  get<Leaders>(`country/${iso3}/leaders`, {}, signal);
+
+export const fetchRanking = (key: string, signal?: AbortSignal) => get<Ranking>(`rankings/${key}`, {}, signal);
 
 export const fetchPair = (a: string, b: string, signal?: AbortSignal) =>
   get<PairDetail>(`pair/${a}/${b}`, {}, signal);

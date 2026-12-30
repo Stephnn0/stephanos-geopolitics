@@ -152,5 +152,6 @@
 .unsaved { position: sticky; top: 0; z-index: var(--above); justify-content: start; border: 1px solid var(--accent); }
 .unsaved p { flex-basis: 100%; }
 .saved strong { color: var(--accent); font-size: var(--small); }
-/* Four choices on the narrowest phones: give each only the width its name needs */
-@media (max-width: 359px) { .world > .segments { grid-auto-columns: auto; } .world > .segments button { padding: 0 var(--s1); font-size: 0.9375rem; } }
+/* Five choices do not fit in one row on a phone, so they take two */
+@media (max-width: 767px) { .world > .segments { display: flex; flex-wrap: wrap; } .world > .segments button { flex: 1 1 30%; padding: 0 var(--s2); } }
+@media (max-width: 359px) { .tabs button { font-size: 0.6875rem; } }

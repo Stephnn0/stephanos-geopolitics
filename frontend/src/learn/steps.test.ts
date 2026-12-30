@@ -1,5 +1,17 @@
+import { BLOCKS } from "../blocks";
 import { LESSONS } from "./lessons";
-import { LEVELS, nextStep, STEPS, stepsOf, UNITS } from "./steps";
+import { nextStep, STEPS, stepsOf, UNITS } from "./steps";
+
+test("the path is made of the eight building blocks, between an introduction and practice", () => {
+  expect(UNITS.map((u) => u.key)).toEqual(["start", ...BLOCKS.map((b) => b.key), "practice"]);
+});
+
+test("every block has something to learn and something to use", () => {
+  for (const u of UNITS) {
+    expect(u.steps.some((s) => s.kind === "lesson"), u.key).toBe(true);
+    expect(u.steps.some((s) => s.kind === "tool"), u.key).toBe(true);
+  }
+});
 
 test("every lesson is on the path once, at its own level", () => {
   const lessons = STEPS.filter((s) => s.kind === "lesson");
@@ -9,20 +21,26 @@ test("every lesson is on the path once, at its own level", () => {
 
 test("every feature is on the path", () => {
   const places = STEPS.flatMap((s) => (s.kind === "tool" ? [Object.values(s.open).join(" ")] : []));
-  for (const place of ["history", "monitor latest", "monitor countries", "world pair", "world compare", "world straits", "world overview", "notebook analyses", "notebook forecasts"]) {
+  for (const place of ["countries", "history", "monitor latest", "monitor countries", "world pair", "world compare", "world straits", "world overview", "notebook analyses", "notebook forecasts"]) {
     expect(places).toContain(place);
+  }
+  expect(places.filter((p) => p.startsWith("world rankings")).length).toBeGreaterThan(3);
+});
+
+test("ids are unique, and inside a block the levels go up", () => {
+  expect(new Set(STEPS.map((s) => s.id)).size).toBe(STEPS.length);
+  const rank = { beginner: 0, intermediate: 1, advanced: 2 };
+  for (const u of UNITS) {
+    const levels = u.steps.map((s) => rank[s.level]);
+    expect(levels, u.key).toEqual([...levels].sort());
   }
 });
 
-test("ids are unique, and levels run from beginner to advanced", () => {
-  expect(new Set(STEPS.map((s) => s.id)).size).toBe(STEPS.length);
-  const order = UNITS.map((u) => LEVELS.findIndex((l) => l.key === u.level));
-  expect(order).toEqual([...order].sort());
-});
-
-test("a filter keeps one level", () => {
-  expect(stepsOf("all")).toEqual(STEPS);
-  expect(new Set(stepsOf("advanced").map((s) => s.level))).toEqual(new Set(["advanced"]));
+test("filters combine a level with lessons or tools", () => {
+  expect(stepsOf("all", "all")).toEqual(STEPS);
+  const some = stepsOf("advanced", "tool");
+  expect(some.length).toBeGreaterThan(0);
+  expect(some.every((s) => s.level === "advanced" && s.kind === "tool")).toBe(true);
 });
 
 test("the next step is the first one not done", () => {

@@ -1,3 +1,4 @@
+import { figure, fullDay } from "./format";
 import { chanceWord, ago, amount, signed, titleCase, chance, dayLabel, monthLabel, ordinal } from "./format";
 
 test("ago", () => {
@@ -53,4 +54,15 @@ test("every percentage has its ICD 203 word", () => {
     "roughly even chance", "roughly even chance", "roughly even chance", "likely", "likely",
     "very likely", "very likely", "almost certain", "almost certain",
   ]);
+});
+
+test("a figure is shown in its own unit", () => {
+  expect(figure(-0.526, "index")).toBe("\u22120.53");
+  expect(figure(1.2, "index")).toBe("+1.20");
+  expect(figure(35, "% of people")).toBe("35.0%");
+  expect(figure(1200, "m\u00b3")).toBe("1,200");
+});
+
+test("a full day has its year, and is not shifted", () => {
+  expect(fullDay("2022-09-13")).toBe("13 Sep 2022");
 });

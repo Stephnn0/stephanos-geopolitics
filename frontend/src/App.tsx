@@ -1,9 +1,10 @@
 import { type ReactNode, useEffect } from "react";
-import { ClockIcon, GlobeIcon, MapIcon, NoteIcon, PathIcon } from "./icons";
+import { ClockIcon, FlagsIcon, GlobeIcon, MapIcon, NoteIcon, PathIcon } from "./icons";
 import { notice } from "./panels/notice";
 import { PeriodBar } from "./panels/PeriodBar";
 import { TopBar } from "./panels/TopBar";
 import { useCountries, useLiveUpdates, useSignposts, useStatus } from "./queries";
+import { Countries } from "./sections/Countries";
 import { History } from "./sections/History";
 import { Learn } from "./sections/Learn";
 import { Monitor } from "./sections/Monitor";
@@ -14,6 +15,7 @@ import { useOverlay } from "./useOverlay";
 
 const ICONS: Record<Section, () => ReactNode> = {
   monitor: ClockIcon,
+  countries: FlagsIcon,
   world: GlobeIcon,
   notebook: NoteIcon,
   history: MapIcon,
@@ -22,7 +24,7 @@ const ICONS: Record<Section, () => ReactNode> = {
 
 /** On a phone only one of these fits at a time; wider screens show both. */
 const VIEWS = [
-  { key: "countries", label: "Countries" },
+  { key: "countries", label: "By country" },
   { key: "latest", label: "Latest events" },
 ] as const;
 
@@ -70,6 +72,7 @@ export function App() {
         )}
       </div>
       {today && <Monitor countries={countries.data} covered={covered} />}
+      {section === "countries" && <Countries countries={countries.data ?? []} />}
       {section === "world" && <World countries={countries.data ?? []} />}
       {section === "notebook" && <Notebook countries={countries.data ?? []} />}
       {section === "history" && <History />}
