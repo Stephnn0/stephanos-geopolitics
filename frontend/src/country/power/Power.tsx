@@ -1,8 +1,9 @@
 import { type CSSProperties, type ReactNode, useLayoutEffect, useRef, useState } from "react";
-import type { About, Chamber, Government, Leader } from "../../api";
+import type { About, Chamber, FaceCredit, Government, Leader } from "../../api";
 import { fullDay } from "../../format";
 import { BallotIcon, CoinIcon, ColumnsIcon, CrownIcon, FlagIcon, GlobeIcon, PeopleIcon, PersonIcon, ScalesIcon, ShieldIcon, StarIcon } from "../../icons";
-import { useLeaders } from "../../queries";
+import { useFaces, useLeaders } from "../../queries";
+import { Credits, Face } from "../Face";
 import { allParties, due, groups, halfCircle, type Link, type Node, type NodeId, picture, type Say } from "./model";
 import { partyColor } from "./parties";
 import { type Boxes, type Line, route } from "./route";
@@ -12,6 +13,7 @@ const SAY: Record<Say, string> = { leads: "Holds the power", limited: "Limited p
 /** How a country is governed, drawn: who holds power, who only represents it, and who chooses whom. */
 export function Power({ about }: { about: About }) {
   const { data } = useLeaders(about.iso3);
+  const { data: faces } = useFaces(about.iso3);
   const system = about.system;
   const [over, setOver] = useState<NodeId | null>(null);
   const [picked, setPicked] = useState<NodeId | null>(null);
@@ -24,7 +26,7 @@ export function Power({ about }: { about: About }) {
     return (
       found && (
         <Part
-          key={id} node={found} system={system} links={view.links.filter((l) => l.to === id)} picked={picked === id}
+          key={id} node={found} face={found.person ? faces?.[found.person.name] : undefined} system={system} links={view.links.filter((l) => l.to === id)} picked={picked === id}
           faded={active !== null && active !== id && !near.has(id)}
           onPick={() => setPicked(picked === id ? null : id)} onOver={(on) => setOver(on ? id : null)}
         >
@@ -42,7 +44,7 @@ export function Power({ about }: { about: About }) {
       <p className="power-idea">{view.idea}</p>
       <Board links={view.links} active={active} rerun={data}>
         {node("above")}
-        <div className="power-middle">{middle.map((id) => node(id, (id === "cabinet" || (id === "state" && system.kind === "council")) && <Ministries ministers={view.ministers} system={system} />))}</div>
+        <div className="power-middle">{middle.map((id) => node(id, (id === "cabinet" || (id === "state" && system.kind === "council")) && <Ministries ministers={view.ministers} system={system} faces={faces} />))}</div>
         {node("parliament", system.chambers.map((c) => <House key={c.name} chamber={c} iso3={about.iso3} parties={allParties(system.chambers)} only={c.name === system.parliament} />))}
         {node("courts", <>
           {system.courts.map((c) => <Court key={c.name} {...c} />)}
@@ -63,9 +65,9 @@ export function Power({ about }: { about: About }) {
       </ul>
       {system.note && <p className="muted note">{system.note}</p>}
       <p className="muted note">
-        A simplified picture of the rules, not of how freely they are followed. Offices, seats and courts are from the CIA World
-        Factbook of {fullDay(about.as_of)}, with some corrected by hand. Names come from the same live sources as the People tab.
+        The rules, not how freely they are followed. CIA World Factbook, {fullDay(about.as_of)}, with some corrected by hand.
       </p>
+      <Credits faces={faces} names={data?.people.map((p) => p.name) ?? []} />
     </section>
   );
 }
@@ -120,16 +122,16 @@ function Board({ links, active, rerun, children }: { links: Link[]; active: Node
 
 const kindOf = (l: Link) => (l.from === "voters" ? "votes" : /dismiss|veto|strike|impeach|question|overrule|controls/.test(l.label) ? "checks" : "names");
 
-type PartProps = { node: Node; system: Government; links: Link[]; picked: boolean; faded: boolean; onPick: () => void; onOver: (on: boolean) => void; children?: ReactNode };
+type PartProps = { node: Node; face: FaceCredit | undefined; system: Government; links: Link[]; picked: boolean; faded: boolean; onPick: () => void; onOver: (on: boolean) => void; children?: ReactNode };
 
-function Part({ node: { id, title, say, person, text }, system, links, picked, faded, onPick, onOver, children }: PartProps) {
+function Part({ node: { id, title, say, person, text }, face, system, links, picked, faded, onPick, onOver, children }: PartProps) {
   return (
     <article
       className="power-part" data-part={id} data-say={say} data-faded={faded} data-picked={picked}
       onPointerEnter={(e) => e.pointerType === "mouse" && onOver(true)} onPointerLeave={() => onOver(false)}
     >
       <header>
-        <span className="power-icon"><PartIcon id={id} system={system} /></span>
+        {person && face ? <Face name={person.name} credit={face} /> : <span className="power-icon"><PartIcon id={id} system={system} /></span>}
         <div>
           <h4><button aria-pressed={picked} onClick={onPick}>{title}</button></h4>
           {person && <strong>{person.name}</strong>}
@@ -209,14 +211,14 @@ const PORTFOLIOS: [RegExp, string, () => ReactNode][] = [
   [/interior|home|internal/i, "Interior", FlagIcon],
 ];
 
-function Ministries({ ministers, system: { departments, agencies } }: { ministers: Leader[]; system: Government }) {
+function Ministries({ ministers, system: { departments, agencies }, faces }: { ministers: Leader[]; system: Government; faces: Record<string, FaceCredit> | undefined }) {
   return (
     <>
       {ministers.length > 0 && (
         <ul className="power-ministers">
           {ministers.map((m) => {
             const [, label, Mark] = PORTFOLIOS.find(([office]) => office.test(m.office)) ?? [null, m.office, PersonIcon];
-            return <li key={m.name + m.office} title={m.office}><Mark /><span>{label}</span><b>{m.name}</b></li>;
+            return <li key={m.name + m.office} title={m.office}>{faces?.[m.name] ? <Face name={m.name} credit={faces[m.name]} /> : <Mark />}<span>{label}</span><b>{m.name}</b></li>;
           })}
         </ul>
       )}

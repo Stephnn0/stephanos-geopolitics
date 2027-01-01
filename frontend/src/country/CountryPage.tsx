@@ -1,45 +1,53 @@
 import { type ReactNode, useState } from "react";
 import type { About, CountryRef } from "../api";
-import { type Block, type BlockKey, BLOCKS } from "../blocks";
+import { type BlockKey, BLOCKS } from "../blocks";
+import { RED } from "../categories";
+import { LineChart } from "../charts/LineChart";
 import { Flag } from "../flags";
-import { fullDay } from "../format";
-import { HeadlineList, KeyFacts, Mix, Relations, Score, TopEvents } from "../panels/CountryParts";
+import { fullDay, monthLabel } from "../format";
+import { HeadlineList, Mix, Relations, Score, TopEvents } from "../panels/CountryParts";
 import { Forecast } from "../panels/Forecast";
 import { Loading } from "../panels/Loading";
 import { Modal } from "../panels/Modal";
 import { PeopleNow } from "../panels/PeopleNow";
 import { Sanctions } from "../panels/Sanctions";
 import { CountrySignposts } from "../panels/Signposts";
-import { useAbout } from "../queries";
+import { useAbout, usePast, useSeries } from "../queries";
 import { useTracker } from "../state";
 import { CountryTabs } from "./CountryTabs";
-import { neighbours, short } from "./facts";
+import { Facts, LongText } from "./FactSheet";
+import { Trade } from "./figures/Bars";
+import { Companies } from "./figures/Companies";
+import { Figures, Sectors } from "./figures/Figures";
+import { FIGURES } from "./figures/model";
+import { shares } from "./figures/shares";
+import { Timeline } from "./history/Timeline";
 import { Leaders } from "./Leaders";
 import { Past } from "./Past";
+import { PlacesMap } from "./places/PlacesMap";
 import { Power } from "./power/Power";
+import { ResourceSites } from "./resources/ResourceSites";
+import { categoryOf } from "./tabs";
 
 type Props = { iso3: string; countries: CountryRef[] };
 
-/** One country over the globe, split into tabs. Only the open tab asks for its data. */
+/** One country over the globe, in five categories. Only the open part asks for its data. */
 export function CountryPage({ iso3, countries }: Props) {
   const { tab, select } = useTracker();
-  const [year, setYear] = useState<number | null>(null); // shared by the tabs that look back
+  const [year, setYear] = useState<number | null>(null); // shared by the parts that look back
   const { data: about } = useAbout(iso3);
   const country = countries.find((c) => c.iso3 === iso3) ?? about;
+  const name = country?.name ?? iso3;
   const past = { iso3, year, onYear: setYear };
   const block = BLOCKS.find((b) => b.key === tab);
   return (
-    <Modal
-      title={country?.name ?? iso3} mark={country && <Flag iso2={country.iso2} />} wide part={tab}
-      tools={<CountryTabs />} onClose={() => select(null)}
-    >
-      <div id="country-tab" className="nation" role="tabpanel" aria-labelledby={`tab-${tab}`} tabIndex={-1}>
+    <Modal title={name} mark={country && <Flag iso2={country.iso2} />} wide part={tab} tools={<CountryTabs />} onClose={() => select(null)}>
+      <div id="country-tab" className="nation" role="tabpanel" aria-labelledby={`tab-${categoryOf(tab).key}`} tabIndex={-1}>
         {tab === "overview" && <Overview iso3={iso3} />}
         {tab === "news" && <div className="columns"><TopEvents iso3={iso3} /><HeadlineList iso3={iso3} /></div>}
         {tab === "events" && <Past {...past} show="events" />}
         {tab === "people" && <><Leaders iso3={iso3} /><div className="columns"><PeopleNow iso3={iso3} /><Past {...past} show="people" /></div></>}
-        {tab === "sources" && <><Past {...past} show="websites" /><FactsSource about={about} /></>}
-        {block && <BlockSection block={block} iso3={iso3} countries={countries} />}
+        {block && <BlockPart block={block.key} iso3={iso3} name={name} countries={countries} />}
       </div>
     </Modal>
   );
@@ -66,19 +74,6 @@ function FactsState({ iso3 }: { iso3: string }) {
   return about === null ? <p className="muted">This app has no stored facts about this place. The live parts still work.</p> : null;
 }
 
-function FactsSource({ about }: { about: About | null | undefined }) {
-  if (!about) return null;
-  return (
-    <section aria-label="Country facts">
-      <h3>Country facts</h3>
-      <p>
-        The CIA World Factbook, in the public domain, as it stood on {fullDay(about.as_of)}. It has since closed, so these
-        are no longer updated. The people, the forecast and the news come from sources that are.
-      </p>
-    </section>
-  );
-}
-
 const upper = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 function Glance({ about }: { about: About }) {
@@ -96,7 +91,7 @@ function Glance({ about }: { about: About }) {
             <div key={label}>
               <dt>{label}</dt>
               <dd>
-                <LongText text={text} />
+                <LongText text={text} most={120} />
               </dd>
             </div>
           ))}
@@ -105,105 +100,85 @@ function Glance({ about }: { about: About }) {
   );
 }
 
-type BlockProps = { block: Block; iso3: string; countries: CountryRef[] };
+/** Stored facts that a yearly figure repeats, with that figure. */
+const IN_FIGURES: Record<string, string> = { Unemployment: "jobless", "Military spending": "military_share", "Internet users": "online" };
+const TRADE = ["Sells", "Sells to", "Buys", "Buys from"];
 
-function BlockSection({ block: { key, about: meaning }, iso3, countries }: BlockProps) {
+/** One building block: its pictures first, then what is stored about it. */
+function BlockPart({ block, iso3, name, countries }: { block: BlockKey; iso3: string; name: string; countries: CountryRef[] }) {
+  const { goTo, openCompare } = useTracker();
   const { data: about } = useAbout(iso3);
-  const rows = about?.blocks[key] ?? [];
-  return (
-    <>
-      <p className="muted">{meaning}</p>
-      <FactsState iso3={iso3} />
-      {key === "history" && about?.background && (
-        <div className="prose">
-          <LongText text={about.background} most={700} />
-        </div>
-      )}
-      {key === "power" && about?.system && <Power about={about} />}
-      {about && rows.length === 0 && <p className="muted">No facts are stored for this block.</p>}
-      {rows.length > 0 && (
-        <dl className="fact-list">
-          {rows.map(([name, text]) => (
-            <div key={name}>
-              <dt>{name}</dt>
-              <dd>
-                {name === "Neighbours" ? <Neighbours text={text} countries={countries} /> : <LongText text={text} />}
-              </dd>
-            </div>
-          ))}
-        </dl>
-      )}
-      <Live block={key} iso3={iso3} />
-    </>
-  );
-}
-
-/** What each block has beyond stored facts: live figures and the tool that goes with it. */
-function Live({ block, iso3 }: { block: BlockKey; iso3: string }) {
-  const { goTo } = useTracker();
+  const rows = about?.blocks[block] ?? [];
+  const row = (label: string) => rows.find(([l]) => l === label)?.[1];
   const rank = (metric: string, text: string) => (
-    <button className="secondary" onClick={() => goTo({ section: "world", worldView: "rankings", metric })}>
-      {text}
-    </button>
+    <button className="secondary" onClick={() => goTo({ section: "globe", layer: "rankings", metric })}>{text}</button>
   );
-  const parts: Record<BlockKey, ReactNode> = {
+  const pictures: Record<BlockKey, ReactNode> = {
+    geography: <><PlacesMap key={iso3} iso3={iso3} name={name} /><Figures iso3={iso3} block="geography" /></>,
+    power: about?.system && <Power about={about} />,
+    economics: <><Figures iso3={iso3} block="economics" /><TradeParts iso3={iso3} row={row} countries={countries} /></>,
+    security: <><Figures iso3={iso3} block="security" /><div className="columns"><Forecast iso3={iso3} /><ConflictNews iso3={iso3} /></div></>,
+    resources: <ResourceSites iso3={iso3} name={name} />,
+    technology: <><Companies iso3={iso3} /><Figures iso3={iso3} block="technology" /></>,
+    history: <Timeline iso3={iso3} />,
+    relations: <div className="columns"><Relations iso3={iso3} /><Sanctions iso3={iso3} /></div>,
+  };
+  const next: Record<BlockKey, ReactNode> = {
     geography: rank("area", "Rank countries by size"),
     power: rank("voice", "Rank countries by say in government"),
-    economics: <KeyFacts iso3={iso3} />,
-    security: (
-      <>
-        <Forecast iso3={iso3} />
-        <CountrySignposts iso3={iso3} />
-      </>
-    ),
+    economics: <>{rank("gdp", "Rank countries by economy")}<button className="secondary" onClick={() => openCompare([iso3])}>Compare with other countries</button></>,
+    security: <CountrySignposts iso3={iso3} />,
     resources: rank("rents", "Rank countries by resource income"),
     technology: rank("research", "Rank countries by research"),
-    history: (
-      <button className="secondary" onClick={() => goTo({ section: "history" })}>
-        See borders change on the maps
-      </button>
-    ),
-    relations: (
-      <>
-        <Relations iso3={iso3} />
-        <Sanctions iso3={iso3} />
-      </>
-    ),
+    history: <button className="secondary" onClick={() => goTo({ section: "history" })}>See borders change on the maps</button>,
+    relations: null,
   };
-  return <div className="live">{parts[block]}</div>;
-}
-
-function Neighbours({ text, countries }: { text: string; countries: CountryRef[] }) {
-  const { visit } = useTracker();
   return (
-    <ul className="neighbours">
-      {neighbours(text, countries).map(({ country, text: km }) => (
-        <li key={country?.iso3 ?? km}>
-          {country && (
-            <button onClick={() => visit(country.iso3)}>
-              <Flag iso2={country.iso2} /> {country.name}
-            </button>
-          )}{" "}
-          <small>{km}</small>
-        </li>
-      ))}
-    </ul>
+    <>
+      {pictures[block]}
+      <FactsState iso3={iso3} />
+      {block === "history" && about?.background && (
+        <details className="more-facts"><summary>The story in short</summary><div className="prose"><LongText text={about.background} most={700} /></div></details>
+      )}
+      {rows.length > 0 && (block in FIGURES
+        ? <FactsBesideFigures iso3={iso3} rows={rows.filter(([l]) => !TRADE.includes(l))} countries={countries} />
+        : <Facts rows={rows} countries={countries} />)}
+      <div className="live">{next[block]}</div>
+      {about && rows.length > 0 && <p className="muted note">Facts: CIA World Factbook, {fullDay(about.as_of)}. It has closed and is no longer updated.</p>}
+    </>
   );
 }
 
-function LongText({ text, most = 260 }: { text: string; most?: number }) {
-  const [all, setAll] = useState(false);
-  const start = short(text, most);
+/** Without the facts that the yearly figures already show, when there are figures. */
+function FactsBesideFigures({ iso3, rows, countries }: { iso3: string; rows: [string, string][]; countries: CountryRef[] }) {
+  const { data } = useSeries(iso3);
+  return <Facts rows={rows.filter(([label]) => !data?.figures[IN_FIGURES[label]])} countries={countries} />;
+}
+
+function TradeParts({ iso3, row, countries }: { iso3: string; row: (label: string) => string | undefined; countries: CountryRef[] }) {
+  const to = shares(row("Sells to") ?? "");
+  const from = shares(row("Buys from") ?? "");
+  const most = Math.max(1, ...[to, from].flatMap((s) => s?.parts.map((p) => p.percent) ?? []));
   return (
-    <>
-      {(all || !start ? text : start).split("\n").map((line, i) => (
-        <p key={i}>{line}</p>
-      ))}
-      {start && (
-        <button className="text-link" aria-expanded={all} onClick={() => setAll(!all)}>
-          {all ? "Show less" : "Show all"}
-        </button>
-      )}
-    </>
+    <div className="share-grid">
+      <Sectors iso3={iso3} />
+      {to && <Trade iso3={iso3} title="Sells to" parts={to.parts} year={to.year} what={row("Sells")} countries={countries} most={most} />}
+      {from && <Trade iso3={iso3} title="Buys from" parts={from.parts} year={from.year} what={row("Buys")} countries={countries} most={most} />}
+    </div>
+  );
+}
+
+function ConflictNews({ iso3 }: { iso3: string }) {
+  const { data } = usePast(iso3);
+  if (!data?.months.length) return null;
+  return (
+    <section aria-label="Bad news since 2020">
+      <h3>Bad news since 2020</h3>
+      <p className="muted">Violence, threats and pressure on a normal day.</p>
+      <LineChart
+        label="Bad news on a normal day, by month" labels={data.months.map((m) => monthLabel(m.month))}
+        series={[{ name: "Bad news", color: RED, values: data.months.map((m) => m.bad) }]}
+      />
+    </section>
   );
 }

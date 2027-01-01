@@ -28,7 +28,6 @@ test("one table per domain, with the year and rank under each value", async () =
   const table = within(await screen.findByRole("table", { name: "Economy" }));
   expect(table.getAllByRole("columnheader").map((h) => h.textContent)).toEqual(["", expect.stringContaining("United States"), expect.stringContaining("China")]);
   expect(table.getAllByRole("cell")[0].textContent).toBe("$25 trillion2025, 2nd of 180");
-  expect(screen.getByText(/There is no overall score/)).toBeTruthy();
 });
 
 test("a missing value says so", async () => {

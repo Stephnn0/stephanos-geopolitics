@@ -6,8 +6,13 @@ export type Neighbour = { country: CountryRef | null; text: string };
 const OTHER_NAMES: Record<string, string> = {
   Burma: "Myanmar",
   "Democratic Republic of the Congo": "COD", "Republic of the Congo": "COG", "Cote d'Ivoire": "Ivory Coast", "Timor-Leste": "Timor Leste",
-  "The Gambia": "Gambia", "Holy See": "VAT", "Czech Republic": "CZE", Macedonia: "MKD", Netherlands: "NLD", "West Bank": "PSE", "Gaza Strip": "PSE", "North Korea": "PRK", "South Korea": "KOR",
+  "The Gambia": "Gambia", "Holy See": "VAT", "Czech Republic": "CZE", Macedonia: "MKD", Netherlands: "NLD", "West Bank": "PSE", "Gaza Strip": "PSE", "North Korea": "PRK", "South Korea": "KOR", "S. Korea": "KOR", "N. Korea": "PRK",
   "UAE": "ARE", "US": "USA", "UK": "GBR", "Czechia": "CZE", "Eswatini": "SWZ", "North Macedonia": "MKD",
+};
+
+export const countryNamed = (name: string, countries: CountryRef[]): CountryRef | undefined => {
+  const known = OTHER_NAMES[name] ?? name;
+  return countries.find((c) => c.name === known || c.name === name || c.iso3 === known);
 };
 
 /** "Ethiopia 867 km; Somalia 684 km" as countries that can be opened. */
@@ -18,8 +23,7 @@ export function neighbours(text: string, countries: CountryRef[]): Neighbour[] {
     .filter(Boolean)
     .map((part) => {
       const [, name, km] = part.match(/^(.*?)\s*(?:\([^)]*\)\s*)?([\d.,]+ km.*)$/) ?? [];
-      const known = OTHER_NAMES[name] ?? name;
-      const country = countries.find((c) => c.name === known || c.name === name || c.iso3 === known);
+      const country = countryNamed(name, countries);
       return country ? { country, text: km } : { country: null, text: part };
     });
 }

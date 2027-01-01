@@ -7,14 +7,14 @@ from fastapi import APIRouter, HTTPException, Request
 
 from app.countries import country_info
 from app.daily import pair_history
-from app.db import conflicts_near, events_between
+from app.datasets import DatasetClient
+from app.db import events_between
 from app.evidence import with_outlets
 from app.factbook import AS_OF, about, traits
-from app.routes.deps import Db, KnownCountry, Window, age, known_country, load
-from app.sources.gpr import RISK
+from app.resources import resources
+from app.routes.deps import Db, KnownCountry, age, known_country, load
 from app.sources.leaders import HEADS, MINISTERS, cabinet_of, pick
 from app.sources.ofac import SANCTIONS
-from app.sources.portwatch import CHOKEPOINTS
 from app.sources.profile import WORLD_BANK, build, displaced_people
 from app.sources.rankings import METRICS, rank
 from app.sources.views import FORECASTS
@@ -48,19 +48,6 @@ async def country_forecast(iso3: KnownCountry, request: Request) -> dict:
     return {**age(loaded), "months": coming(loaded.value.get(iso3, []))}
 
 
-@router.get("/forecasts")
-async def forecasts(request: Request) -> dict:
-    """Every country's nearest forecast month, highest chance first."""
-    loaded = await load(request, FORECASTS)
-    nearest = [
-        {**country_info(iso3), **months[0]}
-        for iso3, all_months in loaded.value.items()
-        if (months := coming(all_months))
-    ]
-    nearest.sort(key=lambda c: (-c["chance"], -c["deaths"], c["name"]))
-    return {**age(loaded), "countries": nearest}
-
-
 @router.get("/country/{iso3}/sanctions")
 async def country_sanctions(iso3: KnownCountry, request: Request) -> dict:
     loaded = await load(request, SANCTIONS)
@@ -82,17 +69,29 @@ def country_about(iso3: KnownCountry) -> dict:
     return {**country_info(iso3), "as_of": AS_OF, **{k: v for k, v in found.items() if k != "leaders_page"}}
 
 
+@router.get("/country/{iso3}/resources")
+def country_resources(iso3: KnownCountry) -> dict:
+    """Power plants, data centers, mineral deposits, and oil and gas fields, with their places."""
+    return resources(iso3)
+
+
 @router.get("/country/{iso3}/leaders")
 async def country_leaders(iso3: KnownCountry, request: Request) -> dict:
     """Up to five people who run it now. `missing` names sources that could not be loaded."""
-    client = request.app.state.datasets
+    found = await leaders_of(iso3, request.app.state.datasets)
+    if "fetched_at" not in found:
+        raise HTTPException(503, "these sources are unavailable")
+    return found
+
+
+async def leaders_of(iso3: str, client: DatasetClient) -> dict:
     known = about(iso3) or {}
     page, government = known.get("leaders_page"), known.get("government", "")
     heads, cabinet = await asyncio.gather(client.get(HEADS), client.get(cabinet_of(page)) if page else _nothing())
     ministers = await client.get(MINISTERS)  # after the heads: Wikidata limits how much runs at once
     loaded = [d for d in (heads, cabinet, ministers) if d]
     if not loaded:
-        raise HTTPException(503, "these sources are unavailable")
+        return {"people": []}
     down = (("Wikidata", not (heads and ministers)), ("CIA World Leaders", bool(page) and not cabinet))
     return {
         **age(min(loaded, key=lambda d: d.fetched_at)),
@@ -148,35 +147,3 @@ async def rankings(key: str, request: Request) -> dict:
         "metric": next(m for m in shown if m["key"] == key),
         "countries": rank(loaded.value),
     }
-
-
-@router.get("/risk")
-async def risk(request: Request, iso3: str | None = None) -> dict:
-    """The world's risk index, and one country's if asked. `available` lists those that have one."""
-    if iso3 is not None:
-        known_country(iso3)
-    loaded = await load(request, RISK)
-    countries = loaded.value["countries"]
-    return {
-        **age(loaded),
-        "world": loaded.value["world"],
-        "country": countries.get(iso3),
-        "available": sorted(countries),
-    }
-
-
-NEAR_KM = 300
-
-
-@router.get("/chokepoints")
-async def chokepoints(window: Window, conn: Db, request: Request) -> dict:
-    """Straits and canals, most conflict news within NEAR_KM first."""
-    loaded = await load(request, CHOKEPOINTS)
-
-    def with_news(point: dict) -> dict:
-        count, events = conflicts_near(conn, window, point["lat"], point["lon"], NEAR_KM)
-        return {**point, "nearby_conflicts": count, "events": with_outlets(conn, events)}
-
-    points = await asyncio.to_thread(lambda: [with_news(p) for p in loaded.value])
-    points.sort(key=lambda p: -p["nearby_conflicts"])  # ties stay busiest first
-    return {**age(loaded), "chokepoints": points}

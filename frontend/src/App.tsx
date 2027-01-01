@@ -1,23 +1,17 @@
-import { type ReactNode, useEffect } from "react";
-import { GlobeIcon, MapIcon, RankIcon } from "./icons";
+import { useEffect, useState } from "react";
+import { Menu } from "./panels/Menu";
 import { notice } from "./panels/notice";
 import { TopBar } from "./panels/TopBar";
 import { useCountries, useLiveUpdates, useSignposts, useStatus } from "./queries";
 import { History } from "./sections/History";
 import { Home } from "./sections/Home";
-import { World } from "./sections/World";
-import { SECTIONS, type Section, useTracker } from "./state";
-
-const ICONS: Record<Section, () => ReactNode> = {
-  globe: GlobeIcon,
-  world: RankIcon,
-  history: MapIcon,
-};
+import { useTracker } from "./state";
 
 export function App() {
-  const { section, setSection, select, selected, panel, setPanel } = useTracker();
+  const { section, select, selected, panel, setPanel } = useTracker();
   const home = section === "globe";
   const open = home && (selected !== null || panel !== null);
+  const [menu, setMenu] = useState(false);
   const status = useStatus();
   const countries = useCountries();
   const signposts = useSignposts();
@@ -37,28 +31,18 @@ export function App() {
   const message = home && notice(status.data, status.isError);
   return (
     <div className="app">
-      <div className="top" inert={open}>
-        <TopBar met={signposts.data?.filter((s) => s.new).length} />
+      <div className="top" inert={open || menu}>
+        <TopBar met={signposts.data?.filter((s) => s.new).length} onMenu={() => setMenu(true)} />
         {message && (
           <p className="notice" role="status">
             {message}
           </p>
         )}
       </div>
-      {section === "globe" && <Home countries={countries.data} status={status.data} />}
-      {section === "world" && <World countries={countries.data ?? []} />}
-      {section === "history" && <History />}
-      <nav className="tabs" aria-label="Sections" inert={open}>
-        {SECTIONS.map(({ key, label }) => {
-          const SectionIcon = ICONS[key];
-          return (
-            <button key={key} aria-current={section === key ? "page" : undefined} onClick={() => setSection(key)}>
-              <SectionIcon />
-              {label}
-            </button>
-          );
-        })}
-      </nav>
+      <div className="section" inert={menu}>
+        {home ? <Home countries={countries.data} status={status.data} /> : <History />}
+      </div>
+      {menu && <Menu onClose={() => setMenu(false)} />}
     </div>
   );
 }

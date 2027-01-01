@@ -29,7 +29,7 @@ test("shows a flag and name for each country involved, which opens it", () => {
 
 test("a flag opens its country from any section", () => {
   const before = renderHook(useTracker).result.current;
-  act(() => before.setSection("world"));
+  act(() => before.setSection("history"));
   render(<Involved countries={[{ iso3: "FRA", iso2: "FR", name: "France" }]} />);
   act(() => screen.getByRole("button", { name: "France" }).click());
   const { section, selected } = renderHook(useTracker).result.current;

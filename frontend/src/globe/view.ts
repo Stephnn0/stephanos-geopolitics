@@ -20,8 +20,8 @@ export function turn(view: View, dx: number, dy: number, radius: number): View {
 }
 
 /** Zooms in or out around a point, given from the middle of the globe. */
-export function zoomBy(view: View, factor: number, x: number, y: number, radius: number): View {
-  const zoom = between(ZOOM.least, view.zoom * factor, ZOOM.most);
+export function zoomBy(view: View, factor: number, x: number, y: number, radius: number, most = ZOOM.most): View {
+  const zoom = between(ZOOM.least, view.zoom * factor, most);
   if (zoom === view.zoom) return view;
   const part = 1 - view.zoom / zoom;
   return { ...turn(view, -x * part || 0, -y * part || 0, radius), zoom };

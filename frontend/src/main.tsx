@@ -5,6 +5,8 @@ import "./globe.css";
 import "./pages.css";
 import "./country.css";
 import "./country/power/power.css";
+import "./country/resources/resources.css";
+import "./country/pictures.css";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";

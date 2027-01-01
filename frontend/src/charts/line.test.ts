@@ -15,3 +15,7 @@ test("a value with no neighbours becomes a dot", () => {
 test("the axis ends on a round number at or above the data", () => {
   expect([0, 0.4, 7, 38, 100, 101, 4396].map(niceMax)).toEqual([1, 0.5, 10, 50, 100, 200, 5000]);
 });
+
+test("values below zero are measured from the bottom of the axis", () => {
+  expect(segments([-10, 0, 10], 10, -10).line).toBe("M0 100L50 50L100 0");
+});

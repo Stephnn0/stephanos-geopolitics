@@ -18,6 +18,9 @@ beforeEach(() => {
   asked = [];
   vi.stubGlobal("fetch", async (url: string) => {
     asked.push(url);
+    if (url.startsWith("/api/countries")) return Response.json([{ iso3: "KEN", iso2: "KE", name: "Kenya" }]);
+    if (url === "/api/country/KEN/past") return Response.json({ years: [{ year: 2025, events: 4, conflicts: 1, score: null }], months: [] });
+    if (url === "/api/country/KEN/past/2025") return Response.json({ events: [], people: [], websites: [{ domain: "nation.africa", events: 3 }] });
     if (url.startsWith("/api/stories")) return Response.json([{ url: "https://site1.com/a", title: "A headline", domain: "site1.com", added_at: "2026-12-29T10:00:00Z" }, { url: "javascript:alert(1)", title: "Bad", domain: "x", added_at: "2026-12-29T10:00:00Z" }]);
     return reply ? Response.json(reply) : new Response("", { status: 503 });
   });
@@ -85,4 +88,11 @@ test("a failure is said plainly", async () => {
   reply = null;
   show();
   expect(await screen.findByText(/could not be loaded/)).toBeTruthy();
+});
+
+test("the websites that report on one country are here too", async () => {
+  show();
+  await screen.findByRole("option", { name: "Kenya" });
+  await userEvent.selectOptions(screen.getByRole("combobox", { name: "Websites reporting on" }), "Kenya");
+  expect(within(await screen.findByRole("list", { name: "Websites in 2025" })).getByText("nation.africa")).toBeTruthy();
 });

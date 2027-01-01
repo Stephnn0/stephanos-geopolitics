@@ -75,8 +75,32 @@ test("a country opens on its news from a list, and on its overview from elsewher
   const buttons = await start();
   await userEvent.click(buttons.getByRole("button", { name: "Bad news" }));
   await userEvent.click(await screen.findByRole("button", { name: /France/ }));
-  expect(screen.getByRole("tab", { name: "Latest news" }).getAttribute("aria-selected")).toBe("true");
+  expect(screen.getByRole("button", { name: "Latest news", pressed: true }).getAttribute("aria-pressed")).toBe("true");
   openPage("FRA");
-  expect(screen.getByRole("tab", { name: "Overview" }).getAttribute("aria-selected")).toBe("true");
+  expect(screen.getByRole("button", { name: "Overview", pressed: true }).getAttribute("aria-pressed")).toBe("true");
   expect(screen.getAllByRole("dialog")).toHaveLength(1);
+});
+
+test("the menu leads everywhere, and gives the keyboard back", async () => {
+  await start();
+  const button = screen.getByRole("button", { name: "Menu" });
+  await userEvent.click(button);
+  const items = () => within(screen.getByRole("navigation", { name: "Screens" })).getAllByRole("button");
+  expect(items().map((b) => b.textContent!.split(" ")[0])).toEqual(["Globe", "Compare", "Two", "Sources", "History"]);
+  expect(items().find((b) => b.getAttribute("aria-current"))!.textContent).toMatch(/^Globe/);
+  expect(document.querySelector(".section")!.hasAttribute("inert")).toBe(true);
+  await userEvent.keyboard("{Escape}");
+  expect(screen.queryByRole("dialog")).toBeNull();
+  expect(document.activeElement).toBe(button);
+  for (const [name, title] of [["Compare", "Compare countries"], ["Two countries", "How two countries get along"], ["Sources", "Sources"]]) {
+    await userEvent.click(screen.getByRole("button", { name: "Menu" }));
+    await userEvent.click(screen.getByRole("button", { name: new RegExp(`^${name}`) }));
+    expect(screen.getByRole("dialog", { name: title })).toBeTruthy();
+    await userEvent.keyboard("{Escape}"); // back to the globe
+    expect(screen.queryByRole("dialog")).toBeNull();
+  }
+  await userEvent.click(screen.getByRole("button", { name: "Menu" }));
+  await userEvent.click(screen.getByRole("button", { name: /^History maps/ }));
+  expect(tracker().section).toBe("history");
+  expect(screen.queryByRole("combobox")).toBeNull();
 });

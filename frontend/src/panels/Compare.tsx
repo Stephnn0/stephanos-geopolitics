@@ -18,11 +18,6 @@ export function Compare({ countries }: { countries: CountryScore[] }) {
   const { data, isPending } = useProfiles(compared);
   return (
     <section aria-label="Compare countries">
-      <h2>Compare countries</h2>
-      <p className="muted">
-        Yearly figures, often a year or two old. There is no overall score, because different kinds of power do not add
-        up.
-      </p>
       <ul className="chosen">
         {compared.map((iso3) => {
           const country = countries.find((c) => c.iso3 === iso3);

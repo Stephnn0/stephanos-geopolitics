@@ -10,12 +10,13 @@ import { Loading } from "../panels/Loading";
 import { Logo } from "../panels/Logo";
 import { MoodBar } from "../panels/MoodBar";
 import { usePast, usePastYear } from "../queries";
+import { PeopleList } from "./PeopleList";
 
 const TOP = 6;
 const AMBER = LEVELS[2].color;
 
 type Props = { iso3: string; show: "events" | "people" | "websites"; year: number | null; onYear: (year: number) => void };
-const TITLE = { events: "The news since 2020", people: "People named most since 2020", websites: "Websites behind the main events" };
+const TITLE = { events: "The news since 2020", people: "Named most since 2020", websites: "Websites behind the main events" };
 
 /** What the archive holds about a country, one kind of thing and one year at a time. */
 export function Past({ iso3, show, year: chosen, onYear }: Props) {
@@ -53,9 +54,6 @@ function Charts({ past: { months } }: { past: PastData }) {
   const labels = months.map((m) => monthLabel(m.month));
   return (
     <>
-      <p className="muted">
-        From one day a week, so counts are about a seventh of all news. Fair for comparing years.
-      </p>
       <div className="past-charts">
         <div>
           <h4>Events on a normal day</h4>
@@ -79,8 +77,7 @@ function Charts({ past: { months } }: { past: PastData }) {
         </div>
       </div>
       <p className="muted note">
-        Look at both. When a war starts, good and bad news often rise together, because talks and aid are news too.
-        Then the amount jumps and tension hardly moves.
+        Counted from one day a week.
       </p>
     </>
   );
@@ -93,7 +90,7 @@ function Year({ iso3, show, year }: { iso3: string; show: Props["show"]; year: P
       {show === "events" && <Tension year={year} />}
       {!data && (isPending ? <Loading label={`Loading ${year.year}`} rows={6} /> : <p className="muted">This year could not be loaded.</p>)}
       {data && (show === "events" ? <MainEvents year={year.year} events={data.events} />
-        : show === "people" ? <People year={year.year} people={data.people} />
+        : show === "people" ? <People iso3={iso3} year={year.year} people={data.people} />
         : <Websites year={year.year} websites={data.websites} />)}
     </>
   );
@@ -111,21 +108,16 @@ function Tension({ year: { score, events, conflicts } }: { year: PastYear }) {
   );
 }
 
-function People({ year, people }: { year: number; people: PastDetail["people"] }) {
+function People({ iso3, year, people }: { iso3: string; year: number; people: PastDetail["people"] }) {
   if (people.length === 0) return <p className="muted">No people are stored for {year}.</p>;
   return (
     <>
-      <ol className="people" aria-label={`People named most in ${year}`}>
-        {people.map((p) => (
-          <li key={p.name}>
-            <span>{p.name}</span>
-            <small>{p.weeks === 1 ? "1 week" : `${p.weeks} weeks`}</small>
-          </li>
-        ))}
-      </ol>
+      <PeopleList
+        iso3={iso3} year={year} label={`People named most in ${year}`} unit={["week", "weeks"]}
+        people={people.map((p) => ({ name: p.name, count: p.weeks }))}
+      />
       <p className="muted note">
-        Found by computer, so some are mistakes or only mentioned. The archive leaves out a few leaders
-        completely: Emmanuel Macron, Xi Jinping, Kim Jong Un, Mohammed bin Salman and Rishi Sunak.
+        Names are found by computer. The archive leaves out Emmanuel Macron, Xi Jinping, Kim Jong Un, Mohammed bin Salman and Rishi Sunak.
       </p>
     </>
   );

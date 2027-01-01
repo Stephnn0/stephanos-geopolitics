@@ -30,19 +30,18 @@ test("every component sees the same state", () => {
   expect(b.result.current.selected).toBeNull();
 });
 
-test("opening a pair shows it in the World section", () => {
+test("opening a pair shows it over the globe, in place of the country it came from", () => {
   const { result } = renderHook(useTracker);
-  expect([result.current.worldView, result.current.pair]).toEqual(["overview", ["USA", "CHN"]]);
+  act(() => result.current.openPage("FRA"));
   act(() => result.current.openPair("FRA", "DEU"));
-  expect(result.current.section).toBe("world");
-  expect([result.current.worldView, result.current.pair]).toEqual(["pair", ["FRA", "DEU"]]);
+  expect([result.current.section, result.current.selected, result.current.panel, result.current.pair]).toEqual(["globe", null, "pair", ["FRA", "DEU"]]);
 });
 
-test("comparing opens the World section with those countries", () => {
+test("comparing opens a comparison of those countries", () => {
   const { result } = renderHook(useTracker);
   act(() => result.current.openCompare(["FRA", "DEU"]));
-  expect([result.current.section, result.current.worldView, result.current.compared]).toEqual(
-    ["world", "compare", ["FRA", "DEU"]]);
+  expect([result.current.section, result.current.panel, result.current.compared]).toEqual(
+    ["globe", "compare", ["FRA", "DEU"]]);
 });
 
 test("a country opens from anywhere, and the Globe button goes back to the globe", () => {

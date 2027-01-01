@@ -1,17 +1,19 @@
-import { useQuery } from "@tanstack/react-query";
 import { type KeyboardEvent, type PointerEvent, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import type { CountryScore } from "../api";
 import { Flag } from "../flags";
-import { FilterIcon, MinusIcon, PlusIcon } from "../icons";
+import { figure, ordinal } from "../format";
+import { FilterIcon, MinusIcon, PlusIcon, RankIcon } from "../icons";
 import { CountrySearch } from "../panels/CountrySearch";
-import { useAbout, useLeaders, useTraits } from "../queries";
-import { useTracker } from "../state";
-import { COLORS, draw } from "./draw";
+import { useAbout, useLeaders, useRanking, useTraits } from "../queries";
+import { type Layer, useTracker } from "../state";
+import { draw } from "./draw";
 import { FilterPanel } from "./FilterPanel";
-import { anyPicked, fillsBy, FILTERS, groupOf } from "./filters";
+import { anyPicked, fillsBy, FILTERS, groupOf, matching, summary } from "./filters";
 import { glance } from "./glance";
-import { type Land, paint, readLands, type Source } from "./shapes";
+import { colorAt, rankFills, within } from "./ranking";
+import { RankingPanel } from "./RankingPanel";
 import { Tour } from "./Tour";
+import { useLands } from "./useLands";
 import { flight, landAt, projectionOf, turn, type View, viewOf, zoomBy, ZOOM } from "./view";
 
 const START: View = { lon: 15, lat: 22, zoom: 1 };
@@ -25,17 +27,10 @@ const ALONE = 20_000; // ms after the person last moved the globe before the new
 const CLICK = 5; // px a press may move and still be a click
 const still = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
-async function loadLands(signal: AbortSignal): Promise<{ lands: Land[]; colors: Map<string, number> }> {
-  const resp = await fetch("/countries.geojson", { signal });
-  if (!resp.ok) throw new Error(`countries.geojson: HTTP ${resp.status}`);
-  const lands = readLands((await resp.json()) as Source);
-  return { lands: lands.sort((a, b) => b.size - a.size), colors: paint(lands, COLORS.length) };
-}
-
 /** A globe to turn, zoom and point at. `children` stands down its right side. */
 export function Globe({ countries, children }: { countries: CountryScore[]; children?: ReactNode }) {
-  const { openPage, selected, panel, filtering, setFiltering, picked, colorBy } = useTracker();
-  const { data, isError, refetch } = useQuery({ queryKey: ["globe"], queryFn: ({ signal }) => loadLands(signal), staleTime: Infinity });
+  const { openPage, selected, panel, layer, setLayer, metric, picked, colorBy } = useTracker();
+  const { data, isError, refetch } = useLands();
   const [shown, setShown] = useState(lastShown);
   const [lit, setLit] = useState<string | null>(null);
   const touched = useRef(-Infinity);
@@ -46,13 +41,24 @@ export function Globe({ countries, children }: { countries: CountryScore[]; chil
   const motion = useRef(0); // the flight or glide under way
   const byCode = useMemo(() => new Map(countries.map((c) => [c.iso3, c])), [countries]);
 
-  const filtered = filtering || anyPicked(picked);
+  const ranked = layer === "rankings";
+  const filtered = layer === "filters" || anyPicked(picked);
   const traits = useTraits(filtered);
   const filter = FILTERS.find((f) => f.key === colorBy)!;
   const world = useMemo(() => traits.data && { countries, traits: traits.data.countries }, [countries, traits.data]);
-  const fills = useMemo(() => (filtered && world ? fillsBy(world, picked, filter) : null), [filtered, world, picked, filter]);
+  const ranking = useRanking(metric, ranked);
+  const rows = useMemo(() => {
+    const among = world && anyPicked(picked) ? new Set(matching(world, picked).map((c) => c.iso3)) : null;
+    return within(ranking.data?.countries ?? [], among);
+  }, [ranking.data, world, picked]);
+  const total = ranking.data?.countries.length ?? 0;
+  const fills = useMemo(() => {
+    if (ranked) return total ? rankFills(rows, total) : null;
+    return filtered && world ? fillsBy(world, picked, filter) : null;
+  }, [ranked, rows, total, filtered, world, picked, filter]);
   const chosen = Object.values(picked).flat().length;
-  const filterButton = useRef<HTMLButtonElement>(null);
+  const buttons = { rankings: useRef<HTMLButtonElement>(null), filters: useRef<HTMLButtonElement>(null) };
+  const closeLayer = (from: Layer) => { setLayer(null); buttons[from].current?.focus(); };
 
   const box = () => {
     const { clientWidth: width, clientHeight: height } = canvas.current!;
@@ -246,9 +252,10 @@ export function Globe({ countries, children }: { countries: CountryScore[]; chil
 
   const country = shown ? byCode.get(shown) : undefined;
   const name = country?.name ?? data?.lands.find((l) => l.iso3 === shown)?.name;
-  const group = shown && filtered && world ? groupOf(world, filter, shown) : undefined;
+  const standing = shown && ranked ? rows.find((r) => r.iso3 === shown) : undefined;
+  const group = shown && !ranked && filtered && world ? groupOf(world, filter, shown) : undefined;
   return (
-    <main className="globe" data-filtering={filtering} data-card={!!shown}>
+    <main className="globe" data-filtering={layer !== null} data-card={!!shown}>
       <h2 className="visually-hidden">Globe</h2>
       <canvas
         ref={canvas} tabIndex={0} role="application"
@@ -258,17 +265,27 @@ export function Globe({ countries, children }: { countries: CountryScore[]; chil
       <div className="globe-bar">
         <CountrySearch countries={countries} onPick={pick} />
         <button
-          ref={filterButton} className="filter-button" aria-expanded={filtering} data-on={chosen > 0}
-          aria-label={chosen ? `Filters, ${chosen} chosen` : "Filters"} onClick={() => setFiltering(!filtering)}
+          ref={buttons.rankings} className="filter-button" aria-label="Rankings" aria-expanded={ranked}
+          onClick={() => setLayer(ranked ? null : "rankings")}
         >
-          <FilterIcon /> Filters {chosen > 0 && <strong>{chosen}</strong>}
+          <RankIcon /> <span>Rankings</span>
+        </button>
+        <button
+          ref={buttons.filters} className="filter-button" aria-expanded={layer === "filters"} data-on={chosen > 0}
+          aria-label={chosen ? `Filters, ${chosen} chosen` : "Filters"} onClick={() => setLayer(layer === "filters" ? null : "filters")}
+        >
+          <FilterIcon /> <span>Filters</span> {chosen > 0 && <strong>{chosen}</strong>}
         </button>
       </div>
-      {filtering && (
-        <FilterPanel countries={countries} traits={traits} onPick={pick} onClose={() => { setFiltering(false); filterButton.current?.focus(); }} />
+      {ranked && (
+        <RankingPanel
+          ranking={ranking} rows={rows} shown={shown} onPick={pick} onClose={() => closeLayer("rankings")}
+          narrowed={FILTERS.map((f) => summary(f, picked)).filter(Boolean).join(" + ")}
+        />
       )}
+      {layer === "filters" && <FilterPanel countries={countries} traits={traits} onPick={pick} onClose={() => closeLayer("filters")} />}
       {children}
-      {data && !filtering && <Tour on={!selected && !panel} among={anyPicked(picked) ? fills : null} onShow={visit} />}
+      {data && !layer && <Tour on={!selected && !panel} among={anyPicked(picked) ? fills : null} onShow={visit} />}
       {!data && !isError && <p className="globe-message" role="status">Loading the globe</p>}
       {isError && (
         <p className="globe-message" role="alert">
@@ -279,6 +296,12 @@ export function Globe({ countries, children }: { countries: CountryScore[]; chil
         <section className="globe-card" aria-label={name} aria-live="polite">
           <h3>{country && <Flag iso2={country.iso2} />} {name}</h3>
           {group && <p className="card-group"><i style={{ background: group.color }} /> {group.label}</p>}
+          {standing && ranking.data && (
+            <p className="card-group">
+              <i style={{ background: colorAt(standing.rank, total) }} />
+              <span>{ranking.data.metric.label}: {figure(standing.value, ranking.data.metric.unit)}, {ordinal(standing.rank)} of {total}</span>
+            </p>
+          )}
           {country ? (
             <>
               <Details key={shown} iso3={shown} />

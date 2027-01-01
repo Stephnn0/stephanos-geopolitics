@@ -59,13 +59,6 @@ def test_country_forecast_leaves_out_months_that_have_passed(online):
     assert online.get("/api/country/XKX/forecast").json()["months"] == []
 
 
-def test_all_forecasts_highest_chance_first(online):
-    online.replies["api.viewsforecasting.org"] = views
-    rows = online.get("/api/forecasts").json()["countries"]
-    assert [(r["name"], r["chance"]) for r in rows] == [("Sudan", 0.8), ("Ukraine", 0.4), ("France", 0.0)]
-
-
 def test_forecasts_unavailable(online):
-    assert online.get("/api/forecasts").status_code == 503
     assert online.get("/api/country/UKR/forecast").status_code == 503
     assert online.get("/api/country/ZZZ/forecast").status_code == 404

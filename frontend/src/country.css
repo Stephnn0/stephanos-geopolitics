@@ -1,15 +1,14 @@
-/* A country: two rows of tabs, or one to swipe on a phone */
-.country-tabs { grid-column: 1 / -1; position: relative; display: flex; overflow-x: auto; margin: 0 calc(-1 * var(--edge)) calc(-1 * var(--s3)); padding-inline: var(--s2); scrollbar-width: none; mask-image: linear-gradient(90deg, #0000, #000 1.25rem calc(100% - 1.25rem), #0000); }
+/* A country: five tabs, one row to swipe on a phone, and the parts of the open tab */
+.country-tabs { grid-column: 1 / -1; position: relative; display: flex; overflow-x: auto; margin: 0 calc(-1 * var(--edge)); padding-inline: var(--s2); border-bottom: 1px solid var(--line); scrollbar-width: none; }
 .country-tabs button { flex: none; min-height: var(--row); padding: 0 var(--s3); border-bottom: 3px solid transparent; color: var(--muted); font-weight: 650; white-space: nowrap; }
 .country-tabs [aria-selected="true"] { border-color: var(--accent); color: var(--ink); }
 .country-tabs button:focus-visible { outline-offset: -3px; }
-.country-tabs .new-row { display: none; }
-@media (min-width: 768px) {
-  .country-tabs { flex-wrap: wrap; margin-inline: calc(-1 * var(--s3)); padding: 0; mask-image: none; }
-  .country-tabs button { min-height: 2.5rem; }
-  .country-tabs .new-row { display: block; flex-basis: 100%; }
-}
-@media (hover: hover) { .country-tabs button:hover { color: var(--ink); } }
+.country-parts { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: var(--s2); }
+.country-parts button { min-height: 2.25rem; padding: 0 var(--s3); border: 1px solid var(--line); border-radius: 999px; color: var(--muted); font-size: 0.875rem; font-weight: 650; }
+.country-parts [aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--page); }
+@media (min-width: 768px) { .country-tabs { margin-inline: 0; padding: 0; } }
+@media (hover: none) { .country-parts button { min-height: 2.5rem; } }
+@media (hover: hover) { .country-tabs button:hover, .country-parts button:not([aria-pressed="true"]):hover { color: var(--ink); } }
 .nation:focus { outline: none; }
 .nation > .muted:first-child { margin-bottom: var(--s2); }
 .nation .glance { margin-block: var(--s6); }
@@ -26,27 +25,27 @@
 .glance dt, .fact-list dt { color: var(--muted); font-size: var(--small); }
 .glance dd { font-size: 1.0625rem; font-weight: 700; line-height: 1.3; }
 .leaders { margin-bottom: var(--s8); }
-.leaders li { display: grid; padding: var(--s3) 0; border-bottom: 1px solid var(--line); }
+.leaders li { display: grid; justify-items: start; align-content: start; }
+.leaders .face { width: 100%; height: auto; aspect-ratio: 4 / 5; margin-bottom: var(--s2); border-radius: 14px; font-size: 2.5rem; }
 .leaders li strong { font-size: 1.0625rem; font-weight: 750; }
 
 .prose { display: grid; gap: var(--s3); max-width: 68ch; margin-top: var(--s4); }
 .fact-list > div { padding: var(--s3) 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
 .fact-list dd { max-width: 68ch; }
-.neighbours { display: flex; flex-wrap: wrap; gap: 0 var(--s6); }
-.neighbours button { min-height: 2.25rem; font-weight: 650; }
+.neighbours { display: flex; flex-wrap: wrap; gap: var(--s2); }
+.neighbours button { min-height: 2.5rem; padding: 0 var(--s3); border: 1px solid var(--line); border-radius: 999px; font-weight: 650; }
 .live { margin-top: var(--s4); }
 .live > section { margin-top: var(--s8); }
 .live h4 { margin: var(--s3) 0 var(--s1); color: var(--muted); font-size: var(--small); }
 .live .fields { gap: var(--s3); margin: var(--s3) 0 0; }
-.ranking th > div { display: flex; align-items: center; }
-.ranking .place { flex: none; min-width: 2rem; color: var(--muted); }
 
 @media (hover: hover) {
-  .neighbours button:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .neighbours button:hover { background: var(--raised); }
 }
 
 /* Lists on a country page use the whole width too */
-.leaders ol, .fact-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr)); column-gap: var(--s8); }
+.leaders ol { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr)); gap: var(--s6) var(--s4); margin-top: var(--s3); }
+.fact-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr)); column-gap: var(--s8); }
 .live:has(> section) { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); column-gap: var(--s8); align-items: start; }
 .live > section { min-width: 0; }
 

@@ -9,14 +9,14 @@ import { Loading } from "./Loading";
 import { EventSource, eventText, MoodLabel, Outlets, Story, Symbol } from "./EventText";
 
 export function Sidebar({ feed }: { feed: TrackerEvent[] | undefined }) {
-  const { categories, goTo } = useTracker();
+  const { categories, setPanel } = useTracker();
   const { data: summaries } = useSummaries(feed);
   return (
     <section aria-label="Latest events" className="sidebar">
       <header>
         <CategoryFilter />
         <div className="links">
-          <button className="text-link" onClick={() => goTo({ section: "world", worldView: "sources" })}>
+          <button className="text-link" onClick={() => setPanel("sources")}>
             Who reports them
           </button>
         </div>

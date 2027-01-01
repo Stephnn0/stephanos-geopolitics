@@ -27,10 +27,9 @@ beforeEach(() => {
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 const show = () => render(<QueryClientProvider client={new QueryClient()}><Relationship countries={countries} /></QueryClientProvider>);
 
-test("shows the days, says what it rests on, and flags partial days", async () => {
+test("shows the days, and flags partial days", async () => {
   show();
   expect(await screen.findByRole("figure", { name: /Events between United States and China/ })).toBeTruthy();
-  expect(screen.getByText(/Based on news coverage and UN votes/)).toBeTruthy();
   expect(screen.getByText(/2 of 3 days are missing or incomplete/)).toBeTruthy();
 });
 

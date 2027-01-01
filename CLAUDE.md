@@ -33,4 +33,8 @@ PLAN.md is the source of truth. Work one task at a time.
 - `make past` — fill the archive since 2020 in `data/geo.db` (needs network, about 15 GB; can be stopped and resumed)
 - `make reference` — regenerate `backend/app/data/countries.csv` and `frontend/public/countries.geojson` (needs network)
 - `make factbook` — rebuild the stored country facts in `backend/app/data/factbook.json` (needs network)
+- `make resources` — rebuild the stored places of power plants, data centers, minerals, oil and gas in `backend/app/data/resources.json` (needs network)
+- `make places` — rebuild cities and peaks in `backend/app/data/places.json` and `frontend/public/terrain.json` (needs network)
+- `make companies` — rebuild the technology companies in `backend/app/data/companies.json` (needs network)
+- `make timeline` — rebuild the historical events in `backend/app/data/timeline.json` (needs network)
 - `make atlas` — rebuild the 20 history maps in `frontend/public/history` (needs network)

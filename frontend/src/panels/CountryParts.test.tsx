@@ -1,8 +1,8 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, cleanup, render, renderHook, screen, within } from "@testing-library/react";
-import type { CountryDetail, Fact, Headlines, TrackerEvent } from "../api";
+import type { CountryDetail, Headlines, TrackerEvent } from "../api";
 import { resetTracker, useTracker } from "../state";
-import { HeadlineList, KeyFacts, Mix, Relations, Score, TopEvents } from "./CountryParts";
+import { HeadlineList, Mix, Relations, Score, TopEvents } from "./CountryParts";
 import { CountrySignposts } from "./Signposts";
 
 const event = (change: Partial<TrackerEvent> = {}): TrackerEvent => ({
@@ -21,7 +21,7 @@ const NO_HEADLINES: Headlines = { status: "unavailable", fetched_at: null, artic
 let replies: Record<string, unknown>;
 beforeEach(() => {
   act(resetTracker);
-  replies = { "country/FRA": detail(), "country/FRA/headlines": NO_HEADLINES, "country/FRA/facts": [] };
+  replies = { "country/FRA": detail(), "country/FRA/headlines": NO_HEADLINES };
   vi.stubGlobal("fetch", async (url: string) => {
     const path = url.replace("/api/", "").split("?")[0];
     if (!(path in replies)) return new Response("", { status: 503 });
@@ -32,7 +32,7 @@ afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
 const client = () => new QueryClient({ defaultOptions: { queries: { retry: false } } });
 const panel = (iso3: string, c: QueryClient) => (
-  <QueryClientProvider client={c}>{[Score, Mix, HeadlineList, TopEvents, Relations, KeyFacts, CountrySignposts].map((Part) => <Part key={Part.name} iso3={iso3} />)}</QueryClientProvider>
+  <QueryClientProvider client={c}>{[Score, Mix, HeadlineList, TopEvents, Relations, CountrySignposts].map((Part) => <Part key={Part.name} iso3={iso3} />)}</QueryClientProvider>
 );
 const section = async (name: string) => within(await screen.findByRole("region", { name }));
 
@@ -124,23 +124,6 @@ test("relations list both ends and open the other country", async () => {
   expect(renderHook(useTracker).result.current.selected).toBe("RUS");
 });
 
-test("facts always show their year", async () => {
-  replies["country/FRA/facts"] = [{ label: "Population", value: 68_551_653, unit: "people", year: 2024 }] satisfies Fact[];
-  render(panel("FRA", client()));
-  const facts = await section("Key facts");
-  expect(await facts.findByText("68.6 million")).toBeTruthy();
-  expect(facts.getByText("2024")).toBeTruthy();
-});
-
-test("no facts and failed facts read differently", async () => {
-  const { unmount } = render(panel("FRA", client()));
-  expect(await screen.findByText("The World Bank has no figures for this country.")).toBeTruthy();
-  unmount();
-  delete replies["country/FRA/facts"];
-  render(panel("FRA", client()));
-  expect(await screen.findByText("Key facts are unavailable right now.")).toBeTruthy();
-});
-
 test("the header names the level and counts good and bad news", async () => {
   render(panel("FRA", client()));
   expect((await screen.findByText("58")).closest("div")!.textContent).toMatch(/Very high tension.*15 bad, 25 good/);
@@ -166,20 +149,13 @@ test("a country can be given signposts", async () => {
   expect((await section("Signposts")).getByRole("button", { name: "Add signpost" })).toBeTruthy();
 });
 
-test("key facts lead to a comparison", async () => {
-  render(panel("FRA", client()));
-  act(() => screen.getByRole("button", { name: "Compare with other countries" }).click());
-  const { worldView, compared } = renderHook(useTracker).result.current;
-  expect([worldView, compared]).toEqual(["compare", ["FRA"]]);
-});
-
 test("a relation can be opened as a pair", async () => {
   replies["country/FRA"] = detail({ hostile: [{ iso3: "RUS", iso2: "RU", name: "Russia", events: 12, avg_goldstein: -4.2 }] });
   render(panel("FRA", client()));
   const relations = await section("Relations");
   act(() => relations.getByRole("button", { name: "History with Russia" }).click());
-  const { section: open, pair } = renderHook(useTracker).result.current;
-  expect([open, pair]).toEqual(["world", ["FRA", "RUS"]]);
+  const { panel: open, pair } = renderHook(useTracker).result.current;
+  expect([open, pair]).toEqual(["pair", ["FRA", "RUS"]]);
 });
 
 test("top events start with six, and the rest are one press away", async () => {

@@ -1,4 +1,4 @@
-"""The world API: relations, forecasts, sanctions, profiles, risk and chokepoints."""
+"""The world API: relations, forecasts, sanctions, and profiles."""
 
 from app.daily import roll_up
 

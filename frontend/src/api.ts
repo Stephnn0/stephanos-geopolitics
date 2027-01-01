@@ -80,7 +80,6 @@ export type Headlines = {
   articles: { title: string; url: string; domain: string; seen_at: string }[];
 };
 
-export type Fact = { label: string; value: number; unit: string; year: number };
 
 /** Null means no data for that day. `full` is false when part of the day is missing. */
 export type PairDay = {
@@ -114,6 +113,9 @@ export type About = CountryRef & {
   blocks: Record<BlockKey, [string, string][]>;
   system: Government | null;
 };
+export type ResourceKind = "minerals" | "fields" | "hydro" | "nuclear" | "wind" | "solar" | "geothermal" | "biomass" | "coal" | "gas" | "oil" | "data";
+/** The last value is megawatts for a power plant, and the minerals of a deposit. */
+export type Resources = Partial<Record<ResourceKind, [lat: number, lon: number, name: string, extra: number | string | null][]>>;
 /** The groups each country belongs to, by filter: what the globe can be colored by. */
 export type Traits = { as_of: string; countries: Record<string, Record<string, string>> };
 export type Chooser = "voters" | "college" | "parliament";
@@ -190,7 +192,6 @@ export type Story = { url: string; title: string; domain: string; added_at: stri
 /** `chance` is 0 to 1, of 25 or more battle deaths that month. */
 export type ForecastMonth = { month: string; deaths: number; chance: number };
 export type CountryForecast = Age & { months: ForecastMonth[] };
-export type AllForecasts = Age & { countries: (CountryRef & ForecastMonth)[] };
 
 export type SanctionsList = Age & { names: number; programs: [string, number][] };
 
@@ -205,27 +206,6 @@ export type Metric = {
 };
 export type Profile = CountryRef & { domains: { key: string; label: string; metrics: Metric[] }[] };
 export type Profiles = Age & { missing: string[]; countries: Profile[] };
-
-export type RiskMonth = { month: string; risk: number; threats: number; acts: number };
-/** `country` is the share of articles, in percent, that are about risk involving it. */
-export type Risk = Age & {
-  world: RiskMonth[];
-  country: { month: string; value: number }[] | null;
-  available: string[];
-};
-
-export type Chokepoint = {
-  id: string;
-  name: string;
-  lat: number;
-  lon: number;
-  /** A yearly count divided by 365, not today's traffic. */
-  ships_per_day: number | null;
-  tankers_per_day: number | null;
-  nearby_conflicts: number;
-  events: TrackerEvent[];
-};
-export type Chokepoints = Age & { chokepoints: Chokepoint[] };
 
 export type Metric24h = "score" | "conflicts" | "unusual";
 /** A rule the person set. `above`: true now. `new`: came true and not looked at yet. */
@@ -260,7 +240,6 @@ export const fetchStatus = (signal?: AbortSignal) => get<Status>("status", {}, s
 export const fetchCountries = (window: Window, signal?: AbortSignal) =>
   get<CountryScore[]>("countries", { window }, signal);
 
-
 export const fetchTop = (signal?: AbortSignal) => get<TrackerEvent[]>("top", {}, signal);
 
 export const fetchAround = (signal?: AbortSignal) => get<CountryStory[]>("around", {}, signal);
@@ -279,9 +258,6 @@ export const fetchCountry = (iso3: string, window: Window, categories: Category[
 export const fetchHeadlines = (iso3: string, signal?: AbortSignal) =>
   get<Headlines>(`country/${iso3}/headlines`, {}, signal);
 
-export const fetchFacts = (iso3: string, signal?: AbortSignal) =>
-  get<Fact[]>(`country/${iso3}/facts`, {}, signal);
-
 /** null: this app has no stored facts about the country. */
 export async function fetchAbout(iso3: string, signal?: AbortSignal): Promise<About | null> {
   const resp = await fetch(`/api/country/${iso3}/about`, { signal });
@@ -289,6 +265,33 @@ export async function fetchAbout(iso3: string, signal?: AbortSignal): Promise<Ab
   if (!resp.ok) throw new Error(`about: HTTP ${resp.status}`);
   return resp.json();
 }
+
+export const fetchResources = (iso3: string, signal?: AbortSignal) => get<Resources>(`country/${iso3}/resources`, {}, signal);
+
+export type Places = {
+  cities: [lat: number, lon: number, name: string, people: number, capital: boolean][];
+  peaks: [lat: number, lon: number, name: string, meters: number][];
+};
+export type Company = {
+  name: string; field: string; since: number | null; domain: string | null;
+  /** US$ and the year. */
+  revenue: [number, number] | null;
+  staff: [number, number] | null;
+};
+export type HistoryKind = "founding" | "war" | "change" | "treaty" | "attack" | "disaster";
+/** Dates are a year, or a full day where it is known. `fame` counts the Wikipedias that describe it. */
+export type HistoryEvent = { name: string; kind: HistoryKind; start: string; end: string | null; about: string | null; fame: number };
+/** Each figure has one value a year; null where the year is missing. */
+export type YearSeries = Age & { years: number[]; figures: Record<string, (number | null)[]> };
+export type FaceCredit = { author: string | null; license: string | null; page: string };
+
+export const fetchPlaces = (iso3: string, signal?: AbortSignal) => get<Places>(`country/${iso3}/places`, {}, signal);
+export const fetchCompanies = (iso3: string, signal?: AbortSignal) => get<Company[]>(`country/${iso3}/companies`, {}, signal);
+export const fetchTimeline = (iso3: string, signal?: AbortSignal) => get<HistoryEvent[]>(`country/${iso3}/timeline`, {}, signal);
+export const fetchSeries = (iso3: string, signal?: AbortSignal) => get<YearSeries>(`country/${iso3}/series`, {}, signal);
+/** Photos of the people a country's page names now, or in one year. */
+export const fetchFaces = (iso3: string, year: number | null, signal?: AbortSignal) =>
+  get<Record<string, FaceCredit>>(`country/${iso3}/faces`, year ? { year: String(year) } : {}, signal);
 
 export const fetchTraits = (signal?: AbortSignal) => get<Traits>("traits", {}, signal);
 
@@ -314,18 +317,12 @@ export const fetchPair = (a: string, b: string, signal?: AbortSignal) =>
 export const fetchForecast = (iso3: string, signal?: AbortSignal) =>
   get<CountryForecast>(`country/${iso3}/forecast`, {}, signal);
 
-export const fetchForecasts = (signal?: AbortSignal) => get<AllForecasts>("forecasts", {}, signal);
 
 export const fetchSanctions = (iso3: string, signal?: AbortSignal) =>
   get<SanctionsList>(`country/${iso3}/sanctions`, {}, signal);
 
 export const fetchProfiles = (iso3: string[], signal?: AbortSignal) =>
   get<Profiles>("profile", { iso3: iso3.join() }, signal);
-
-export const fetchRisk = (iso3: string, signal?: AbortSignal) => get<Risk>("risk", iso3 ? { iso3 } : {}, signal);
-
-export const fetchChokepoints = (window: Window, signal?: AbortSignal) =>
-  get<Chokepoints>("chokepoints", { window }, signal);
 
 export const fetchSignposts = (signal?: AbortSignal) => get<Signpost[]>("signposts", {}, signal);
 export const addSignpost = (rule: Pick<Signpost, "iso3" | "metric" | "threshold">) =>

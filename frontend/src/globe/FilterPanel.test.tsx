@@ -69,7 +69,7 @@ test("closing keeps the choice, also in another section", async () => {
   expect(screen.queryByRole("region", { name: "Filters" })).toBeNull();
   expect(document.activeElement).toBe(screen.getByRole("button", { name: "Filters, 1 chosen" }));
   const { setSection } = renderHook(useTracker).result.current;
-  act(() => setSection("world"));
+  act(() => setSection("history"));
   expect(renderHook(useTracker).result.current.picked).toEqual({ system: ["presidential"] });
 });
 

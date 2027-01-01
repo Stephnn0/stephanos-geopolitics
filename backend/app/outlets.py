@@ -10,6 +10,7 @@ from datetime import UTC, datetime, timedelta
 import httpx
 
 from app.db import iso_utc
+from app.stored import company_sites
 
 log = logging.getLogger(__name__)
 
@@ -26,12 +27,12 @@ DATA_SOURCES = [
     {"name": name, "domain": domain, "url": url, "gives": gives}
     for name, domain, url, gives in [
         ("GDELT Project", "gdeltproject.org", "https://www.gdeltproject.org/", "Events, headlines and reporter names"),
-        ("World Bank", "worldbank.org", "https://data.worldbank.org/", "Key facts, comparisons and rankings"),
+        ("World Bank", "worldbank.org", "https://data.worldbank.org/", "Key facts, yearly charts, comparisons and rankings"),
         ("CIA World Factbook and World Leaders", "cia.gov", "https://www.cia.gov/resources/world-leaders/", "Country facts and current leaders"),
-        ("Wikidata", "wikidata.org", "https://www.wikidata.org/", "Current leaders and names of news websites"),
+        ("Wikidata", "wikidata.org", "https://www.wikidata.org/", "Current leaders, technology companies, historical events and names of news websites"),
+        ("Wikipedia and Wikimedia Commons", "wikimedia.org", "https://commons.wikimedia.org/", "Photos of people"),
+        ("Natural Earth", "naturalearthdata.com", "https://www.naturalearthdata.com/", "Cities, rivers, lakes, mountains and deserts"),
         ("VIEWS", "viewsforecasting.org", "https://viewsforecasting.org/", "Conflict forecasts"),
-        ("Caldara and Iacoviello", "matteoiacoviello.com", "https://www.matteoiacoviello.com/gpr.htm", "Global risk index"),
-        ("IMF PortWatch", "imf.org", "https://portwatch.imf.org/", "Ships through straits and canals"),
         ("US Treasury, OFAC", "treasury.gov", "https://sanctionssearch.ofac.treas.gov/", "US sanctions list"),
         ("UNHCR", "unhcr.org", "https://www.unhcr.org/refugee-statistics/", "Displaced people"),
         ("Harvard Dataverse", "harvard.edu", "https://dataverse.harvard.edu/dataset.xhtml?persistentId=doi:10.7910/DVN/LEJUQZ", "UN voting positions"),
@@ -109,7 +110,7 @@ def logo_type(body: bytes) -> str | None:
 
 def known_site(conn: sqlite3.Connection, domain: str) -> bool:
     """Only websites the app shows, so no other page can use this to look up arbitrary ones."""
-    if any(s["domain"] == domain for s in DATA_SOURCES):
+    if domain in company_sites() or any(s["domain"] == domain for s in DATA_SOURCES):
         return True
     return conn.execute("SELECT 1 FROM daily_outlet WHERE domain = ?1 UNION ALL SELECT 1 FROM past_events WHERE domain = ?1 LIMIT 1", (domain,)).fetchone() is not None
 

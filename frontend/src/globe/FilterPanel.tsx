@@ -1,8 +1,8 @@
 import type { UseQueryResult } from "@tanstack/react-query";
 import type { CountryScore, Traits } from "../api";
 import { Flag } from "../flags";
-import { CloseIcon } from "../icons";
 import { useTracker } from "../state";
+import { LayerPanel } from "./LayerPanel";
 import { anyPicked, countIn, type Filter, FILTERS, matching, summary, type World } from "./filters";
 
 type Props = { countries: CountryScore[]; traits: UseQueryResult<Traits>; onPick: (iso3: string) => void; onClose: () => void };
@@ -14,50 +14,39 @@ export function FilterPanel({ countries, traits: { data, isError, refetch }, onP
   const chosen = anyPicked(picked);
   const found = chosen ? matching(world, picked).toSorted((a, b) => a.name.localeCompare(b.name)) : [];
   return (
-    <section
-      className="filters" aria-label="Filters"
-      onKeyDown={(e) => {
-        if (e.key !== "Escape") return;
-        e.preventDefault();
-        onClose();
-      }}
+    <LayerPanel
+      title="Filters" onClose={onClose}
+      status={chosen && data ? `${found.length} ${found.length === 1 ? "match" : "matches"}` : ""}
+      tools={chosen && <button className="text-link" onClick={clearPicked}>Clear</button>}
     >
-      <header>
-        <h3>Filters</h3>
-        <span className="muted" role="status">{chosen && data ? `${found.length} ${found.length === 1 ? "match" : "matches"}` : ""}</span>
-        {chosen && <button className="text-link" onClick={clearPicked}>Clear</button>}
-        <button className="filters-close" aria-label="Close filters" onClick={onClose}><CloseIcon /></button>
-      </header>
-      <div className="filters-body">
-        {isError && (
-          <p role="alert">
-            The filters could not be loaded. <button className="secondary" onClick={() => void refetch()}>Try again</button>
-          </p>
-        )}
-        {data && (
-          <>
-            <div className="filter-names" role="group" aria-label="Color the globe by">
-              {FILTERS.map(({ key, label }) => (
-                <button key={key} aria-pressed={colorBy === key} onClick={() => setColorBy(key)}>
-                  {label} {!!picked[key]?.length && <strong>{picked[key].length}</strong>}
-                </button>
-              ))}
-            </div>
-            <Groups filter={FILTERS.find((f) => f.key === colorBy)!} world={world} />
-          </>
-        )}
-        {chosen && data && (
-          <div className="matches">
-            <p className="muted">{FILTERS.filter((f) => picked[f.key]?.length).map((f) => summary(f, picked)).join(" + ")}</p>
-            <ul aria-label="Matching countries">
-              {found.map((c) => (
-                <li key={c.iso3}><button onClick={() => onPick(c.iso3)}><Flag iso2={c.iso2} /> {c.name}</button></li>
-              ))}
-            </ul>
+      {isError && (
+        <p role="alert">
+          The filters could not be loaded. <button className="secondary" onClick={() => void refetch()}>Try again</button>
+        </p>
+      )}
+      {data && (
+        <>
+          <div className="filter-names" role="group" aria-label="Color the globe by">
+            {FILTERS.map(({ key, label }) => (
+              <button key={key} aria-pressed={colorBy === key} onClick={() => setColorBy(key)}>
+                {label} {!!picked[key]?.length && <strong>{picked[key].length}</strong>}
+              </button>
+            ))}
           </div>
-        )}
-      </div>
-    </section>
+          <Groups filter={FILTERS.find((f) => f.key === colorBy)!} world={world} />
+        </>
+      )}
+      {chosen && data && (
+        <div className="matches">
+          <p className="muted">{FILTERS.filter((f) => picked[f.key]?.length).map((f) => summary(f, picked)).join(" + ")}</p>
+          <ul aria-label="Matching countries">
+            {found.map((c) => (
+              <li key={c.iso3}><button onClick={() => onPick(c.iso3)}><Flag iso2={c.iso2} /> {c.name}</button></li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </LayerPanel>
   );
 }
 

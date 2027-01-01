@@ -3,8 +3,8 @@ import type { Pair } from "../api";
 import { CATEGORIES, moodOf } from "../categories";
 import { levelOf, needsDarkText } from "../colors";
 import { Flag, Involved } from "../flags";
-import { ago, amount, signed } from "../format";
-import { useCountry, useFacts, useHeadlines, useNow, useSummaries } from "../queries";
+import { ago, signed } from "../format";
+import { useCountry, useHeadlines, useNow, useSummaries } from "../queries";
 import { useTracker } from "../state";
 import { EventSource, eventText, MoodLabel, Outlets, Story, Symbol } from "./EventText";
 import { MoodBar } from "./MoodBar";
@@ -177,36 +177,5 @@ function Pairs({ title, iso3, pairs }: PairsProps) {
         ))}
       </ul>
     </>
-  );
-}
-
-export function KeyFacts({ iso3 }: { iso3: string }) {
-  const { data, isPending } = useFacts(iso3);
-  const { openCompare } = useTracker();
-  return (
-    <Section title="Key facts">
-      {!data?.length && (
-        <p className="muted">
-          {isPending
-            ? "Loading key facts."
-            : data
-              ? "The World Bank has no figures for this country."
-              : "Key facts are unavailable right now."}
-        </p>
-      )}
-      <dl className="facts">
-        {data?.map((f) => (
-          <div key={f.label}>
-            <dt>{f.label}</dt>
-            <dd>
-              {amount(f.value, f.unit)} <small>{f.year}</small>
-            </dd>
-          </div>
-        ))}
-      </dl>
-      <button className="text-link" onClick={() => openCompare([iso3])}>
-        Compare with other countries
-      </button>
-    </Section>
   );
 }

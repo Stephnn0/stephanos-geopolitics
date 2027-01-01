@@ -3,18 +3,21 @@ import type { CountryScore, Status, Window } from "../api";
 import { CountryPage } from "../country/CountryPage";
 import { Globe } from "../globe/Globe";
 import { ClockIcon, FrownIcon, ListIcon, NewsIcon, QuestionIcon, SmileIcon } from "../icons";
+import { Compare } from "../panels/Compare";
 import { CountryList } from "../panels/CountryList";
 import { Guide } from "../panels/Guide";
 import { WINDOW_LABEL } from "../panels/labels";
 import { Modal } from "../panels/Modal";
+import { Relationship } from "../panels/Relationship";
 import { SignpostsMet } from "../panels/SignpostsMet";
 import { Sidebar } from "../panels/Sidebar";
+import { Sources } from "../panels/Sources";
 import { Pulse } from "../panels/Pulse";
 import { TopList } from "../panels/TopList";
 import { useFeed } from "../queries";
-import { type Panel, useTracker } from "../state";
+import { useTracker } from "../state";
 
-type PanelInfo = { key: Exclude<Panel, "signposts">; label: string; title: string; icon: () => ReactNode; mood?: "good" | "bad"; wide?: boolean };
+type PanelInfo = { key: "good" | "bad" | "most" | "countries" | "latest" | "guide"; label: string; title: string; icon: () => ReactNode; mood?: "good" | "bad"; wide?: boolean };
 
 /** The buttons beside the globe, in order, and the title of what each opens. */
 const PANELS: PanelInfo[] = [
@@ -25,6 +28,8 @@ const PANELS: PanelInfo[] = [
   { key: "latest", label: "Latest events", title: "Latest events", icon: ClockIcon, wide: true },
   { key: "guide", label: "Explained", title: "What the numbers mean", icon: QuestionIcon },
 ];
+/** What the menu opens over the globe. */
+const SCREENS = { compare: "Compare countries", pair: "How two countries get along", sources: "Sources", signposts: "Signposts met" };
 const WINDOWS = Object.keys(WINDOW_LABEL) as Window[];
 
 type Props = { countries: CountryScore[] | undefined; status?: Status };
@@ -33,11 +38,11 @@ type Props = { countries: CountryScore[] | undefined; status?: Status };
 export function Home({ countries, status }: Props) {
   const { panel, setPanel, selected } = useTracker();
   const open = PANELS.find((p) => p.key === panel);
-  const alerts = panel === "signposts";
+  const screen = panel && panel in SCREENS ? (panel as keyof typeof SCREENS) : null;
   const timed = open && open.key !== "latest" && open.key !== "guide";
   return (
     <>
-      <div className="content" inert={!!open || alerts || !!selected}>
+      <div className="content" inert={panel !== null || !!selected}>
         <Globe countries={countries ?? []}>
           <Pulse countries={countries} status={status} />
           <div className="globe-buttons" role="group" aria-label="News">
@@ -61,7 +66,14 @@ export function Home({ countries, status }: Props) {
             : <TopList by={open.key} countries={countries} />}
         </Modal>
       )}
-      {alerts && <Modal title="Signposts met" covered={!!selected} onClose={() => setPanel(null)}><SignpostsMet /></Modal>}
+      {screen && (
+        <Modal key={screen} title={SCREENS[screen]} wide={screen !== "signposts"} covered={!!selected} onClose={() => setPanel(null)}>
+          {screen === "compare" ? <Compare countries={countries ?? []} />
+            : screen === "pair" ? <Relationship countries={countries ?? []} />
+            : screen === "sources" ? <Sources />
+            : <SignpostsMet />}
+        </Modal>
+      )}
       {selected && <CountryPage iso3={selected} countries={countries ?? []} />}
     </>
   );

@@ -1,8 +1,8 @@
 /** Paths in a 100 by 100 box. A null value leaves a gap: missing is not zero. */
-export function segments(values: (number | null)[], max: number): { line: string; dots: string } {
+export function segments(values: (number | null)[], max: number, min = 0): { line: string; dots: string } {
   const at = (v: number, i: number) => {
     const x = values.length > 1 ? (100 * i) / (values.length - 1) : 50;
-    return `${+x.toFixed(3)} ${+(100 - (100 * v) / max).toFixed(3)}`;
+    return `${+x.toFixed(3)} ${+(100 - (100 * (v - min)) / (max - min)).toFixed(3)}`;
   };
   let line = "";
   let dots = "";

@@ -4,19 +4,13 @@ import type { Category, Window } from "./api";
 import { CATEGORIES } from "./categories";
 import type { CountryTab } from "./country/tabs";
 
-export type Section = "globe" | "world" | "history";
-export type WorldView = "overview" | "rankings" | "straits" | "pair" | "compare" | "sources";
+export type Section = "globe" | "history";
 /** What opens over the globe, one at a time. */
-export type Panel = "good" | "bad" | "most" | "countries" | "latest" | "guide" | "signposts";
+export type Panel = "good" | "bad" | "most" | "countries" | "latest" | "guide" | "signposts" | "compare" | "pair" | "sources";
+/** What colors the globe, instead of one color per country. Its panel is open while it does. */
+export type Layer = "rankings" | "filters";
 /** Where a button that leaves its own screen leads. */
-export type Place = { section: Section; panel?: Panel; worldView?: WorldView; selected?: string; tab?: CountryTab; metric?: string };
-
-/** Every screen, in the order the bottom bar shows them. */
-export const SECTIONS: { key: Section; label: string }[] = [
-  { key: "globe", label: "Globe" },
-  { key: "world", label: "World" },
-  { key: "history", label: "Maps" },
-];
+export type Place = { section: Section; panel?: Panel; layer?: Layer; selected?: string; tab?: CountryTab; metric?: string };
 
 type State = {
   section: Section;
@@ -27,14 +21,13 @@ type State = {
   tab: CountryTab;
   /** The list open over the globe; null shows only the globe. */
   panel: Panel | null;
-  /** The globe's filters: whether their panel is open, which one colors it, and the groups chosen in each. */
-  filtering: boolean;
+  layer: Layer | null;
+  /** The globe's filters: which one colors it, and the groups chosen in each. They also narrow a ranking. */
   colorBy: string;
   picked: Record<string, string[]>;
   /** Whether the news moves on from country to country by itself. */
   touring: boolean;
-  worldView: WorldView;
-  /** The figure countries are ranked by. */
+  /** The figure the globe ranks countries by. */
   metric: string;
   /** The two countries of the relationship view. */
   pair: [string, string];
@@ -50,11 +43,10 @@ const INITIAL: State = {
   selected: null,
   tab: "overview",
   panel: null,
-  filtering: false,
+  layer: null,
   colorBy: "system",
   picked: {},
   touring: true,
-  worldView: "overview",
   metric: "gdp",
   pair: ["USA", "CHN"],
   compared: ["USA", "CHN"],
@@ -81,7 +73,7 @@ const actions = {
     }),
   allCategories: () => update({ categories: ALL }),
   setSection: (section: Section) => update({ section, panel: null, selected: null }),
-  setFiltering: (filtering: boolean) => update({ filtering }),
+  setLayer: (layer: Layer | null) => update({ layer }),
   setColorBy: (colorBy: string) => update({ colorBy }),
   togglePicked: (filter: string, group: string) => {
     const before = state.picked[filter] ?? [];
@@ -95,9 +87,8 @@ const actions = {
   setPanel: (panel: Panel | null) => update({ panel }),
   /** Opens one screen of the app, with nothing left over from before. */
   goTo: (place: Place) => update({ selected: null, tab: "overview", panel: null, ...place }),
-  setWorldView: (worldView: WorldView) => update({ worldView }),
-  openPair: (a: string, b: string) => update({ section: "world", worldView: "pair", pair: [a, b] }),
-  openCompare: (compared: string[]) => update({ section: "world", worldView: "compare", compared }),
+  openPair: (a: string, b: string) => update({ section: "globe", selected: null, panel: "pair", pair: [a, b] }),
+  openCompare: (compared: string[]) => update({ section: "globe", selected: null, panel: "compare", compared }),
   /** From any section: show the news about this country. */
   openCountry: (selected: string) => update({ section: "globe", selected, tab: "news" }),
   /** From a list of news. */

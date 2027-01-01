@@ -15,10 +15,6 @@ export function Relationship({ countries }: { countries: CountryScore[] }) {
   const { data, isError } = usePair(a, b);
   return (
     <section aria-label="Two countries">
-      <h2>How two countries get along</h2>
-      <p className="muted">
-        Based on news coverage and UN votes. It cannot see private diplomacy.
-      </p>
       <div className="fields">
         <CountrySelect label="First country" value={a} countries={countries} without={[b]} onChange={(v) => openPair(v, b)} />
         <CountrySelect label="Second country" value={b} countries={countries} without={[a]} onChange={(v) => openPair(a, v)} />

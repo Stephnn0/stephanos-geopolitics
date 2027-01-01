@@ -96,14 +96,6 @@ export function useHeadlines(iso3: string) {
   });
 }
 
-export function useFacts(iso3: string) {
-  return useQuery({
-    queryKey: ["facts", iso3],
-    queryFn: ({ signal }) => api.fetchFacts(iso3, signal),
-    staleTime: 24 * 3600_000,
-  });
-}
-
 export function useFeed() {
   const { categories } = useTracker();
   return useQuery({
@@ -123,6 +115,22 @@ const OUTSIDE = { staleTime: 60 * 60_000 };
 export function useAbout(iso3: string) {
   return useQuery({ ...OUTSIDE, queryKey: ["about", iso3], queryFn: ({ signal }) => api.fetchAbout(iso3, signal) });
 }
+
+/** Stored with the app, so it never changes while the page is open. */
+export function useResources(iso3: string) {
+  return useQuery({ queryKey: ["resources", iso3], queryFn: ({ signal }) => api.fetchResources(iso3, signal), staleTime: Infinity });
+}
+
+export const usePlaces = (iso3: string) =>
+  useQuery({ queryKey: ["places", iso3], queryFn: ({ signal }) => api.fetchPlaces(iso3, signal), staleTime: Infinity });
+export const useCompanies = (iso3: string) =>
+  useQuery({ queryKey: ["companies", iso3], queryFn: ({ signal }) => api.fetchCompanies(iso3, signal), staleTime: Infinity });
+export const useTimeline = (iso3: string) =>
+  useQuery({ queryKey: ["timeline", iso3], queryFn: ({ signal }) => api.fetchTimeline(iso3, signal), staleTime: Infinity });
+export const useSeries = (iso3: string) =>
+  useQuery({ ...OUTSIDE, queryKey: ["series", iso3], queryFn: ({ signal }) => api.fetchSeries(iso3, signal) });
+export const useFaces = (iso3: string, year: number | null = null) =>
+  useQuery({ ...OUTSIDE, queryKey: ["faces", iso3, year], queryFn: ({ signal }) => api.fetchFaces(iso3, year, signal) });
 
 /** The same for every visit, so asked for once; `on` waits until a filter is wanted. */
 export function useTraits(on: boolean) {
@@ -145,9 +153,11 @@ export function usePeople(iso3: string) {
   return useQuery({ queryKey: ["people", iso3], queryFn: ({ signal }) => api.fetchPeople(iso3, signal) });
 }
 
-export function useRanking(key: string) {
+/** `on` waits until the ranking is wanted. */
+export function useRanking(key: string, on: boolean) {
   return useQuery({
     ...OUTSIDE,
+    enabled: on,
     queryKey: ["ranking", key],
     queryFn: ({ signal }) => api.fetchRanking(key, signal),
     placeholderData: (previous) => previous,
@@ -179,29 +189,6 @@ export function useProfiles(iso3: string[]) {
     ...OUTSIDE,
     queryKey: ["profile", iso3],
     queryFn: ({ signal }) => api.fetchProfiles(iso3, signal),
-    placeholderData: (previous) => previous,
-  });
-}
-
-/** An empty code means the world. */
-export function useRisk(iso3: string) {
-  return useQuery({
-    ...OUTSIDE,
-    queryKey: ["risk", iso3],
-    queryFn: ({ signal }) => api.fetchRisk(iso3, signal),
-    placeholderData: (previous) => previous,
-  });
-}
-
-export function useForecasts() {
-  return useQuery({ ...OUTSIDE, queryKey: ["forecasts"], queryFn: ({ signal }) => api.fetchForecasts(signal) });
-}
-
-export function useChokepoints() {
-  const { window } = useTracker();
-  return useQuery({
-    queryKey: ["live", "chokepoints", window],
-    queryFn: ({ signal }) => api.fetchChokepoints(window, signal),
     placeholderData: (previous) => previous,
   });
 }

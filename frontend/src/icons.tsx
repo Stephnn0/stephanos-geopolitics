@@ -38,4 +38,5 @@ export const PersonIcon = () => <Icon d="M10 3A3.25 3.25 0 1 1 10 9.5 3.25 3.25 
 export const PeopleIcon = () => <Icon d="M7.5 4A2.75 2.75 0 1 1 7.5 9.5 2.75 2.75 0 0 1 7.5 4M2.5 16.5C2.5 13.5 4.75 12 7.5 12S12.5 13.5 12.5 16.5M12.75 4.25A2.75 2.75 0 0 1 12.75 9.25M14.5 12.25C16.5 12.75 17.5 14.25 17.5 16.5" />;
 export const BallotIcon = () => <Icon d="M3 11H17V17H3ZM6 11V3H14V11M8.25 6.75 9.5 8 12 5.25M7.5 13.75H12.5" />;
 export const StarIcon = () => <Icon d="M10 2.75 12.25 7.5 17.5 8.15 13.6 11.7 14.65 16.85 10 14.3 5.35 16.85 6.4 11.7 2.5 8.15 7.75 7.5Z" />;
+export const MenuIcon = () => <Icon d="M3 5.5H17M3 10H17M3 14.5H17" />;
 export const FilterIcon = () => <Icon d="M3 5.5H17M5.5 10H14.5M8 14.5H12" />;

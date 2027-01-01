@@ -34,7 +34,7 @@ from app.facts import FactsClient, FactsUnavailable
 from app.gdelt import CATEGORY_LABELS
 from app.headlines import HeadlineClient
 from app.ingest import SyncStatus, refresh, run_forever
-from app.routes import notes, past, sources, world
+from app.routes import notes, past, sources, stored, world
 from app.routes.deps import Db, KnownCountry, Window
 from app.summaries import MOST, add_summaries, summaries, urls_of
 from app.top import top_news
@@ -220,6 +220,7 @@ def create_app(
     app.include_router(notes.router)
     app.include_router(sources.router)
     app.include_router(past.router)
+    app.include_router(stored.router)
 
     if frontend.is_dir():  # last, so it never shadows an API route
         app.mount("/", Frontend(directory=frontend, html=True))

@@ -482,6 +482,32 @@ GDELT published nothing for some days in June 2025, so those weeks are empty.
 - [x] `GET /api/around` (`backend/app/around.py`) gives each country one headlined story of the last 24 hours, none twice.
 - [x] `frontend/src/globe/Tour.tsx` shows them one by one in the lower left corner, and the globe turns along. It stops when paused, read, covered or out of view.
 
+## Thirteenth stage: where the resources are
+
+- [x] `backend/scripts/build_resources.py` (`make resources`) joins five public lists into `backend/app/data/resources.json`: power plants, working nuclear plants, data centers, mineral deposits, and oil and gas fields. `GET /api/country/{iso3}/resources` serves one country.
+- [x] `frontend/src/country/resources/` shows them in the Resources tab: counts that switch the marks on and off, a map to move and zoom, the largest plants and the main minerals. A new kind is one entry in `KINDS` on each side.
+
+## Fourteenth stage: the globe is the center
+
+- [x] The bottom bar is gone. A menu, top left, leads to Compare, Two countries, Sources (all over the globe) and the history maps.
+- [x] Rankings color the globe (`frontend/src/globe/ranking.ts`, `RankingPanel.tsx`), and filters narrow them.
+- [x] The World section was removed, with the global risk index and the straits, also from the server.
+
+## Fifteenth stage: a country's page in categories
+
+- [x] Group the 13 tabs into a few categories, each with its own parts, and cut the explanations that are not needed.
+- [x] Photos of leaders and people in the news, with their licences.
+
+## Sixteenth stage: a country's page in pictures
+
+One task each. Text facts move behind the pictures.
+
+- [x] Geography: a map with cities, neighbours and terrain.
+- [x] Economics: charts over the years.
+- [x] Security: charts of spending, conflict news and the forecast.
+- [x] Technology: the largest technology companies, and charts.
+- [x] History: a timeline with the main events and their dates.
+
 ## Next: predictions
 
 Designed in [docs/predictions.md](docs/predictions.md), not started.

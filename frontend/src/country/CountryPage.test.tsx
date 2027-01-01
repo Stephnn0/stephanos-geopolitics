@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { BLOCKS } from "../blocks";
 import { Home } from "../sections/Home";
 import { resetTracker, useTracker } from "../state";
+import { CATEGORIES } from "./tabs";
 
 const score = { score: 20, change: null, events: 50, conflicts: 9 };
 const KEN = { iso3: "KEN", iso2: "KE", name: "Kenya", continent: "Africa", ...score };
@@ -25,8 +26,13 @@ const leaders = {
 };
 let replies: Record<string, unknown>;
 let asked: string[];
-const go = (name: string) => userEvent.click(screen.getByRole("tab", { name }));
+const go = async (part: string) => {
+  const category = CATEGORIES.find((c) => c.parts.some((p) => p.label === part))!;
+  await userEvent.click(screen.getByRole("tab", { name: category.label }));
+  await userEvent.click(within(screen.getByRole("group", { name: category.label })).getByRole("button", { name: part }));
+};
 const chosen = () => screen.getByRole("tab", { selected: true }).textContent;
+const part = () => within(screen.getByRole("group", { name: chosen()! })).getByRole("button", { pressed: true }).textContent;
 
 beforeEach(() => {
   act(resetTracker);
@@ -67,45 +73,42 @@ test("the people who run it come with their office, date and source", async () =
   expect(people.getByText(/Only 2 could be confirmed/)).toBeTruthy();
 });
 
-test("every tab shows only its own part", async () => {
+test("five tabs hold every part, and each part shows only its own facts", async () => {
   show("KEN");
   await screen.findByText("Republic of Kenya");
-  expect(screen.getAllByRole("tab").map((t) => t.textContent)).toEqual(["Overview", "Latest news", "Main events", "People", "Sources", ...BLOCKS.map((b) => b.label)]);
-  for (const b of BLOCKS) {
+  expect(screen.getAllByRole("tab").map((t) => t.textContent)).toEqual(["Now", "People & power", "Land & resources", "Economy & technology", "Security & world"]);
+  for (const b of BLOCKS.filter((x) => !["geography", "technology"].includes(x.key))) {
     await go(b.label);
-    expect(within(screen.getByRole("tabpanel", { name: b.label })).getByText(b.about)).toBeTruthy();
+    expect(within(screen.getByRole("tabpanel", { name: chosen()! })).getByText(`${b.label} fact`)).toBeTruthy();
     expect(screen.queryByText("Republic of Kenya")).toBeNull();
+    expect(screen.getByText(/World Factbook, 22 Jan 2026/)).toBeTruthy();
   }
-  await go("Technology");
-  expect(screen.getByText(/No facts/)).toBeTruthy();
   await go("History");
   expect(screen.getByText("Then came independence.")).toBeTruthy();
-  await go("Sources");
-  expect(screen.getByRole("region", { name: "Country facts" }).textContent).toMatch(/Factbook.*22 Jan 2026/);
 });
 
-test("a tab asks for its data only when it is opened", async () => {
+test("a part asks for its data only when it is opened", async () => {
   show("KEN");
   await screen.findByText("Republic of Kenya");
-  expect(asked.some((u) => /headlines|leaders|past/.test(u))).toBe(false);
+  expect(asked.some((u) => /headlines|leaders|past|series|faces|timeline/.test(u))).toBe(false);
   await go("Latest news");
   expect(asked.some((u) => u.includes("headlines"))).toBe(true);
 });
 
 test("arrow keys move between the tabs, and around the ends", async () => {
   show("KEN");
-  await go("Overview");
+  await userEvent.click(screen.getByRole("tab", { name: "Now" }));
   await userEvent.keyboard("{ArrowRight}");
-  expect([chosen(), document.activeElement!.textContent]).toEqual(["Latest news", "Latest news"]);
+  expect([chosen(), document.activeElement!.textContent]).toEqual(["People & power", "People & power"]);
   await userEvent.keyboard("{Home}{ArrowLeft}");
-  expect([chosen(), document.activeElement!.textContent]).toEqual(["Relationships", "Relationships"]);
+  expect([chosen(), document.activeElement!.textContent]).toEqual(["Security & world", "Security & world"]);
 });
 
-test("a neighbour opens on the same tab", async () => {
+test("a neighbour opens on the same part", async () => {
   show("KEN");
   await go("Geography");
   await userEvent.click(await screen.findByRole("button", { name: /Ethiopia/ }));
-  expect([tracker().selected, chosen()]).toEqual(["ETH", "Geography"]);
+  expect([tracker().selected, part()]).toEqual(["ETH", "Geography"]);
 });
 
 test("a page without stored facts still shows the live parts", async () => {
@@ -125,4 +128,23 @@ test("leaders that cannot be loaded are said to be unavailable", async () => {
   show("KEN");
   await go("People");
   expect(await screen.findByText(/unavailable right now/, { selector: ".leaders p" })).toBeTruthy();
+});
+
+test("people have their photo, or their initials, and the photo names its maker", async () => {
+  replies["/api/country/KEN/faces"] = { "William Ruto": { author: "Jo Doe", license: "CC BY 4.0", page: "https://commons.wikimedia.org/wiki/File:R.jpg" } };
+  show("KEN");
+  await go("People");
+  const people = within(await screen.findByRole("region", { name: "Who runs it" }));
+  await people.findByText("Photo credits");
+  const [ruto, kindiki] = people.getAllByRole("listitem");
+  expect(ruto.querySelector("img")!.getAttribute("src")).toBe("/api/face?name=William%20Ruto");
+  expect(kindiki.querySelector(".face")!.textContent).toBe("KK");
+  expect(people.getByRole("link", { name: "William Ruto", hidden: true }).closest("li")!.textContent).toBe("William Ruto: Jo Doe, CC BY 4.0");
+});
+
+test("the economy leads to a comparison", async () => {
+  show("KEN");
+  await go("Economics");
+  await userEvent.click(screen.getByRole("button", { name: "Compare with other countries" }));
+  expect([tracker().panel, tracker().compared]).toEqual(["compare", ["KEN"]]);
 });

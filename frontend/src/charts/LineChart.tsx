@@ -7,10 +7,14 @@ type Props = { label: string; labels: string[]; series: Series[]; format?: Forma
 
 const plain = (value: number) => value.toLocaleString();
 
-/** Lines over time, on one axis that starts at zero. */
+/** Lines over time, on one axis that starts at zero, or below it when values are negative. */
 export function LineChart({ label, labels, series, format = plain, axis = format }: Props) {
   const [at, setAt] = useState<number | null>(null);
-  const max = niceMax(Math.max(0, ...series.flatMap((s) => s.values.map((v) => v ?? 0))));
+  const all = series.flatMap((s) => s.values.map((v) => v ?? 0));
+  const max = niceMax(Math.max(0, ...all));
+  const least = Math.min(0, ...all);
+  const min = least < 0 ? -niceMax(-least) : 0;
+  const zero = (100 * max) / (max - min);
   const last = labels.length - 1;
   const show = (v: number | null) => (v === null ? "No data" : format(v));
 
@@ -36,10 +40,12 @@ export function LineChart({ label, labels, series, format = plain, axis = format
       )}
       <div className="plot" onPointerMove={point} onPointerDown={point} onPointerLeave={() => setAt(null)}>
         <span className="top">{axis(max)}</span>
+        {min < 0 && <span className="bottom">{axis(min)}</span>}
         <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-          <path className="grid" d="M0 0H100M0 50H100M0 100H100" />
+          <path className="grid" d={min < 0 ? "M0 0H100M0 100H100" : "M0 0H100M0 50H100M0 100H100"} />
+          {min < 0 && <path className="zero" d={`M0 ${zero}H100`} />}
           {series.map((s) => {
-            const { line, dots } = segments(s.values, max);
+            const { line, dots } = segments(s.values, max, min);
             return (
               <g key={s.name} stroke={s.color}>
                 <path className="line" d={line} />

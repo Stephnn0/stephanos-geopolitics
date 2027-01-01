@@ -2,7 +2,9 @@ import { type ReactNode, useState } from "react";
 import type { Outlet, Reporter, SourceDays } from "../api";
 import { ago, fullDay } from "../format";
 import { safeUrl } from "../links";
-import { useNow, useSources, useStories } from "../queries";
+import { Past } from "../country/Past";
+import { useCountries, useNow, useSources, useStories } from "../queries";
+import { CountrySelect } from "./CountrySelect";
 import { Loading } from "./Loading";
 import { Logo } from "./Logo";
 import { SourceLink } from "./SourceLink";
@@ -18,10 +20,13 @@ const TOP = 20;
 export function Sources() {
   const [days, setDays] = useState<SourceDays>(7);
   const { data, isPending } = useSources(days);
+  const { data: countries = [] } = useCountries();
+  const [country, setCountry] = useState("");
+  const [year, setYear] = useState<number | null>(null);
   return (
     <div className="sources">
-      <h2>Sources</h2>
-      <p className="muted">Who the information in this app comes from. Open a website or a reporter to see their latest stories.</p>
+      <CountrySelect label="Websites reporting on" value={country} countries={countries} none="All countries" onChange={setCountry} />
+      {country && <Past key={country} iso3={country} show="websites" year={year} onYear={setYear} />}
       <div className="segments" role="group" aria-label="Period">
         {PERIODS.map(({ key, label }) => (
           <button key={key} aria-pressed={days === key} onClick={() => setDays(key)}>
